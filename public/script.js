@@ -398,10 +398,13 @@ const PRODUCTS_DATA = {
   const dotEl = $('#series-label-dot');
   const textEl = $('#series-label-text');
   const descEl = $('#series-label-desc');
-  if (!tabsEl || !gridEl) return;
+  const hasCatalogueUI = Boolean(tabsEl && gridEl);
 
   let series = PRODUCTS_DATA.series;
-  let activeId = 'all';
+  const initialSeriesParam = new URLSearchParams(window.location.search).get('series');
+  let activeId = initialSeriesParam && series.some(s => s.id === initialSeriesParam)
+    ? initialSeriesParam
+    : 'all';
 
   async function syncProductsFromApi() {
     try {
@@ -418,11 +421,16 @@ const PRODUCTS_DATA = {
         if (gInfo.islamicSeries) {
           gInfo.islamicSeries.tagline = `A complete curriculum — ${gInfo.rangeLabel}`;
         }
-        renderTabs();
-        renderGrid();
-        applyFilter(activeId);
-        updateLabel(activeId);
-        $$('.book-card:not(.hidden)', gridEl).forEach(card => revealObserver.observe(card));
+        if (hasCatalogueUI) {
+          if (initialSeriesParam && series.some(s => s.id === initialSeriesParam)) {
+            activeId = initialSeriesParam;
+          }
+          renderTabs();
+          renderGrid();
+          applyFilter(activeId);
+          updateLabel(activeId);
+          $$('.book-card:not(.hidden)', gridEl).forEach(card => revealObserver.observe(card));
+        }
         // Cascade series data to rest of page
         updatePageFromSeries(series);
       }
@@ -555,22 +563,28 @@ const PRODUCTS_DATA = {
   }, { threshold: 0.08 });
 
   /* ── Init ────────────────────────────────────────────── */
-  renderTabs();
-  renderGrid();
-  applyFilter('all');
-  updateLabel('all');
+  if (hasCatalogueUI) {
+    renderTabs();
+    renderGrid();
+    applyFilter(activeId);
+    updateLabel(activeId);
 
-  // Observe initial cards
-  $$('.book-card', gridEl).forEach(card => revealObserver.observe(card));
+    // Observe initial cards
+    $$('.book-card', gridEl).forEach(card => revealObserver.observe(card));
 
-  // Expose global series switcher for hero float cards & navigation
-  window.selectSeries = function (id) {
-    setActive(id);
-    const booksEl = document.getElementById('books');
-    if (booksEl) {
-      booksEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+    // Expose global series switcher for navigation on /books
+    window.selectSeries = function (id) {
+      setActive(id);
+      const url = id === 'all' ? '/books' : `/books?series=${encodeURIComponent(id)}`;
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(null, '', url);
+      }
+      const booksEl = document.getElementById('books');
+      if (booksEl) {
+        booksEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+  }
 
   // Immediate render from built-in series data (stats, trust pills, marquee, float cards)
   updatePageFromSeries(series);
@@ -1180,13 +1194,12 @@ function renderHeroFloatCards(seriesData) {
       </div>
     `;
 
-    // Click & keyboard activation: filter catalog and scroll smoothly
+    // Click & keyboard activation: filter catalog on /books or navigate there with series selected
     const handleActivate = () => {
       if (typeof window.selectSeries === 'function') {
         window.selectSeries(s.id);
       } else {
-        const target = document.querySelector('#books');
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        window.location.href = `/books?series=${encodeURIComponent(s.id)}`;
       }
     };
 
