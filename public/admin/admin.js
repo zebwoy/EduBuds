@@ -2907,7 +2907,12 @@ if (undoDismissBtn) {
   undoDismissBtn.addEventListener('click', hideUndoBar);
 }
 
-/* ── Global Modal Close Handlers ───────────────────────────── */
+/* ── Global Modal Open/Close Handlers ──────────────────────── */
+function openModal(modalId) {
+  const el = document.getElementById(modalId);
+  if (el) el.classList.remove('hidden');
+}
+
 function closeModal(modalId) {
   const el = document.getElementById(modalId);
   if (el) el.classList.add('hidden');
