@@ -503,9 +503,10 @@ const PRODUCTS_DATA = {
     card.dataset.series = series.id;
 
     card.innerHTML = `
-      <div class="book-card-cover">
+      <div class="book-card-cover" role="button" tabindex="0" aria-label="Look inside ${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}">
         <img src="${book.image}" alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
         <span class="book-series-badge" style="background:${series.color}">${series.label}</span>
+        <span class="book-cover-peek" aria-hidden="true">Look Inside</span>
       </div>
       <div class="book-card-body">
         <div class="book-card-title">${book.title}</div>
@@ -513,6 +514,13 @@ const PRODUCTS_DATA = {
         <p class="book-card-desc">${book.description}</p>
       </div>
       <div class="book-card-footer">
+        <button type="button" class="btn btn-preview" aria-label="Preview ${book.title}${book.subtitle ? ' ' + book.subtitle : ''} pages">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          Look Inside
+        </button>
         <a
           class="btn btn-whatsapp"
           href="${buildWhatsAppURL(book.whatsappMessage)}"
@@ -525,6 +533,24 @@ const PRODUCTS_DATA = {
         </a>
       </div>
     `;
+
+    const openPreview = () => {
+      if (typeof window.openBookPreview === 'function') {
+        window.openBookPreview(book, series);
+      }
+    };
+    const previewBtn = card.querySelector('.btn-preview');
+    const coverEl = card.querySelector('.book-card-cover');
+    if (previewBtn) previewBtn.addEventListener('click', openPreview);
+    if (coverEl) {
+      coverEl.addEventListener('click', openPreview);
+      coverEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPreview();
+        }
+      });
+    }
 
     return card;
   }

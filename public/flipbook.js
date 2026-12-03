@@ -1,0 +1,432 @@
+/* ═══════════════════════════════════════════════════════
+   EduBuds — flipbook.js
+   Responsive "Look Inside" book preview modal powered by
+   StPageFlip (page-flip.browser.js).
+   Supports both HTML sample pages and future image spreads
+   (book.samplePages).
+   ═══════════════════════════════════════════════════════ */
+
+(function () {
+  'use strict';
+
+  const DEFAULT_WA_NUMBER = '919222315006';
+
+  function escapeHTML(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function buildWhatsAppURL(message) {
+    return `https://wa.me/${DEFAULT_WA_NUMBER}?text=${encodeURIComponent(
+      message || 'Assalamu Alaikum! I would like to enquire about EduBuds books.'
+    )}`;
+  }
+
+  function getSeriesHighlights(series) {
+    const id = (series && series.id) || '';
+    if (/prophet/i.test(id)) {
+      return {
+        heading: 'Storytelling & Character',
+        intro: 'Crafted to nurture love for the Prophets through vivid narrative and authentic lessons.',
+        items: [
+          ['Authentic Narratives', 'Carefully grounded in reliable Islamic sources for young minds.'],
+          ['Illustrated Spreads', 'Thoughtful artwork that invites curiosity and family reading.'],
+          ['Moral Reflection', 'Practical character takeaways children can apply daily.'],
+          ['Read-Aloud Ready', 'Clear pacing suited for bedtime reading and classroom circles.']
+        ]
+      };
+    }
+    if (/hadith/i.test(id)) {
+      return {
+        heading: 'Inside Every Hadith Lesson',
+        intro: 'Each hadith is presented as a complete, child-friendly learning module.',
+        items: [
+          ['Arabic & Transliteration', 'Clear Arabic script paired with accessible pronunciation support.'],
+          ['Simple Translation', 'Age-appropriate English meaning children can easily grasp.'],
+          ['Vocabulary & Context', 'Key words explained with practical everyday examples.'],
+          ['Guided Activity', 'Engaging reinforcement tasks for home, maktab, and school.']
+        ]
+      };
+    }
+    return {
+      heading: 'Six Connected Strands',
+      intro: 'Every grade weaves six essential Islamic learning strands into one spiral journey.',
+      items: [
+        ['Belief (Aqeedah)', 'Knowing Allah, His attributes, and core pillars of faith clearly.'],
+        ['Worship & Du’as', 'Practical Fiqh, salah, and everyday prophetic supplications.'],
+        ['Etiquettes & Character', 'Akhlaq and Adab connecting Islamic knowledge to daily conduct.'],
+        ['Seerah & Qur’an', 'Prophetic history and Qur’anic understanding built year by year.']
+      ]
+    };
+  }
+
+  function createPageEl(className, html, isHard) {
+    const el = document.createElement('div');
+    el.className = `fb-page ${className}`;
+    if (isHard) el.setAttribute('data-density', 'hard');
+    el.innerHTML = html;
+    return el;
+  }
+
+  function buildHtmlSamplePages(book, series) {
+    const accent = (series && series.color) || '#0878c9';
+    const seriesLabel = (series && series.label) || 'EduBuds Series';
+    const title = escapeHTML(book.title || 'EduBuds Book');
+    const subtitle = escapeHTML(book.subtitle || '');
+    const desc = escapeHTML(
+      book.description ||
+        'A thoughtfully structured EduBuds book designed for growing minds in homes, schools, and madrasahs.'
+    );
+    const imgSrc = escapeHTML(book.image || '/assets/placeholder-cover.svg');
+    const highlights = getSeriesHighlights(series);
+
+    const coverPage = createPageEl(
+      'fb-page--cover',
+      `
+        <div class="fb-cover-frame" style="--fb-accent:${escapeHTML(accent)}">
+          <span class="fb-cover-badge" style="background:${escapeHTML(accent)}">${escapeHTML(seriesLabel)}</span>
+          <div class="fb-cover-art">
+            <img src="${imgSrc}" alt="${title}${subtitle ? ' — ' + subtitle : ''}" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+          </div>
+          <div class="fb-cover-meta">
+            <div class="fb-cover-title">${title}</div>
+            ${subtitle ? `<div class="fb-cover-sub">${subtitle}</div>` : ''}
+          </div>
+          <div class="fb-cover-hint">Drag corner or click Next to flip →</div>
+        </div>
+      `,
+      true
+    );
+
+    const overviewPage = createPageEl(
+      'fb-page--editorial',
+      `
+        <div class="fb-page-inner">
+          <div class="fb-running-head">
+            <span>${escapeHTML(seriesLabel)}</span>
+            <span>01</span>
+          </div>
+          <div class="fb-kicker" style="color:${escapeHTML(accent)}">BOOK OVERVIEW</div>
+          <h3 class="fb-heading">${title}${subtitle ? ` <span class="fb-sub-inline">· ${subtitle}</span>` : ''}</h3>
+          <p class="fb-lead">${desc}</p>
+          <div class="fb-callout">
+            <strong>Designed for clarity &amp; retention</strong>
+            <p>Every EduBuds volume pairs clean typography and structured progression with practical reflection so children understand, retain, and live what they learn.</p>
+          </div>
+          <div class="fb-page-foot">EduBuds · Maktabah As-Sunnah</div>
+        </div>
+      `,
+      false
+    );
+
+    const strandsPage = createPageEl(
+      'fb-page--editorial',
+      `
+        <div class="fb-page-inner">
+          <div class="fb-running-head">
+            <span>WHAT’S INSIDE</span>
+            <span>02</span>
+          </div>
+          <div class="fb-kicker" style="color:${escapeHTML(accent)}">CURRICULUM STRUCTURE</div>
+          <h3 class="fb-heading">${escapeHTML(highlights.heading)}</h3>
+          <p class="fb-body">${escapeHTML(highlights.intro)}</p>
+          <ul class="fb-list">
+            ${highlights.items
+              .map(
+                ([k, v]) => `
+                <li>
+                  <span class="fb-bullet" style="background:${escapeHTML(accent)}"></span>
+                  <div>
+                    <strong>${escapeHTML(k)}</strong>
+                    <span>${escapeHTML(v)}</span>
+                  </div>
+                </li>`
+              )
+              .join('')}
+          </ul>
+          <div class="fb-page-foot">Pre-Primer – Grade 8 Continuum</div>
+        </div>
+      `,
+      false
+    );
+
+    const classroomPage = createPageEl(
+      'fb-page--editorial',
+      `
+        <div class="fb-page-inner">
+          <div class="fb-running-head">
+            <span>HOME &amp; CLASSROOM</span>
+            <span>03</span>
+          </div>
+          <div class="fb-kicker" style="color:${escapeHTML(accent)}">FOR PARENTS &amp; EDUCATORS</div>
+          <h3 class="fb-heading">Built for guided teaching</h3>
+          <p class="fb-body">Whether used at the family study table, in a weekend maktab, or across a full Islamic school timetable, lessons are paced for real-world attention spans.</p>
+          <div class="fb-spec-grid">
+            <div class="fb-spec-box">
+              <small>MEDIUM</small>
+              <strong>English-Medium</strong>
+            </div>
+            <div class="fb-spec-box">
+              <small>AUDIENCE</small>
+              <strong>Homes &amp; Schools</strong>
+            </div>
+            <div class="fb-spec-box">
+              <small>SUPPORT</small>
+              <strong>Teacher Guides</strong>
+            </div>
+            <div class="fb-spec-box">
+              <small>SAMPLES</small>
+              <strong>Inspection Copies</strong>
+            </div>
+          </div>
+          <div class="fb-page-foot">Sample Preview · Inspection Copies Available</div>
+        </div>
+      `,
+      false
+    );
+
+    const orderingPage = createPageEl(
+      'fb-page--editorial',
+      `
+        <div class="fb-page-inner">
+          <div class="fb-running-head">
+            <span>ORDERING IN INDIA</span>
+            <span>04</span>
+          </div>
+          <div class="fb-kicker" style="color:${escapeHTML(accent)}">DISPATCH &amp; ADOPTION</div>
+          <h3 class="fb-heading">How to order this book</h3>
+          <p class="fb-body">Individual copies and complete boxed sets are shipped directly from our publishing house in Maharashtra, India via tracked courier partners.</p>
+          <div class="fb-delivery-cards">
+            <div class="fb-delivery-item">
+              <strong>Metro Cities</strong>
+              <span>2–4 business days</span>
+            </div>
+            <div class="fb-delivery-item">
+              <strong>Rest of India</strong>
+              <span>4–7 business days</span>
+            </div>
+          </div>
+          <p class="fb-body" style="margin-top:12px;">Schools and madrasahs can request bulk pricing and sample inspection copies directly on WhatsApp or email.</p>
+          <div class="fb-page-foot">WhatsApp: +91 92223 15006</div>
+        </div>
+      `,
+      false
+    );
+
+    const backCoverPage = createPageEl(
+      'fb-page--back',
+      `
+        <div class="fb-back-frame" style="--fb-accent:${escapeHTML(accent)}">
+          <img class="fb-back-logo" src="/assets/edubuds-logo.webp" alt="EduBuds">
+          <div class="fb-back-brand">EduBuds</div>
+          <div class="fb-back-tagline">LEARN · GROW · SHINE</div>
+          <p class="fb-back-copy">Published by <strong>Maktabah As-Sunnah</strong>, India.<br>A complete Islamic Studies programme for growing minds.</p>
+          <div class="fb-back-contact">
+            <span>edubuds.in</span>
+            <span>·</span>
+            <span>support@edubuds.in</span>
+          </div>
+        </div>
+      `,
+      true
+    );
+
+    return [coverPage, overviewPage, strandsPage, classroomPage, orderingPage, backCoverPage];
+  }
+
+  function initFlipbookModal() {
+    const modal = document.getElementById('book-preview-modal');
+    const stage = document.getElementById('flipbook-stage');
+    const titleEl = document.getElementById('fb-modal-title');
+    const subEl = document.getElementById('fb-modal-subtitle');
+    const badgeEl = document.getElementById('fb-modal-badge');
+    const statusEl = document.getElementById('fb-page-status');
+    const prevBtn = document.getElementById('fb-prev-btn');
+    const nextBtn = document.getElementById('fb-next-btn');
+    const waBtn = document.getElementById('fb-modal-wa');
+    const closeBtn = document.getElementById('fb-close-btn');
+    const backdrop = modal ? modal.querySelector('.fb-modal-backdrop') : null;
+
+    if (!modal || !stage) return;
+
+    let pageFlip = null;
+    let resizeObserver = null;
+    let resizeTimer = null;
+    let lastFocusedEl = null;
+
+    function updateControls() {
+      if (!pageFlip) return;
+      const idx = pageFlip.getCurrentPageIndex();
+      const total = pageFlip.getPageCount();
+      const orientation = pageFlip.getOrientation();
+
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+      if (statusEl) {
+        if (idx === 0) {
+          statusEl.textContent = `Cover · 1 of ${total}`;
+        } else if (idx >= total - 1) {
+          statusEl.textContent = `Back Cover · ${total} of ${total}`;
+        } else if (orientation === 'landscape' && idx + 1 < total) {
+          statusEl.textContent = `Pages ${idx + 1}–${idx + 2} of ${total}`;
+        } else {
+          statusEl.textContent = `Page ${idx + 1} of ${total}`;
+        }
+      }
+    }
+
+    function destroyInstance() {
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      if (resizeTimer) {
+        clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+      if (pageFlip) {
+        try {
+          pageFlip.destroy();
+        } catch (err) {
+          console.warn('[EduBuds] Flipbook destroy warning:', err);
+        }
+        pageFlip = null;
+      }
+      stage.innerHTML = '';
+    }
+
+    function closeModal() {
+      if (modal.hidden) return;
+      modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+      destroyInstance();
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    function mountBook(book, series) {
+      destroyInstance();
+
+      if (typeof St === 'undefined' || typeof St.PageFlip !== 'function') {
+        stage.innerHTML =
+          '<p class="fb-fallback">Interactive preview is unavailable right now. Please use WhatsApp below to request sample pages.</p>';
+        return;
+      }
+
+      const mountEl = document.createElement('div');
+      mountEl.className = 'flipbook-mount';
+      stage.appendChild(mountEl);
+
+      pageFlip = new St.PageFlip(mountEl, {
+        width: 400,
+        height: 540,
+        size: 'stretch',
+        minWidth: 240,
+        maxWidth: 460,
+        minHeight: 320,
+        maxHeight: 620,
+        usePortrait: true,
+        autoSize: true,
+        showCover: true,
+        drawShadow: true,
+        maxShadowOpacity: 0.45,
+        flippingTime: 700,
+        mobileScrollSupport: true
+      });
+
+      pageFlip.on('init', updateControls);
+      pageFlip.on('flip', updateControls);
+      pageFlip.on('changeOrientation', updateControls);
+
+      if (Array.isArray(book.samplePages) && book.samplePages.length > 0) {
+        pageFlip.loadFromImages(book.samplePages);
+      } else {
+        const pages = buildHtmlSamplePages(book, series);
+        pageFlip.loadFromHTML(pages);
+      }
+
+      updateControls();
+
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(() => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (pageFlip && !modal.hidden) {
+              try {
+                pageFlip.update();
+                updateControls();
+              } catch (_) {}
+            }
+          }, 120);
+        });
+        resizeObserver.observe(stage);
+      }
+    }
+
+    window.openBookPreview = function (book, series) {
+      if (!book) return;
+      lastFocusedEl = document.activeElement;
+
+      const label = (series && series.label) || 'EduBuds';
+      const color = (series && series.color) || '#0878c9';
+
+      if (badgeEl) {
+        badgeEl.textContent = label;
+        badgeEl.style.background = color;
+      }
+      if (titleEl) titleEl.textContent = book.title || 'Book Preview';
+      if (subEl) {
+        subEl.textContent = book.subtitle || '';
+        subEl.hidden = !book.subtitle;
+      }
+      if (waBtn) {
+        waBtn.href = buildWhatsAppURL(book.whatsappMessage);
+        waBtn.setAttribute('aria-label', `Enquire about ${book.title || 'this book'} on WhatsApp`);
+      }
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        modal.classList.add('is-open');
+        // Double rAF ensures modal layout is painted before StPageFlip measures container bounds
+        requestAnimationFrame(() => {
+          mountBook(book, series);
+          if (closeBtn) closeBtn.focus();
+        });
+      });
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev('top'));
+    if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === 'ArrowLeft' && pageFlip) {
+        pageFlip.flipPrev('top');
+      } else if (e.key === 'ArrowRight' && pageFlip) {
+        pageFlip.flipNext('top');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFlipbookModal);
+  } else {
+    initFlipbookModal();
+  }
+})();
