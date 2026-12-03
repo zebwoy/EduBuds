@@ -2828,6 +2828,21 @@ footer.site-footer {
 
 .flipbook-mount {
   margin: 0 auto;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fb-stage.fb-at-cover .flipbook-mount {
+  transform: translateX(-25%);
+}
+
+.fb-stage.fb-at-back .flipbook-mount {
+  transform: translateX(25%);
+}
+
+.fb-stage .stf__parent,
+.fb-stage .stf__wrapper,
+.fb-stage .stf__block {
+  background: transparent !important;
 }
 
 .fb-fallback {
@@ -2894,6 +2909,16 @@ footer.site-footer {
 
 .fb-page--image {
   background: #ffffff;
+}
+
+.fb-page--image-cover {
+  box-shadow: 0 18px 40px rgba(14, 36, 71, 0.18), inset 10px 0 18px -10px rgba(14, 36, 71, 0.18);
+  border-color: rgba(18, 59, 112, 0.16);
+}
+
+.fb-page--image-back {
+  box-shadow: 0 18px 40px rgba(14, 36, 71, 0.18), inset -10px 0 18px -10px rgba(14, 36, 71, 0.18);
+  border-color: rgba(18, 59, 112, 0.16);
 }
 
 .fb-img-frame {

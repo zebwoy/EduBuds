@@ -4626,8 +4626,16 @@ body.drawer-locked {
 }
 
 .fb-admin-stage .flipbook-mount {
-  width: 100%;
-  height: 100%;
+  margin: 0 auto;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fb-admin-stage.fb-at-cover .flipbook-mount {
+  transform: translateX(-25%);
+}
+
+.fb-admin-stage.fb-at-back .flipbook-mount {
+  transform: translateX(25%);
 }
 
 .fb-admin-preview-footer {

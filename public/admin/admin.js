@@ -4098,9 +4098,13 @@ function openAdminFlipbookPreview() {
       });
 
       const updateAdminStatus = () => {
-        if (!adminPageFlip || !statusEl) return;
+        if (!adminPageFlip) return;
         const idx = adminPageFlip.getCurrentPageIndex();
         const total = adminPageFlip.getPageCount();
+        const isLandscape = adminPageFlip.getOrientation() === 'landscape';
+        stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
+        stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
+        if (!statusEl) return;
         statusEl.textContent = idx === 0
           ? `Front Cover · 1 of ${total}`
           : idx >= total - 1
@@ -4110,6 +4114,7 @@ function openAdminFlipbookPreview() {
 
       adminPageFlip.on('init', updateAdminStatus);
       adminPageFlip.on('flip', updateAdminStatus);
+      adminPageFlip.on('changeOrientation', updateAdminStatus);
       adminPageFlip.loadFromHTML(pageEls);
       updateAdminStatus();
     });

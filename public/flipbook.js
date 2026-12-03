@@ -303,6 +303,12 @@
       if (prevBtn) prevBtn.disabled = idx <= 0;
       if (nextBtn) nextBtn.disabled = idx >= total - 1;
 
+      if (stage) {
+        const isLandscape = orientation === 'landscape';
+        stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
+        stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
+      }
+
       if (statusEl) {
         if (idx === 0) {
           statusEl.textContent = `Cover · 1 of ${total}`;
