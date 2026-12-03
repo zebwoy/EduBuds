@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=2.8">
+  <link rel="stylesheet" href="/admin/admin.css?v=2.9">
 </head>
 <body class="cms-body">
 
@@ -156,6 +156,12 @@
           <button class="nav-item" data-tab="tab-media">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             <span>Media Library</span>
+            <span class="nav-badge active-tag">Live</span>
+          </button>
+
+          <button class="nav-item" data-tab="tab-flipbook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            <span>Flipbook Studio</span>
             <span class="nav-badge active-tag">Live</span>
           </button>
 
@@ -579,6 +585,117 @@
             </div>
             <div id="media-grid" class="media-gallery-grid">
               <!-- Rendered by admin.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ── TAB 4.5: FLIPBOOK STUDIO ───────────────────────── -->
+        <section id="tab-flipbook" class="content-tab">
+          <div class="view-header">
+            <div>
+              <h2>Flipbook Studio</h2>
+              <p class="view-subtitle">Upload a sample PDF to smartly configure Front Cover, Inside Spreads, and Back Cover for Look Inside.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="fb-test-btn" class="btn btn-secondary" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                <span>Test Flipbook</span>
+              </button>
+              <button type="button" id="fb-reset-btn" class="btn btn-secondary" disabled title="Revert to auto-generated editorial preview">
+                <span>Reset to Auto</span>
+              </button>
+              <button type="button" id="fb-save-btn" class="btn btn-primary" disabled>
+                <span class="btn-text">Save &amp; Publish Pages</span>
+                <span class="btn-spinner hidden"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fb-studio-layout">
+            <!-- Left Pane: Book Selector -->
+            <aside class="fb-studio-sidebar">
+              <div class="fb-sidebar-controls">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input type="text" id="fb-studio-search" placeholder="Search books...">
+                </div>
+                <select id="fb-studio-series-filter" class="fb-series-select" aria-label="Filter by series">
+                  <option value="all">All Series</option>
+                </select>
+              </div>
+              <div id="fb-studio-book-list" class="fb-studio-book-list">
+                <!-- Populated by admin.js -->
+              </div>
+            </aside>
+
+            <!-- Right Pane: Flipbook Workbench -->
+            <div class="fb-studio-workbench">
+              <div id="fb-workbench-empty" class="fb-workbench-empty">
+                <div class="empty-icon">📖</div>
+                <h3>Select a Book to Configure</h3>
+                <p>Choose any book from the left panel to upload a sample PDF or manage its Look Inside flipbook pages.</p>
+              </div>
+
+              <div id="fb-workbench-active" class="fb-workbench-active hidden">
+                <!-- Selected Book Banner -->
+                <div class="fb-active-banner">
+                  <div class="fb-active-book-meta">
+                    <img id="fb-active-thumb" src="/assets/placeholder-cover.svg" alt="" class="fb-active-thumb">
+                    <div>
+                      <span id="fb-active-series" class="fb-active-series-pill">Series</span>
+                      <h3 id="fb-active-title">Book Title</h3>
+                      <p id="fb-active-sub" class="fb-active-sub">Subtitle</p>
+                    </div>
+                  </div>
+                  <div class="fb-parity-box">
+                    <span id="fb-parity-badge" class="fb-parity-badge">Auto Editorial</span>
+                    <span id="fb-parity-hint" class="fb-parity-hint">Upload a PDF to replace the generated preview</span>
+                  </div>
+                </div>
+
+                <!-- PDF Smart Importer Dropzone -->
+                <div class="fb-importer-row">
+                  <div id="fb-pdf-dropzone" class="fb-pdf-dropzone" tabindex="0" role="button" aria-label="Upload Book Sample PDF">
+                    <input type="file" id="fb-pdf-input" accept="application/pdf,.pdf" hidden>
+                    <div class="fb-dropzone-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="m9 15 3-3 3 3"></path></svg>
+                    </div>
+                    <div class="fb-dropzone-copy">
+                      <strong>Drop Book Sample PDF here, or click to browse</strong>
+                      <span>Smartly auto-assigns Page 1 → Front Cover, Middle → Inside Spreads, Last Page → Back Cover. Converted to fast WebP in your browser (no 4 MB limit).</span>
+                    </div>
+                  </div>
+
+                  <button type="button" id="fb-add-media-btn" class="btn btn-secondary fb-add-media-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <span>Add Page from Media Library</span>
+                  </button>
+                </div>
+
+                <!-- PDF Processing Progress -->
+                <div id="fb-pdf-progress" class="fb-pdf-progress hidden">
+                  <div class="fb-progress-head">
+                    <span id="fb-progress-label">Preparing PDF...</span>
+                    <span id="fb-progress-pct">0%</span>
+                  </div>
+                  <div class="fb-progress-track">
+                    <div id="fb-progress-fill" class="fb-progress-fill" style="width:0%"></div>
+                  </div>
+                </div>
+
+                <!-- Storyboard Grid -->
+                <div class="fb-storyboard-header">
+                  <div>
+                    <h4>Page Storyboard</h4>
+                    <p>Review auto-assigned roles, reorder inside spreads with ◀ ▶, or exclude blank pages before publishing.</p>
+                  </div>
+                  <button type="button" id="fb-clear-pages-btn" class="btn btn-secondary btn-sm hidden">Clear All Pages</button>
+                </div>
+
+                <div id="fb-storyboard-grid" class="fb-storyboard-grid">
+                  <!-- Populated by admin.js -->
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1499,6 +1616,29 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=2.8"></script>
+  <!-- ── MODAL: ADMIN FLIPBOOK PREVIEW ─────────────────────────── -->
+  <div id="admin-flipbook-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-fb-title">
+    <div class="cms-modal-box modal-xl fb-admin-preview-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="admin-fb-title">Flipbook Preview</h3>
+          <p id="admin-fb-status" class="modal-subtitle">Cover · 1 of 1</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="admin-flipbook-modal" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="fb-admin-stage-wrap">
+        <div id="admin-fb-stage" class="fb-admin-stage"></div>
+      </div>
+      <div class="modal-footer fb-admin-preview-footer">
+        <button type="button" id="admin-fb-prev" class="btn btn-secondary btn-sm">← Prev Page</button>
+        <button type="button" id="admin-fb-next" class="btn btn-secondary btn-sm">Next Page →</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="admin-flipbook-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="/vendor/page-flip.browser.js"></script>
+  <script src="/admin/admin.js?v=2.9"></script>
 </body>
 </html>

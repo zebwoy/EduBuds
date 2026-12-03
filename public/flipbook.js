@@ -73,6 +73,41 @@
     return el;
   }
 
+  function buildImageSamplePages(urls, book) {
+    const title = escapeHTML((book && book.title) || 'EduBuds Book');
+    return urls.map((url, idx) => {
+      const isFirst = idx === 0;
+      const isLast = urls.length > 1 && idx === urls.length - 1;
+      const isHard = isFirst || isLast;
+      const roleClass = isFirst
+        ? 'fb-page--image fb-page--image-cover'
+        : isLast
+          ? 'fb-page--image fb-page--image-back'
+          : 'fb-page--image';
+      const altText = isFirst
+        ? `${title} — Front Cover`
+        : isLast
+          ? `${title} — Back Cover`
+          : `${title} — Sample Page ${idx}`;
+
+      return createPageEl(
+        roleClass,
+        `
+          <div class="fb-img-frame">
+            <img
+              src="${escapeHTML(url)}"
+              alt="${altText}"
+              loading="${idx < 3 ? 'eager' : 'lazy'}"
+              decoding="async"
+              onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';"
+            >
+          </div>
+        `,
+        isHard
+      );
+    });
+  }
+
   function buildHtmlSamplePages(book, series) {
     const accent = (series && series.color) || '#0878c9';
     const seriesLabel = (series && series.label) || 'EduBuds Series';
@@ -348,7 +383,8 @@
       pageFlip.on('changeOrientation', updateControls);
 
       if (Array.isArray(book.samplePages) && book.samplePages.length > 0) {
-        pageFlip.loadFromImages(book.samplePages);
+        const imagePages = buildImageSamplePages(book.samplePages, book);
+        pageFlip.loadFromHTML(imagePages);
       } else {
         const pages = buildHtmlSamplePages(book, series);
         pageFlip.loadFromHTML(pages);

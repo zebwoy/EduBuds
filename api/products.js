@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { getSql } from '../lib/db.js';
+import { getSql, ensureBooksSchema } from '../lib/db.js';
 
 /**
  * Vercel Serverless Function: GET /api/products
@@ -25,6 +25,7 @@ export default async function handler(req, res) {
   // 1. Try querying Neon database
   try {
     const sql = getSql();
+    await ensureBooksSchema();
     const seriesRows = await sql`
       SELECT id, label, tagline, description, color, color_light as "colorLight", order_index
       FROM series
@@ -34,6 +35,7 @@ export default async function handler(req, res) {
     if (seriesRows && seriesRows.length > 0) {
       const booksRows = await sql`
         SELECT id, series_id, title, subtitle, image, tags, description,
+               COALESCE(sample_pages, '[]'::jsonb) AS "samplePages",
                whatsapp_message as "whatsappMessage", is_published, order_index
         FROM books
         WHERE COALESCE(is_published, true) = true
