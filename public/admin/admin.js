@@ -2316,10 +2316,71 @@ function renderMediaGallery() {
 function updateMediaBulkBar() {
   const bar = document.getElementById('media-bulk-bar');
   const countEl = document.getElementById('media-bulk-count');
+  const unuseBtn = document.getElementById('media-bulk-unuse-btn');
   const count = state.selectedMediaUrls.size;
   if (!bar) return;
   bar.classList.toggle('hidden', count === 0);
   if (countEl) countEl.textContent = `${count} selected`;
+  if (unuseBtn) {
+    const usedSelected = Array.from(state.selectedMediaUrls).filter(u => getMediaUsage(u).isUsed).length;
+    unuseBtn.classList.toggle('hidden', usedSelected === 0);
+    if (usedSelected > 0) {
+      unuseBtn.textContent = `Unlink from Books (${usedSelected})`;
+    }
+  }
+}
+
+async function unlinkMediaFromBooks(urls, { silent = false } = {}) {
+  const urlList = Array.isArray(urls) ? urls.filter(Boolean) : [urls].filter(Boolean);
+  if (urlList.length === 0) return 0;
+  const urlSet = new Set(urlList);
+
+  const affectedBooks = state.books.filter(book => {
+    const usesCover = urlSet.has(book.image);
+    const usesFlip = Array.isArray(book.samplePages) && book.samplePages.some(p => urlSet.has(p));
+    return usesCover || usesFlip;
+  });
+
+  if (affectedBooks.length === 0) {
+    if (!silent) showToast('Selected media is not linked to any books.', 'info');
+    return 0;
+  }
+
+  await Promise.all(
+    affectedBooks.map(async (book) => {
+      const nextImage = urlSet.has(book.image) ? '/assets/placeholder-cover.svg' : book.image;
+      const nextSamplePages = Array.isArray(book.samplePages)
+        ? book.samplePages.filter(p => !urlSet.has(p))
+        : [];
+
+      const res = await apiRequest('/api/cms/books', {
+        method: 'PUT',
+        body: JSON.stringify({
+          id: book.id,
+          image: nextImage,
+          samplePages: nextSamplePages,
+        }),
+      });
+
+      book.image = res.book?.image ?? nextImage;
+      book.samplePages = res.book?.samplePages ?? nextSamplePages;
+    })
+  );
+
+  if (state.fbStudioBookId && affectedBooks.some(b => b.id === state.fbStudioBookId)) {
+    selectFlipbookBook(state.fbStudioBookId);
+  } else if (typeof renderFlipbookStudioList === 'function') {
+    renderFlipbookStudioList();
+  }
+
+  updateMediaCounts();
+  renderMediaGallery();
+  renderBooksGrid();
+
+  if (!silent) {
+    showToast(`Unlinked from ${affectedBooks.length} book${affectedBooks.length === 1 ? '' : 's'}. Asset is now Unused.`, 'success');
+  }
+  return affectedBooks.length;
 }
 
 function toggleMediaSelection(url) {
@@ -2351,6 +2412,7 @@ function openMediaLightbox(index) {
   const usagePillEl = document.getElementById('lightbox-usage-pill');
   const usageDetailEl = document.getElementById('lightbox-usage-detail');
   const delBtn = document.getElementById('lightbox-delete-btn');
+  const unuseBtn = document.getElementById('lightbox-unuse-btn');
   const prevBtn = document.getElementById('lightbox-prev-btn');
   const nextBtn = document.getElementById('lightbox-next-btn');
 
@@ -2382,6 +2444,7 @@ function openMediaLightbox(index) {
   }
 
   if (delBtn) delBtn.classList.toggle('hidden', !item.isBlob);
+  if (unuseBtn) unuseBtn.classList.toggle('hidden', !usage.isUsed);
   if (prevBtn) prevBtn.disabled = index <= 0;
   if (nextBtn) nextBtn.disabled = index >= list.length - 1;
 
@@ -2985,7 +3048,7 @@ function openDeleteModal(type, id, title) {
     const usage = getMediaUsage(id);
     const linked = [...usage.coverBooks, ...usage.flipbookBooks];
     const warnHtml = linked.length > 0
-      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> Currently used on <strong>${escapeHtml(linked.join(', '))}</strong>. Deleting it will leave a missing image on the live site!</span>`
+      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> Currently used on <strong>${escapeHtml(linked.join(', '))}</strong>. Deleting will automatically unlink it from those books so no broken image appears.</span>`
       : '';
     deleteModalMessage.innerHTML = `Are you sure you want to permanently delete <strong>"${escapeHtml(title)}"</strong> from cloud storage?${warnHtml}`;
   } else if (type === 'media-bulk') {
@@ -2993,7 +3056,7 @@ function openDeleteModal(type, id, title) {
     const urls = Array.isArray(id) ? id : [];
     const activeCount = urls.filter(u => getMediaUsage(u).isUsed).length;
     const warnHtml = activeCount > 0
-      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> ${activeCount} of the ${urls.length} selected assets are currently in use on live books/flipbooks!</span>`
+      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> ${activeCount} of the ${urls.length} selected assets are in use. Deleting will automatically unlink them from affected books first.</span>`
       : '';
     deleteModalMessage.innerHTML = `Are you sure you want to permanently delete <strong>${urls.length} selected cloud assets</strong>? This cannot be undone.${warnHtml}`;
   } else if (type === 'faq') {
@@ -3022,12 +3085,16 @@ if (confirmDeleteBtn) {
     try {
       const deletedBookSnapshot = type === 'book' ? state.books.find(b => b.id === id) : null;
       if (type === 'media-bulk') {
+        await unlinkMediaFromBooks(id, { silent: true });
         await apiRequest('/api/cms/media', {
           method: 'DELETE',
           body: JSON.stringify({ urls: id }),
         });
         state.selectedMediaUrls.clear();
       } else {
+        if (type === 'media') {
+          await unlinkMediaFromBooks([id], { silent: true });
+        }
         const endpoint = type === 'book'
           ? `/api/cms/books?id=${encodeURIComponent(id)}`
           : type === 'series'
@@ -4443,7 +4510,9 @@ function initFlipbookStudio() {
 /* ── Media Library Pass 2 Listeners (Bulk, Lightbox, Direct Drop) ── */
 function initMediaPass2() {
   const selectUnusedBtn = document.getElementById('media-select-unused-btn');
+  const selectUsedBtn = document.getElementById('media-select-used-btn');
   const clearSelectBtn = document.getElementById('media-clear-select-btn');
+  const bulkUnuseBtn = document.getElementById('media-bulk-unuse-btn');
   const bulkDeleteBtn = document.getElementById('media-bulk-delete-btn');
 
   if (selectUnusedBtn) {
@@ -4457,10 +4526,38 @@ function initMediaPass2() {
     });
   }
 
+  if (selectUsedBtn) {
+    selectUsedBtn.addEventListener('click', () => {
+      (state.mediaRenderedList || []).forEach(item => {
+        if (item.isBlob && getMediaUsage(item.url).isUsed) {
+          state.selectedMediaUrls.add(item.url);
+        }
+      });
+      renderMediaGallery();
+    });
+  }
+
   if (clearSelectBtn) {
     clearSelectBtn.addEventListener('click', () => {
       state.selectedMediaUrls.clear();
       renderMediaGallery();
+    });
+  }
+
+  if (bulkUnuseBtn) {
+    bulkUnuseBtn.addEventListener('click', async () => {
+      const urls = Array.from(state.selectedMediaUrls);
+      if (urls.length === 0) return;
+      bulkUnuseBtn.disabled = true;
+      try {
+        await unlinkMediaFromBooks(urls);
+        state.selectedMediaUrls.clear();
+        renderMediaGallery();
+      } catch (err) {
+        showToast(err.message || 'Failed to unlink media from books.', 'error');
+      } finally {
+        bulkUnuseBtn.disabled = false;
+      }
     });
   }
 
@@ -4477,6 +4574,7 @@ function initMediaPass2() {
   const nextBtn = document.getElementById('lightbox-next-btn');
   const copyBtn = document.getElementById('lightbox-copy-btn');
   const assignBtn = document.getElementById('lightbox-assign-btn');
+  const unuseBtn = document.getElementById('lightbox-unuse-btn');
   const delBtn = document.getElementById('lightbox-delete-btn');
 
   if (prevBtn) prevBtn.addEventListener('click', () => openMediaLightbox(state.lightboxIndex - 1));
@@ -4493,6 +4591,21 @@ function initMediaPass2() {
       if (!item) return;
       closeModal('media-lightbox-modal');
       openAssignMediaModal(item.url, item.name);
+    });
+  }
+  if (unuseBtn) {
+    unuseBtn.addEventListener('click', async () => {
+      const item = (state.mediaRenderedList || [])[state.lightboxIndex];
+      if (!item) return;
+      unuseBtn.disabled = true;
+      try {
+        await unlinkMediaFromBooks([item.url]);
+        openMediaLightbox(state.lightboxIndex);
+      } catch (err) {
+        showToast(err.message || 'Failed to unlink media.', 'error');
+      } finally {
+        unuseBtn.disabled = false;
+      }
     });
   }
   if (delBtn) {

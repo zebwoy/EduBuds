@@ -596,12 +596,18 @@
           <div id="media-bulk-bar" class="media-bulk-bar hidden">
             <div class="media-bulk-left">
               <span id="media-bulk-count" class="media-bulk-count">0 selected</span>
-              <button type="button" id="media-select-unused-btn" class="btn btn-secondary btn-sm">Select All Unused</button>
+              <button type="button" id="media-select-unused-btn" class="btn btn-secondary btn-sm">Select Unused</button>
+              <button type="button" id="media-select-used-btn" class="btn btn-secondary btn-sm">Select Used</button>
               <button type="button" id="media-clear-select-btn" class="btn btn-secondary btn-sm">Clear</button>
             </div>
-            <button type="button" id="media-bulk-delete-btn" class="btn btn-danger btn-sm">
-              Delete Selected
-            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="media-bulk-unuse-btn" class="btn btn-secondary btn-sm hidden">
+                Unlink from Books
+              </button>
+              <button type="button" id="media-bulk-delete-btn" class="btn btn-danger btn-sm">
+                Delete Selected
+              </button>
+            </div>
           </div>
 
           <!-- Media Gallery Grid (supports direct drag-and-drop upload) -->
@@ -1677,6 +1683,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" id="lightbox-delete-btn" class="btn btn-danger btn-sm hidden">Delete Cloud Asset</button>
+        <button type="button" id="lightbox-unuse-btn" class="btn btn-secondary btn-sm hidden">Unlink from Books</button>
         <div style="display:flex;gap:8px;margin-left:auto;">
           <button type="button" id="lightbox-copy-btn" class="btn btn-secondary btn-sm">Copy URL</button>
           <button type="button" id="lightbox-assign-btn" class="btn btn-primary btn-sm">Assign to Book</button>
@@ -1708,6 +1715,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.13"></script>
+  <script src="/admin/admin.js?v=2.14"></script>
 </body>
 </html>
