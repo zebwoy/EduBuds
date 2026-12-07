@@ -36,6 +36,9 @@ const state = {
   activeMediaCategory: 'all',
   mediaSearch: '',
   mediaSort: 'newest',
+  selectedMediaUrls: new Set(),
+  mediaRenderedList: [],
+  lightboxIndex: -1,
   hasBlobToken: false,
   uploadFileData: null,
   uploadQueue: [],
@@ -2204,18 +2207,22 @@ function renderMediaGallery() {
   });
 
   if (sorted.length === 0) {
+    state.mediaRenderedList = [];
     mediaGridEl.innerHTML = '';
     if (mediaEmptyEl) mediaEmptyEl.classList.remove('hidden');
+    updateMediaBulkBar();
     return;
   }
 
+  state.mediaRenderedList = sorted;
   if (mediaEmptyEl) mediaEmptyEl.classList.add('hidden');
   mediaGridEl.innerHTML = '';
 
-  sorted.forEach(item => {
+  sorted.forEach((item, idx) => {
     const usage = getMediaUsage(item.url);
     const displayName = formatMediaDisplayName(item.name);
     const ext = getMediaFileExt(item.name);
+    const isSelected = item.isBlob && state.selectedMediaUrls.has(item.url);
 
     let usageBadgeHtml = `<span class="media-usage-badge is-unused" title="Not currently assigned to any book or flipbook">Unused</span>`;
     if (usage.coverBooks.length > 0) {
@@ -2227,9 +2234,17 @@ function renderMediaGallery() {
     }
 
     const card = document.createElement('div');
-    card.className = 'media-card';
+    card.className = `media-card${isSelected ? ' is-selected' : ''}`;
     card.innerHTML = `
-      <div class="media-thumb-wrap">
+      <div class="media-thumb-wrap" title="Click to preview full size">
+        ${item.isBlob ? `
+          <button type="button" class="media-select-check" aria-label="Select ${escapeHtml(displayName)}" aria-pressed="${isSelected ? 'true' : 'false'}">
+            ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+        ` : ''}
+        <span class="media-zoom-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </span>
         <img src="${escapeHtml(item.url)}" alt="${escapeHtml(displayName)}" loading="lazy" onerror="this.src='/assets/placeholder-cover.svg'">
       </div>
       <div class="media-card-details">
@@ -2256,6 +2271,22 @@ function renderMediaGallery() {
       </div>
     `;
 
+    const thumbWrap = card.querySelector('.media-thumb-wrap');
+    if (thumbWrap) {
+      thumbWrap.addEventListener('click', (e) => {
+        if (e.target.closest('.media-select-check')) return;
+        openMediaLightbox(idx);
+      });
+    }
+
+    const selectBtn = card.querySelector('.media-select-check');
+    if (selectBtn) {
+      selectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMediaSelection(item.url);
+      });
+    }
+
     card.querySelector('.copy-url-btn').addEventListener('click', (e) => {
       const url = e.currentTarget.dataset.url;
       copyToClipboard(url, 'Asset URL copied to clipboard!');
@@ -2279,6 +2310,82 @@ function renderMediaGallery() {
 
     mediaGridEl.appendChild(card);
   });
+  updateMediaBulkBar();
+}
+
+function updateMediaBulkBar() {
+  const bar = document.getElementById('media-bulk-bar');
+  const countEl = document.getElementById('media-bulk-count');
+  const count = state.selectedMediaUrls.size;
+  if (!bar) return;
+  bar.classList.toggle('hidden', count === 0);
+  if (countEl) countEl.textContent = `${count} selected`;
+}
+
+function toggleMediaSelection(url) {
+  if (!url) return;
+  if (state.selectedMediaUrls.has(url)) {
+    state.selectedMediaUrls.delete(url);
+  } else {
+    state.selectedMediaUrls.add(url);
+  }
+  renderMediaGallery();
+}
+
+function openMediaLightbox(index) {
+  const list = state.mediaRenderedList || [];
+  if (index < 0 || index >= list.length) return;
+  state.lightboxIndex = index;
+
+  const item = list[index];
+  const displayName = formatMediaDisplayName(item.name);
+  const ext = getMediaFileExt(item.name);
+  const usage = getMediaUsage(item.url);
+
+  const imgEl = document.getElementById('lightbox-img');
+  const titleEl = document.getElementById('lightbox-title');
+  const rawEl = document.getElementById('lightbox-raw-name');
+  const formatEl = document.getElementById('lightbox-format');
+  const sizeEl = document.getElementById('lightbox-size');
+  const dimsEl = document.getElementById('lightbox-dims');
+  const usagePillEl = document.getElementById('lightbox-usage-pill');
+  const usageDetailEl = document.getElementById('lightbox-usage-detail');
+  const delBtn = document.getElementById('lightbox-delete-btn');
+  const prevBtn = document.getElementById('lightbox-prev-btn');
+  const nextBtn = document.getElementById('lightbox-next-btn');
+
+  if (titleEl) titleEl.textContent = displayName;
+  if (rawEl) rawEl.textContent = item.name;
+  if (formatEl) formatEl.textContent = ext;
+  if (sizeEl) sizeEl.textContent = formatBytes(item.size);
+  if (dimsEl) dimsEl.textContent = 'Loading...';
+
+  if (imgEl) {
+    imgEl.onload = () => {
+      if (dimsEl) dimsEl.textContent = `${imgEl.naturalWidth} × ${imgEl.naturalHeight} px`;
+    };
+    imgEl.onerror = () => {
+      if (dimsEl) dimsEl.textContent = 'Unavailable';
+    };
+    imgEl.src = item.url;
+    imgEl.alt = displayName;
+  }
+
+  const allLinked = [...usage.coverBooks, ...usage.flipbookBooks];
+  if (usagePillEl) {
+    usagePillEl.className = `media-usage-badge ${usage.isUsed ? 'is-used' : 'is-unused'}`;
+    usagePillEl.textContent = usage.isUsed ? `In Use (${allLinked.length})` : 'Unused Asset';
+  }
+  if (usageDetailEl) {
+    usageDetailEl.textContent = usage.isUsed ? allLinked.join(', ') : 'Not linked to any book';
+    usageDetailEl.title = allLinked.join(', ');
+  }
+
+  if (delBtn) delBtn.classList.toggle('hidden', !item.isBlob);
+  if (prevBtn) prevBtn.disabled = index <= 0;
+  if (nextBtn) nextBtn.disabled = index >= list.length - 1;
+
+  openModal('media-lightbox-modal');
 }
 
 // Media category filter pills
@@ -2875,7 +2982,20 @@ function openDeleteModal(type, id, title) {
     deleteModalMessage.innerHTML = `Are you sure you want to permanently delete the series <strong>"${escapeHtml(title)}"</strong>?<br><br><span style="color:#f87171;">⚠️ Warning: All books assigned to this series will also be deleted!</span>`;
   } else if (type === 'media') {
     deleteModalTitle.textContent = 'Delete Cloud Media';
-    deleteModalMessage.innerHTML = `Are you sure you want to permanently delete <strong>"${escapeHtml(title)}"</strong> from cloud storage?`;
+    const usage = getMediaUsage(id);
+    const linked = [...usage.coverBooks, ...usage.flipbookBooks];
+    const warnHtml = linked.length > 0
+      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> Currently used on <strong>${escapeHtml(linked.join(', '))}</strong>. Deleting it will leave a missing image on the live site!</span>`
+      : '';
+    deleteModalMessage.innerHTML = `Are you sure you want to permanently delete <strong>"${escapeHtml(title)}"</strong> from cloud storage?${warnHtml}`;
+  } else if (type === 'media-bulk') {
+    deleteModalTitle.textContent = 'Bulk Delete Cloud Media';
+    const urls = Array.isArray(id) ? id : [];
+    const activeCount = urls.filter(u => getMediaUsage(u).isUsed).length;
+    const warnHtml = activeCount > 0
+      ? `<br><br><span style="color:#fbbf24;display:block;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;">⚠️ <strong>Active Asset Warning:</strong> ${activeCount} of the ${urls.length} selected assets are currently in use on live books/flipbooks!</span>`
+      : '';
+    deleteModalMessage.innerHTML = `Are you sure you want to permanently delete <strong>${urls.length} selected cloud assets</strong>? This cannot be undone.${warnHtml}`;
   } else if (type === 'faq') {
     deleteModalTitle.textContent = 'Delete FAQ';
     deleteModalMessage.innerHTML = `Are you sure you want to permanently delete the FAQ <strong>"${escapeHtml(title)}"</strong>?`;
@@ -2901,17 +3021,25 @@ if (confirmDeleteBtn) {
 
     try {
       const deletedBookSnapshot = type === 'book' ? state.books.find(b => b.id === id) : null;
-      const endpoint = type === 'book'
-        ? `/api/cms/books?id=${encodeURIComponent(id)}`
-        : type === 'series'
-          ? `/api/cms/series?id=${encodeURIComponent(id)}`
-          : type === 'media'
-            ? `/api/cms/media?url=${encodeURIComponent(id)}`
-            : type === 'faq'
-              ? `/api/cms/faqs?id=${encodeURIComponent(id)}`
-              : `/api/cms/subscribers?id=${encodeURIComponent(id)}`;
+      if (type === 'media-bulk') {
+        await apiRequest('/api/cms/media', {
+          method: 'DELETE',
+          body: JSON.stringify({ urls: id }),
+        });
+        state.selectedMediaUrls.clear();
+      } else {
+        const endpoint = type === 'book'
+          ? `/api/cms/books?id=${encodeURIComponent(id)}`
+          : type === 'series'
+            ? `/api/cms/series?id=${encodeURIComponent(id)}`
+            : type === 'media'
+              ? `/api/cms/media?url=${encodeURIComponent(id)}`
+              : type === 'faq'
+                ? `/api/cms/faqs?id=${encodeURIComponent(id)}`
+                : `/api/cms/subscribers?id=${encodeURIComponent(id)}`;
 
-      await apiRequest(endpoint, { method: 'DELETE' });
+        await apiRequest(endpoint, { method: 'DELETE' });
+      }
 
       closeModal('delete-modal');
 
@@ -2933,7 +3061,8 @@ if (confirmDeleteBtn) {
         showToast(`Deleted "${title}" successfully.`, 'success');
       }
 
-      if (type === 'media') {
+      if (type === 'media' || type === 'media-bulk') {
+        if (type === 'media') state.selectedMediaUrls.delete(id);
         await loadMedia();
       } else if (type === 'faq') {
         await Promise.all([loadFaqs(), loadDashboard()]);
@@ -4311,6 +4440,102 @@ function initFlipbookStudio() {
   if (adminFbNext) adminFbNext.addEventListener('click', () => adminPageFlip && adminPageFlip.flipNext('top'));
 }
 
+/* ── Media Library Pass 2 Listeners (Bulk, Lightbox, Direct Drop) ── */
+function initMediaPass2() {
+  const selectUnusedBtn = document.getElementById('media-select-unused-btn');
+  const clearSelectBtn = document.getElementById('media-clear-select-btn');
+  const bulkDeleteBtn = document.getElementById('media-bulk-delete-btn');
+
+  if (selectUnusedBtn) {
+    selectUnusedBtn.addEventListener('click', () => {
+      (state.mediaRenderedList || []).forEach(item => {
+        if (item.isBlob && !getMediaUsage(item.url).isUsed) {
+          state.selectedMediaUrls.add(item.url);
+        }
+      });
+      renderMediaGallery();
+    });
+  }
+
+  if (clearSelectBtn) {
+    clearSelectBtn.addEventListener('click', () => {
+      state.selectedMediaUrls.clear();
+      renderMediaGallery();
+    });
+  }
+
+  if (bulkDeleteBtn) {
+    bulkDeleteBtn.addEventListener('click', () => {
+      const urls = Array.from(state.selectedMediaUrls);
+      if (urls.length === 0) return;
+      openDeleteModal('media-bulk', urls, `${urls.length} selected cloud assets`);
+    });
+  }
+
+  // Lightbox controls
+  const prevBtn = document.getElementById('lightbox-prev-btn');
+  const nextBtn = document.getElementById('lightbox-next-btn');
+  const copyBtn = document.getElementById('lightbox-copy-btn');
+  const assignBtn = document.getElementById('lightbox-assign-btn');
+  const delBtn = document.getElementById('lightbox-delete-btn');
+
+  if (prevBtn) prevBtn.addEventListener('click', () => openMediaLightbox(state.lightboxIndex - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => openMediaLightbox(state.lightboxIndex + 1));
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const item = (state.mediaRenderedList || [])[state.lightboxIndex];
+      if (item) copyToClipboard(item.url, 'Asset URL copied to clipboard!');
+    });
+  }
+  if (assignBtn) {
+    assignBtn.addEventListener('click', () => {
+      const item = (state.mediaRenderedList || [])[state.lightboxIndex];
+      if (!item) return;
+      closeModal('media-lightbox-modal');
+      openAssignMediaModal(item.url, item.name);
+    });
+  }
+  if (delBtn) {
+    delBtn.addEventListener('click', () => {
+      const item = (state.mediaRenderedList || [])[state.lightboxIndex];
+      if (!item) return;
+      closeModal('media-lightbox-modal');
+      openDeleteModal('media', item.url, formatMediaDisplayName(item.name));
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('media-lightbox-modal');
+    if (!lb || lb.classList.contains('hidden')) return;
+    if (e.key === 'ArrowLeft') openMediaLightbox(state.lightboxIndex - 1);
+    else if (e.key === 'ArrowRight') openMediaLightbox(state.lightboxIndex + 1);
+    else if (e.key === 'Escape') closeModal('media-lightbox-modal');
+  });
+
+  // Direct drag-and-drop onto Media Library container
+  const dropContainer = document.getElementById('media-drop-container');
+  if (dropContainer) {
+    dropContainer.addEventListener('dragover', (e) => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+        e.preventDefault();
+        dropContainer.classList.add('is-dragover');
+      }
+    });
+    dropContainer.addEventListener('dragleave', () => {
+      dropContainer.classList.remove('is-dragover');
+    });
+    dropContainer.addEventListener('drop', (e) => {
+      dropContainer.classList.remove('is-dragover');
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        e.preventDefault();
+        openUploadModal();
+        handleFilesSelected(files);
+      }
+    });
+  }
+}
+
 /* ── Boot ──────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   initAuth();
@@ -4318,4 +4543,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaqsManager();
   initSubscribersHub();
   initFlipbookStudio();
+  initMediaPass2();
 });

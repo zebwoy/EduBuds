@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=2.11">
+  <link rel="stylesheet" href="/admin/admin.css?v=2.12">
 </head>
 <body class="cms-body">
 
@@ -592,8 +592,20 @@
             </div>
           </div>
 
-          <!-- Media Gallery Grid -->
-          <div class="media-container">
+          <!-- Bulk Action Bar (Shown when 1+ cloud assets selected) -->
+          <div id="media-bulk-bar" class="media-bulk-bar hidden">
+            <div class="media-bulk-left">
+              <span id="media-bulk-count" class="media-bulk-count">0 selected</span>
+              <button type="button" id="media-select-unused-btn" class="btn btn-secondary btn-sm">Select All Unused</button>
+              <button type="button" id="media-clear-select-btn" class="btn btn-secondary btn-sm">Clear</button>
+            </div>
+            <button type="button" id="media-bulk-delete-btn" class="btn btn-danger btn-sm">
+              Delete Selected
+            </button>
+          </div>
+
+          <!-- Media Gallery Grid (supports direct drag-and-drop upload) -->
+          <div class="media-container" id="media-drop-container">
             <div id="media-loading" class="panel-loading hidden">
               <span class="btn-spinner"></span>
               <span>Scanning assets library...</span>
@@ -1637,6 +1649,42 @@
     </div>
   </div>
 
+  <!-- ── MODAL: MEDIA LIGHTBOX PREVIEW ─────────────────────────── -->
+  <div id="media-lightbox-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="cms-modal-box modal-lg media-lightbox-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="lightbox-title">Asset Preview</h3>
+          <p id="lightbox-raw-name" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="media-lightbox-modal" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="media-lightbox-body">
+        <div class="media-lightbox-stage">
+          <button type="button" id="lightbox-prev-btn" class="lightbox-nav-btn" aria-label="Previous asset">‹</button>
+          <img id="lightbox-img" src="" alt="">
+          <button type="button" id="lightbox-next-btn" class="lightbox-nav-btn" aria-label="Next asset">›</button>
+        </div>
+        <div class="media-lightbox-meta">
+          <div id="lightbox-usage-pill" class="media-usage-badge is-unused">Unused</div>
+          <div class="lightbox-meta-grid">
+            <div><small>FORMAT</small><strong id="lightbox-format">—</strong></div>
+            <div><small>FILE SIZE</small><strong id="lightbox-size">—</strong></div>
+            <div><small>DIMENSIONS</small><strong id="lightbox-dims">Loading...</strong></div>
+            <div><small>USAGE</small><strong id="lightbox-usage-detail">Not linked</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="lightbox-delete-btn" class="btn btn-danger btn-sm hidden">Delete Cloud Asset</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" id="lightbox-copy-btn" class="btn btn-secondary btn-sm">Copy URL</button>
+          <button type="button" id="lightbox-assign-btn" class="btn btn-primary btn-sm">Assign to Book</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ── MODAL: ADMIN FLIPBOOK PREVIEW ─────────────────────────── -->
   <div id="admin-flipbook-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-fb-title">
     <div class="cms-modal-box modal-xl fb-admin-preview-box">
@@ -1660,6 +1708,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.12"></script>
+  <script src="/admin/admin.js?v=2.13"></script>
 </body>
 </html>
