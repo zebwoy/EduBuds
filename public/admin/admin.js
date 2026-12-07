@@ -35,6 +35,7 @@ const state = {
   statusFilter: 'all',
   activeMediaCategory: 'all',
   mediaSearch: '',
+  mediaSort: 'newest',
   hasBlobToken: false,
   uploadFileData: null,
   uploadQueue: [],
@@ -438,6 +439,10 @@ function switchTab(targetTabId) {
   if (targetTabId === 'tab-flipbook' && typeof renderFlipbookStudioList === 'function') {
     populateFlipbookSeriesFilter();
     renderFlipbookStudioList();
+  }
+  if (targetTabId === 'tab-media' && state.media.length > 0) {
+    updateMediaCounts();
+    renderMediaGallery();
   }
 
   // Scroll main view to top smoothly
@@ -2085,16 +2090,75 @@ function updateBlobBadge(connected) {
   }
 }
 
+function formatMediaDisplayName(rawName) {
+  if (!rawName) return 'Untitled Asset';
+  let clean = String(rawName)
+    .replace(/^edubuds-\d{10,}-/i, '')
+    .replace(/^flipbook-/i, '')
+    .replace(/-[A-Za-z0-9]{20,}(?=\.[a-z0-9]+$)/i, '')
+    .replace(/-\d{10,}(?=\.[a-z0-9]+$)/i, '');
+  return clean || rawName;
+}
+
+function getMediaFileExt(rawName) {
+  const m = String(rawName || '').match(/\.([a-z0-9]+)$/i);
+  return m ? m[1].toUpperCase() : 'IMG';
+}
+
+function isFlipbookMediaItem(item) {
+  const name = String(item?.name || '');
+  if (/^flipbook-/i.test(name)) return true;
+  return state.books.some(b => Array.isArray(b.samplePages) && b.samplePages.includes(item?.url));
+}
+
+function getMediaUsage(url) {
+  const coverBooks = [];
+  const flipbookBooks = [];
+  state.books.forEach(b => {
+    const label = b.subtitle ? `${b.title} (${b.subtitle})` : b.title;
+    if (b.image === url) coverBooks.push(label);
+    if (Array.isArray(b.samplePages) && b.samplePages.includes(url)) flipbookBooks.push(label);
+  });
+  return {
+    isUsed: coverBooks.length > 0 || flipbookBooks.length > 0,
+    coverBooks,
+    flipbookBooks,
+  };
+}
+
 function updateMediaCounts() {
   const allEl = document.getElementById('media-count-all');
+  const usedEl = document.getElementById('media-count-used');
+  const unusedEl = document.getElementById('media-count-unused');
+  const flipbookEl = document.getElementById('media-count-flipbook');
   const booksEl = document.getElementById('media-count-books');
   const logosEl = document.getElementById('media-count-logos');
   const cloudEl = document.getElementById('media-count-cloud');
 
+  const booksCount = state.media.filter(m => m.category === 'Books & Covers').length;
+  const logosCount = state.media.filter(m => m.category === 'Logos & Brand').length;
+  const cloudCount = state.media.filter(m => m.category === 'Cloud Uploads').length;
+  const usedCount = state.media.filter(m => getMediaUsage(m.url).isUsed).length;
+  const unusedCount = state.media.length - usedCount;
+  const flipbookCount = state.media.filter(m => isFlipbookMediaItem(m)).length;
+
   if (allEl) allEl.textContent = state.media.length;
-  if (booksEl) booksEl.textContent = state.media.filter(m => m.category === 'Books & Covers').length;
-  if (logosEl) logosEl.textContent = state.media.filter(m => m.category === 'Logos & Brand').length;
-  if (cloudEl) cloudEl.textContent = state.media.filter(m => m.category === 'Cloud Uploads').length;
+  if (usedEl) usedEl.textContent = usedCount;
+  if (unusedEl) unusedEl.textContent = unusedCount;
+  if (flipbookEl) flipbookEl.textContent = flipbookCount;
+  if (booksEl) booksEl.textContent = booksCount;
+  if (logosEl) logosEl.textContent = logosCount;
+  if (cloudEl) cloudEl.textContent = cloudCount;
+
+  // Hide empty legacy/optional pills so dead 0-count tabs don't clutter the toolbar
+  const pillBooks = document.getElementById('media-pill-books');
+  const pillLogos = document.getElementById('media-pill-logos');
+  const pillCloud = document.getElementById('media-pill-cloud');
+  const pillFlipbook = document.getElementById('media-pill-flipbook');
+  if (pillBooks) pillBooks.classList.toggle('hidden', booksCount === 0 && state.activeMediaCategory !== 'Books & Covers');
+  if (pillLogos) pillLogos.classList.toggle('hidden', logosCount === 0 && state.activeMediaCategory !== 'Logos & Brand');
+  if (pillCloud) pillCloud.classList.toggle('hidden', cloudCount === 0 && state.activeMediaCategory !== 'Cloud Uploads');
+  if (pillFlipbook) pillFlipbook.classList.toggle('hidden', flipbookCount === 0 && state.activeMediaCategory !== 'flipbook');
 }
 
 function renderMediaGallery() {
@@ -2102,13 +2166,44 @@ function renderMediaGallery() {
 
   const query = (state.mediaSearch || '').toLowerCase().trim();
   const filtered = state.media.filter(item => {
-    const matchCat = state.activeMediaCategory === 'all' || item.category === state.activeMediaCategory;
-    if (!matchCat) return false;
-    if (query && !item.name.toLowerCase().includes(query)) return false;
+    const usage = getMediaUsage(item.url);
+    if (state.activeMediaCategory === 'in-use') {
+      if (!usage.isUsed) return false;
+    } else if (state.activeMediaCategory === 'unused') {
+      if (usage.isUsed) return false;
+    } else if (state.activeMediaCategory === 'flipbook') {
+      if (!isFlipbookMediaItem(item)) return false;
+    } else if (state.activeMediaCategory !== 'all') {
+      if (item.category !== state.activeMediaCategory) return false;
+    }
+
+    if (query) {
+      const displayName = formatMediaDisplayName(item.name).toLowerCase();
+      const usageText = [...usage.coverBooks, ...usage.flipbookBooks].join(' ').toLowerCase();
+      if (
+        !item.name.toLowerCase().includes(query) &&
+        !displayName.includes(query) &&
+        !usageText.includes(query)
+      ) {
+        return false;
+      }
+    }
     return true;
   });
 
-  if (filtered.length === 0) {
+  const sorted = [...filtered].sort((a, b) => {
+    if (state.mediaSort === 'largest') {
+      return (b.size || 0) - (a.size || 0);
+    }
+    if (state.mediaSort === 'name') {
+      return formatMediaDisplayName(a.name).localeCompare(formatMediaDisplayName(b.name));
+    }
+    const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+    const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+    return tb - ta;
+  });
+
+  if (sorted.length === 0) {
     mediaGridEl.innerHTML = '';
     if (mediaEmptyEl) mediaEmptyEl.classList.remove('hidden');
     return;
@@ -2117,28 +2212,43 @@ function renderMediaGallery() {
   if (mediaEmptyEl) mediaEmptyEl.classList.add('hidden');
   mediaGridEl.innerHTML = '';
 
-  filtered.forEach(item => {
+  sorted.forEach(item => {
+    const usage = getMediaUsage(item.url);
+    const displayName = formatMediaDisplayName(item.name);
+    const ext = getMediaFileExt(item.name);
+
+    let usageBadgeHtml = `<span class="media-usage-badge is-unused" title="Not currently assigned to any book or flipbook">Unused</span>`;
+    if (usage.coverBooks.length > 0) {
+      const label = usage.coverBooks[0] + (usage.coverBooks.length > 1 ? ` +${usage.coverBooks.length - 1}` : '');
+      usageBadgeHtml = `<span class="media-usage-badge is-used" title="Cover for: ${escapeHtml(usage.coverBooks.join(', '))}">In Use: ${escapeHtml(label)}</span>`;
+    } else if (usage.flipbookBooks.length > 0) {
+      const label = usage.flipbookBooks[0] + (usage.flipbookBooks.length > 1 ? ` +${usage.flipbookBooks.length - 1}` : '');
+      usageBadgeHtml = `<span class="media-usage-badge is-used" title="Flipbook page in: ${escapeHtml(usage.flipbookBooks.join(', '))}">Flipbook: ${escapeHtml(label)}</span>`;
+    }
+
     const card = document.createElement('div');
     card.className = 'media-card';
     card.innerHTML = `
       <div class="media-thumb-wrap">
-        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.src='/assets/placeholder-cover.svg'">
+        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(displayName)}" loading="lazy" onerror="this.src='/assets/placeholder-cover.svg'">
       </div>
       <div class="media-card-details">
-        <span class="media-badge-tag ${item.isBlob ? 'blob' : ''}">${escapeHtml(item.category)}</span>
-        <div class="media-card-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
-        <div class="media-card-size">${formatBytes(item.size)}</div>
+        <div class="media-card-badges">
+          ${usageBadgeHtml}
+          <span class="media-badge-tag ${item.isBlob ? 'blob' : ''}">${item.isBlob ? 'Cloud' : escapeHtml(item.category)}</span>
+        </div>
+        <div class="media-card-name" title="${escapeHtml(item.name)}">${escapeHtml(displayName)}</div>
+        <div class="media-card-size"><span>${escapeHtml(ext)}</span><span>·</span><span>${formatBytes(item.size)}</span></div>
         <div class="media-card-actions">
-          <button type="button" class="copy-url-btn" data-url="${escapeHtml(item.url)}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <span>Copy URL</span>
-          </button>
           <button type="button" class="assign-cover-btn" data-url="${escapeHtml(item.url)}" data-name="${escapeHtml(item.name)}" title="Assign as curriculum book cover">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            <span>Assign to Book</span>
+            <span>Assign Cover</span>
+          </button>
+          <button type="button" class="copy-url-btn" data-url="${escapeHtml(item.url)}" title="Copy asset URL" aria-label="Copy asset URL">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           </button>
           ${item.isBlob ? `
-            <button type="button" class="icon-action-btn delete-btn delete-media-btn" data-url="${escapeHtml(item.url)}" title="Delete cloud asset">
+            <button type="button" class="icon-action-btn delete-btn delete-media-btn" data-url="${escapeHtml(item.url)}" title="Delete cloud asset" aria-label="Delete cloud asset">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           ` : ''}
@@ -2163,7 +2273,7 @@ function renderMediaGallery() {
     const deleteBtn = card.querySelector('.delete-media-btn');
     if (deleteBtn) {
       deleteBtn.addEventListener('click', () => {
-        openDeleteModal('media', item.url, item.name);
+        openDeleteModal('media', item.url, displayName);
       });
     }
 
@@ -2184,6 +2294,14 @@ mediaFilterPills.forEach(pill => {
 if (mediaSearchInput) {
   mediaSearchInput.addEventListener('input', (e) => {
     state.mediaSearch = e.target.value;
+    renderMediaGallery();
+  });
+}
+
+const mediaSortSelect = document.getElementById('media-sort-select');
+if (mediaSortSelect) {
+  mediaSortSelect.addEventListener('change', (e) => {
+    state.mediaSort = e.target.value || 'newest';
     renderMediaGallery();
   });
 }

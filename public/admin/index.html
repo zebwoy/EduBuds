@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=2.10">
+  <link rel="stylesheet" href="/admin/admin.css?v=2.11">
 </head>
 <body class="cms-body">
 
@@ -541,17 +541,32 @@
                 <span>All Assets</span>
                 <span id="media-count-all" class="pill-count">0</span>
               </button>
-              <button class="filter-pill" data-media-cat="Books & Covers">
+              <button class="filter-pill" data-media-cat="in-use">
+                <span class="pill-dot" style="background:#22c55e"></span>
+                <span>In Use</span>
+                <span id="media-count-used" class="pill-count">0</span>
+              </button>
+              <button class="filter-pill" data-media-cat="unused">
+                <span class="pill-dot" style="background:#f59e0b"></span>
+                <span>Unused</span>
+                <span id="media-count-unused" class="pill-count">0</span>
+              </button>
+              <button class="filter-pill hidden" id="media-pill-flipbook" data-media-cat="flipbook">
+                <span class="pill-dot" style="background:#38bdf8"></span>
+                <span>Flipbook Pages</span>
+                <span id="media-count-flipbook" class="pill-count">0</span>
+              </button>
+              <button class="filter-pill" id="media-pill-books" data-media-cat="Books & Covers">
                 <span class="pill-dot" style="background:#0878c9"></span>
-                <span>Books & Covers</span>
+                <span>Books &amp; Covers</span>
                 <span id="media-count-books" class="pill-count">0</span>
               </button>
-              <button class="filter-pill" data-media-cat="Logos & Brand">
+              <button class="filter-pill" id="media-pill-logos" data-media-cat="Logos & Brand">
                 <span class="pill-dot" style="background:#279447"></span>
-                <span>Logos & Brand</span>
+                <span>Logos &amp; Brand</span>
                 <span id="media-count-logos" class="pill-count">0</span>
               </button>
-              <button class="filter-pill" data-media-cat="Cloud Uploads">
+              <button class="filter-pill" id="media-pill-cloud" data-media-cat="Cloud Uploads">
                 <span class="pill-dot" style="background:#8b5cf6"></span>
                 <span>Cloud Uploads</span>
                 <span id="media-count-cloud" class="pill-count">0</span>
@@ -561,8 +576,14 @@
             <div class="catalogue-search-row">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" id="media-search-input" placeholder="Search assets by file name...">
+                <input type="text" id="media-search-input" placeholder="Search assets by file name or book...">
               </div>
+
+              <select id="media-sort-select" class="media-sort-select" aria-label="Sort media assets">
+                <option value="newest">Newest First</option>
+                <option value="largest">Largest Size</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
 
               <div id="blob-status-badge" class="blob-badge-indicator" title="Vercel Blob storage configuration status">
                 <span class="status-pulse-sm"></span>
@@ -1639,6 +1660,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.11"></script>
+  <script src="/admin/admin.js?v=2.12"></script>
 </body>
 </html>
