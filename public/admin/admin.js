@@ -2346,6 +2346,12 @@ async function unlinkMediaFromBooks(urls, { silent = false } = {}) {
     return 0;
   }
 
+  const snapshots = affectedBooks.map(book => ({
+    id: book.id,
+    image: book.image,
+    samplePages: Array.isArray(book.samplePages) ? [...book.samplePages] : [],
+  }));
+
   await Promise.all(
     affectedBooks.map(async (book) => {
       const nextImage = urlSet.has(book.image) ? '/assets/placeholder-cover.svg' : book.image;
@@ -2378,7 +2384,44 @@ async function unlinkMediaFromBooks(urls, { silent = false } = {}) {
   renderBooksGrid();
 
   if (!silent) {
-    showToast(`Unlinked from ${affectedBooks.length} book${affectedBooks.length === 1 ? '' : 's'}. Asset is now Unused.`, 'success');
+    const label = `${affectedBooks.length} book${affectedBooks.length === 1 ? '' : 's'}`;
+    showUndoBar({
+      type: 'media-unlink',
+      title: label,
+      message: `Unlinked media from ${label}`,
+      restoreFn: async () => {
+        await Promise.all(
+          snapshots.map(async (snap) => {
+            const res = await apiRequest('/api/cms/books', {
+              method: 'PUT',
+              body: JSON.stringify({
+                id: snap.id,
+                image: snap.image,
+                samplePages: snap.samplePages,
+              }),
+            });
+            const target = state.books.find(b => b.id === snap.id);
+            if (target) {
+              target.image = res.book?.image ?? snap.image;
+              target.samplePages = res.book?.samplePages ?? snap.samplePages;
+            }
+          })
+        );
+        if (state.fbStudioBookId && snapshots.some(s => s.id === state.fbStudioBookId)) {
+          selectFlipbookBook(state.fbStudioBookId);
+        } else if (typeof renderFlipbookStudioList === 'function') {
+          renderFlipbookStudioList();
+        }
+        updateMediaCounts();
+        renderMediaGallery();
+        renderBooksGrid();
+        const lb = document.getElementById('media-lightbox-modal');
+        if (lb && !lb.classList.contains('hidden') && state.lightboxIndex >= 0) {
+          openMediaLightbox(state.lightboxIndex);
+        }
+        showToast(`Restored media links on ${label}!`, 'success');
+      },
+    });
   }
   return affectedBooks.length;
 }
@@ -3161,7 +3204,7 @@ function showUndoBar(action) {
   if (state.undoIntervalId) clearInterval(state.undoIntervalId);
 
   state.lastDeleted = action;
-  if (undoMessage) undoMessage.textContent = `Deleted "${action.title}"`;
+  if (undoMessage) undoMessage.textContent = action.message || `Deleted "${action.title}"`;
 
   let remaining = 10;
   if (undoTimerBadge) undoTimerBadge.textContent = `${remaining}s`;
@@ -4486,10 +4529,26 @@ function initFlipbookStudio() {
   }
 
   if (fbResetBtn) {
-    fbResetBtn.addEventListener('click', () => {
+    fbResetBtn.addEventListener('click', async () => {
+      const book = state.books.find(b => b.id === state.fbStudioBookId);
+      const prevPages = book && Array.isArray(book.samplePages) ? [...book.samplePages] : [];
       state.fbStudioPages = [];
       renderFlipbookStoryboard();
-      saveFlipbookPages([]);
+      await saveFlipbookPages([]);
+      if (book && prevPages.length > 0) {
+        showUndoBar({
+          type: 'flipbook-reset',
+          title: book.title || 'Flipbook',
+          message: `Reset "${book.title || 'Book'}" flipbook to Auto Editorial`,
+          restoreFn: async () => {
+            await saveFlipbookPages(prevPages);
+            if (state.fbStudioBookId === book.id) {
+              selectFlipbookBook(book.id);
+            }
+            showToast(`Restored ${prevPages.length} flipbook pages for "${book.title}".`, 'success');
+          },
+        });
+      }
     });
   }
 
