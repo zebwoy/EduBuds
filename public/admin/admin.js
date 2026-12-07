@@ -2676,9 +2676,26 @@ function updateQueueValidation() {
     return;
   }
 
+  const isUploading = state.uploadQueue.some(it => it.status === 'uploading');
   const pending = state.uploadQueue.filter(it => it.status !== 'done');
   if (!pending.length) {
     if (startUploadBtn) startUploadBtn.disabled = true;
+    return;
+  }
+
+  if (isUploading) {
+    if (uploadValidationBanner) {
+      uploadValidationBanner.className = 'upload-validation-banner validation-optimal';
+      if (uploadValidationIcon) uploadValidationIcon.textContent = '⏳';
+      if (uploadValidationTitle) uploadValidationTitle.textContent = 'Upload in Progress';
+      const doneCount = state.uploadQueue.filter(it => it.status === 'done').length;
+      if (uploadValidationDesc) uploadValidationDesc.textContent = `${doneCount} of ${state.uploadQueue.length} assets uploaded to Vercel Blob.`;
+    }
+    if (startUploadBtn) {
+      startUploadBtn.disabled = true;
+      const btnText = startUploadBtn.querySelector('.btn-text');
+      if (btnText) btnText.textContent = 'Uploading...';
+    }
     return;
   }
 
@@ -2797,6 +2814,11 @@ function renderUploadQueue() {
         removeFromQueue(id);
       });
     });
+
+    const activeRow = uploadQueueList.querySelector('.upload-queue-item.uploading');
+    if (activeRow) {
+      activeRow.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   updateQueueValidation();
@@ -2906,7 +2928,10 @@ if (startUploadBtn) {
     const btnText = startUploadBtn.querySelector('.btn-text');
     const btnSpinner = startUploadBtn.querySelector('.btn-spinner');
 
-    if (btnText) btnText.classList.add('hidden');
+    if (btnText) {
+      btnText.textContent = 'Uploading...';
+      btnText.classList.remove('hidden');
+    }
     if (btnSpinner) btnSpinner.classList.remove('hidden');
     startUploadBtn.disabled = true;
 

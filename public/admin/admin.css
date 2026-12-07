@@ -1555,8 +1555,21 @@ body.drawer-locked {
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   position: relative;
   animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cms-modal-box::-webkit-scrollbar {
+  width: 6px;
+}
+.cms-modal-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cms-modal-box::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 6px;
 }
 .modal-sm { max-width: 440px; }
 .modal-lg { max-width: 720px; }
@@ -2737,7 +2750,8 @@ body.drawer-locked {
   gap: 8px;
   max-height: 230px;
   overflow-y: auto;
-  padding-right: 4px;
+  overflow-x: hidden;
+  padding-right: 6px;
 }
 .upload-queue-list::-webkit-scrollbar {
   width: 5px;
@@ -2756,6 +2770,9 @@ body.drawer-locked {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .upload-queue-item:hover {
   border-color: var(--border-mid);
@@ -2850,13 +2867,16 @@ body.drawer-locked {
 .queue-spinner {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #38bdf8;
 }
 .queue-spinner .spinner-circle {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
   border: 2px solid rgba(56, 189, 248, 0.3);
   border-top-color: #38bdf8;
   border-radius: 50%;
