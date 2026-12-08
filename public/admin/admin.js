@@ -4339,6 +4339,53 @@ function renderFlipbookStoryboard() {
   });
 }
 
+async function runWithBackgroundSafeTask(taskFn) {
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  let worker = null;
+  let workerUrl = null;
+  let rafIdCounter = 1;
+  const pendingCallbacks = new Map();
+
+  try {
+    const workerCode = 'self.onmessage = function(e) { setTimeout(function() { self.postMessage(e.data); }, 4); };';
+    workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+    worker = new Worker(workerUrl);
+    worker.onmessage = (e) => {
+      const id = e.data;
+      const cb = pendingCallbacks.get(id);
+      if (cb) {
+        pendingCallbacks.delete(id);
+        cb(performance.now());
+      }
+    };
+    window.requestAnimationFrame = (cb) => {
+      if (!document.hidden) return nativeRaf(cb);
+      const id = rafIdCounter++;
+      pendingCallbacks.set(id, cb);
+      worker.postMessage(id);
+      return id;
+    };
+  } catch (_) {
+    // Fallback gracefully if Worker/Blob is restricted
+  }
+
+  const execute = async () => {
+    try {
+      return await taskFn();
+    } finally {
+      window.requestAnimationFrame = nativeRaf;
+      pendingCallbacks.clear();
+      if (worker) worker.terminate();
+      if (workerUrl) URL.revokeObjectURL(workerUrl);
+    }
+  };
+
+  if (navigator.locks && typeof navigator.locks.request === 'function') {
+    return navigator.locks.request('edubuds-pdf-upload', execute);
+  }
+  return execute();
+}
+
 async function handleFlipbookPdfUpload(file) {
   if (!file || !state.fbStudioBookId) return;
   if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
@@ -4353,91 +4400,131 @@ async function handleFlipbookPdfUpload(file) {
   window.pdfjsLib.GlobalWorkerOptions.workerSrc =
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+  const originalTitle = document.title;
   if (fbPdfProgress) fbPdfProgress.classList.remove('hidden');
   if (fbProgressLabel) fbProgressLabel.textContent = 'Reading PDF document...';
   if (fbProgressPct) fbProgressPct.textContent = '0%';
   if (fbProgressFill) fbProgressFill.style.width = '0%';
 
   try {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const total = pdf.numPages;
+    await runWithBackgroundSafeTask(async () => {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const total = pdf.numPages;
 
-    if (total === 0) {
-      throw new Error('The uploaded PDF has 0 pages.');
-    }
-
-    const uploadedPages = [];
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-
-    for (let p = 1; p <= total; p++) {
-      const pct = Math.round(((p - 1) / total) * 100);
-      if (fbProgressLabel) fbProgressLabel.textContent = `Rendering & uploading page ${p} of ${total}...`;
-      if (fbProgressPct) fbProgressPct.textContent = `${pct}%`;
-      if (fbProgressFill) fbProgressFill.style.width = `${pct}%`;
-
-      const page = await pdf.getPage(p);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const targetWidth = 1100;
-      const scale = Math.min(2.2, Math.max(1.0, targetWidth / baseViewport.width));
-      const viewport = page.getViewport({ scale });
-
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      await page.render({ canvasContext: ctx, viewport }).promise;
-
-      let dataUrl = canvas.toDataURL('image/webp', 0.86);
-      let ext = 'webp';
-      let contentType = 'image/webp';
-      if (!dataUrl.startsWith('data:image/webp')) {
-        dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-        ext = 'jpg';
-        contentType = 'image/jpeg';
+      if (total === 0) {
+        throw new Error('The uploaded PDF has 0 pages.');
       }
 
-      const base64Data = dataUrl.split(',')[1];
+      const uploadedPages = new Array(total);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
       const safeBookSlug = state.fbStudioBookId.replace(/[^a-z0-9-_]/gi, '-');
-      const filename = `flipbook-${safeBookSlug}-p${String(p).padStart(2, '0')}-${Date.now()}.${ext}`;
 
-      const uploadRes = await apiRequest('/api/cms/media', {
-        method: 'POST',
-        body: JSON.stringify({ filename, fileData: base64Data, contentType }),
-      });
+      let uploadedCount = 0;
+      let renderedCount = 0;
+      const MAX_CONCURRENT_UPLOADS = 4;
+      const activeUploads = new Set();
 
-      const uploadedUrl = uploadRes?.media?.url || uploadRes?.url;
-      if (!uploadedUrl) {
-        throw new Error(`Upload succeeded for page ${p}, but no asset URL was returned.`);
+      const updateProgressUI = () => {
+        // Weight: 40% rendering + 60% uploading so progress moves smoothly
+        const pct = Math.min(99, Math.round(((renderedCount * 0.4 + uploadedCount * 0.6) / total) * 100));
+        if (fbProgressLabel) {
+          fbProgressLabel.textContent = renderedCount < total
+            ? `Rendering ${renderedCount}/${total} · Uploaded ${uploadedCount}/${total}...`
+            : `Uploading ${uploadedCount}/${total} pages to cloud...`;
+        }
+        if (fbProgressPct) fbProgressPct.textContent = `${pct}%`;
+        if (fbProgressFill) fbProgressFill.style.width = `${pct}%`;
+        document.title = `[${uploadedCount}/${total}] Uploading PDF... — EduBuds CMS`;
+      };
+
+      const enqueueUpload = (pageNum, filename, base64Data, contentType) => {
+        const job = (async () => {
+          const uploadRes = await apiRequest('/api/cms/media', {
+            method: 'POST',
+            body: JSON.stringify({ filename, fileData: base64Data, contentType }),
+          });
+
+          const uploadedUrl = uploadRes?.media?.url || uploadRes?.url;
+          if (!uploadedUrl) {
+            throw new Error(`Upload succeeded for page ${pageNum}, but no asset URL was returned.`);
+          }
+
+          let role = 'inside';
+          if (pageNum === 1) role = 'front';
+          else if (total >= 2 && pageNum === total) role = 'back';
+
+          uploadedPages[pageNum - 1] = {
+            id: `pg-${Date.now()}-${pageNum}`,
+            url: uploadedUrl,
+            sourceLabel: `PDF p.${pageNum}`,
+            role,
+          };
+
+          uploadedCount++;
+          updateProgressUI();
+        })().finally(() => {
+          activeUploads.delete(job);
+        });
+
+        activeUploads.add(job);
+        return job;
+      };
+
+      for (let p = 1; p <= total; p++) {
+        // Throttle render-ahead if 4 uploads are already in flight
+        while (activeUploads.size >= MAX_CONCURRENT_UPLOADS) {
+          await Promise.race(activeUploads);
+        }
+
+        const page = await pdf.getPage(p);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetWidth = 1100;
+        const scale = Math.min(2.2, Math.max(1.0, targetWidth / baseViewport.width));
+        const viewport = page.getViewport({ scale });
+
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        let dataUrl = canvas.toDataURL('image/webp', 0.86);
+        let ext = 'webp';
+        let contentType = 'image/webp';
+        if (!dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          ext = 'jpg';
+          contentType = 'image/jpeg';
+        }
+
+        const base64Data = dataUrl.split(',')[1];
+        const filename = `flipbook-${safeBookSlug}-p${String(p).padStart(2, '0')}-${Date.now()}.${ext}`;
+
+        renderedCount++;
+        updateProgressUI();
+        enqueueUpload(p, filename, base64Data, contentType);
       }
 
-      let role = 'inside';
-      if (p === 1) role = 'front';
-      else if (total >= 2 && p === total) role = 'back';
+      await Promise.all(Array.from(activeUploads));
 
-      uploadedPages.push({
-        id: `pg-${Date.now()}-${p}`,
-        url: uploadedUrl,
-        sourceLabel: `PDF p.${p}`,
-        role,
-      });
-    }
+      if (fbProgressLabel) fbProgressLabel.textContent = `All ${total} pages ready!`;
+      if (fbProgressPct) fbProgressPct.textContent = '100%';
+      if (fbProgressFill) fbProgressFill.style.width = '100%';
 
-    if (fbProgressLabel) fbProgressLabel.textContent = `All ${total} pages ready!`;
-    if (fbProgressPct) fbProgressPct.textContent = '100%';
-    if (fbProgressFill) fbProgressFill.style.width = '100%';
-
-    state.fbStudioPages = uploadedPages;
-    state.fbStudioDirty = true;
-    renderFlipbookStoryboard();
-    showToast(`Imported ${total} pages from PDF! Review roles and click "Save & Publish Pages".`, 'success');
-    loadMedia().catch(() => {});
+      state.fbStudioPages = uploadedPages;
+      state.fbStudioDirty = true;
+      renderFlipbookStoryboard();
+      showToast(`Imported ${total} pages from PDF! Review roles and click "Save & Publish Pages".`, 'success');
+      loadMedia().catch(() => {});
+    });
   } catch (err) {
     console.error('[Flipbook Studio] PDF error:', err);
     showToast(err.message || 'Failed to process PDF.', 'error');
   } finally {
+    document.title = originalTitle;
     setTimeout(() => {
       if (fbPdfProgress) fbPdfProgress.classList.add('hidden');
     }, 1200);
