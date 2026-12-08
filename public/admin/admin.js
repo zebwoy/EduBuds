@@ -4345,13 +4345,18 @@ async function handleFlipbookPdfUpload(file) {
         body: JSON.stringify({ filename, fileData: base64Data, contentType }),
       });
 
+      const uploadedUrl = uploadRes?.media?.url || uploadRes?.url;
+      if (!uploadedUrl) {
+        throw new Error(`Upload succeeded for page ${p}, but no asset URL was returned.`);
+      }
+
       let role = 'inside';
       if (p === 1) role = 'front';
       else if (total >= 2 && p === total) role = 'back';
 
       uploadedPages.push({
         id: `pg-${Date.now()}-${p}`,
-        url: uploadRes.url,
+        url: uploadedUrl,
         sourceLabel: `PDF p.${p}`,
         role,
       });
