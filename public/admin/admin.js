@@ -44,6 +44,7 @@ const state = {
   uploadQueue: [],
   uploadTargetCallback: null,
   mediaPickerMode: 'book-cover',
+  pickerSelectedUrls: [],
   fbStudioBookId: null,
   fbStudioPages: [],
   fbStudioDirty: false,
@@ -3039,39 +3040,79 @@ if (startUploadBtn) {
 }
 
 /* ── Media Picker Modal ────────────────────────────────────── */
-function openMediaPicker() {
+function openMediaPicker(mode = 'book-cover') {
   if (!mediaPickerModal) return;
-  state.mediaPickerMode = 'book-cover';
+  state.mediaPickerMode = mode;
+  state.pickerSelectedUrls = [];
+
+  const titleEl = document.getElementById('picker-modal-title');
+  const subEl = document.getElementById('picker-modal-subtitle');
+  const multiFooter = document.getElementById('picker-multi-footer');
+  const isFlip = mode === 'flipbook-page';
+
+  if (titleEl) titleEl.textContent = isFlip ? 'Select Pages for Flipbook' : 'Choose from Media Library';
+  if (subEl) subEl.textContent = isFlip
+    ? 'Click pages in order (or use Select All Matching), then click Add Pages.'
+    : 'Click any image to select it as the book cover.';
+  if (multiFooter) multiFooter.classList.toggle('hidden', !isFlip);
+
+  updatePickerMultiFooter();
   renderPickerGallery();
   mediaPickerModal.classList.remove('hidden');
+}
+
+function updatePickerMultiFooter() {
+  const confirmBtn = document.getElementById('picker-confirm-multi-btn');
+  if (!confirmBtn) return;
+  const count = state.pickerSelectedUrls.length;
+  confirmBtn.disabled = count === 0;
+  confirmBtn.textContent = count === 0
+    ? 'Add 0 Pages'
+    : `Add ${count} ${count === 1 ? 'Page' : 'Pages'} to Storyboard`;
 }
 
 function renderPickerGallery() {
   if (!pickerGalleryGrid) return;
   const query = (pickerSearchInput ? pickerSearchInput.value : '').toLowerCase().trim();
+  const isFlip = state.mediaPickerMode === 'flipbook-page';
 
-  const filtered = state.media.filter(m => {
-    if (query && !m.name.toLowerCase().includes(query)) return false;
-    return true;
+  let filtered = state.media.filter(m => {
+    if (!query) return true;
+    const clean = formatMediaDisplayName(m.name).toLowerCase();
+    return m.name.toLowerCase().includes(query) || clean.includes(query);
   });
+
+  if (isFlip) {
+    filtered = [...filtered].sort((a, b) =>
+      formatMediaDisplayName(a.name).localeCompare(formatMediaDisplayName(b.name), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  }
 
   pickerGalleryGrid.innerHTML = '';
   filtered.forEach(item => {
+    const selIdx = isFlip ? state.pickerSelectedUrls.indexOf(item.url) : -1;
+    const isSelected = selIdx >= 0;
+    const displayName = formatMediaDisplayName(item.name);
+
     const card = document.createElement('div');
-    card.className = 'picker-thumb-card';
+    card.className = `picker-thumb-card${isSelected ? ' is-selected' : ''}`;
     card.title = item.name;
     card.innerHTML = `
-      <img class="picker-thumb-img" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}" loading="lazy">
-      <span class="picker-thumb-name">${escapeHtml(item.name)}</span>
+      ${isFlip ? `<span class="picker-select-badge">${isSelected ? selIdx + 1 : ''}</span>` : ''}
+      <img class="picker-thumb-img" src="${escapeHtml(item.url)}" alt="${escapeHtml(displayName)}" loading="lazy">
+      <span class="picker-thumb-name">${escapeHtml(displayName)}</span>
     `;
 
     card.addEventListener('click', async () => {
       if (state.mediaPickerMode === 'flipbook-page') {
-        state.mediaPickerMode = 'book-cover';
-        closeModal('media-picker-modal');
-        if (typeof addFlipbookImagePage === 'function') {
-          addFlipbookImagePage(item.url, item.name);
+        const idx = state.pickerSelectedUrls.indexOf(item.url);
+        if (idx >= 0) {
+          state.pickerSelectedUrls.splice(idx, 1);
+        } else {
+          state.pickerSelectedUrls.push(item.url);
         }
+        updatePickerMultiFooter();
+        renderPickerGallery();
         return;
       }
 
@@ -4194,20 +4235,42 @@ function removeFlipbookPage(pageId) {
   renderFlipbookStoryboard();
 }
 
-function addFlipbookImagePage(url, name) {
-  if (!state.fbStudioBookId || !url) return;
-  const hasFront = state.fbStudioPages.some(p => p.role === 'front');
-  const hasBack = state.fbStudioPages.some(p => p.role === 'back');
-  const role = !hasFront ? 'front' : !hasBack ? 'back' : 'inside';
-  state.fbStudioPages.push({
-    id: `pg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    url,
-    sourceLabel: name || 'Media Asset',
-    role,
+function addFlipbookImagePages(items) {
+  if (!state.fbStudioBookId || !Array.isArray(items) || items.length === 0) return;
+  const wasEmpty = state.fbStudioPages.length === 0;
+  const stamp = Date.now();
+
+  items.forEach((entry, i) => {
+    const url = typeof entry === 'string' ? entry : entry.url;
+    const name = typeof entry === 'string' ? `Page ${i + 1}` : (entry.name || `Page ${i + 1}`);
+    if (!url) return;
+
+    let role = 'inside';
+    if (wasEmpty) {
+      if (i === 0) role = 'front';
+      else if (items.length >= 2 && i === items.length - 1) role = 'back';
+    } else {
+      const hasFront = state.fbStudioPages.some(p => p.role === 'front');
+      const hasBack = state.fbStudioPages.some(p => p.role === 'back');
+      if (!hasFront) role = 'front';
+      else if (!hasBack && i === items.length - 1) role = 'back';
+    }
+
+    state.fbStudioPages.push({
+      id: `pg-${stamp}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+      url,
+      sourceLabel: formatMediaDisplayName(name),
+      role,
+    });
   });
+
   state.fbStudioDirty = true;
   renderFlipbookStoryboard();
-  showToast('Page added to Flipbook storyboard.', 'success');
+  showToast(`Added ${items.length} page${items.length === 1 ? '' : 's'} to Flipbook storyboard.`, 'success');
+}
+
+function addFlipbookImagePage(url, name) {
+  addFlipbookImagePages([{ url, name }]);
 }
 
 function renderFlipbookStoryboard() {
@@ -4540,12 +4603,10 @@ function initFlipbookStudio() {
   if (fbAddMediaBtn) {
     fbAddMediaBtn.addEventListener('click', () => {
       if (!state.fbStudioBookId) return;
-      state.mediaPickerMode = 'flipbook-page';
-      openModal('media-picker-modal');
       if (state.media.length === 0) {
-        loadMedia().then(renderPickerGallery);
+        loadMedia().then(() => openMediaPicker('flipbook-page'));
       } else {
-        renderPickerGallery();
+        openMediaPicker('flipbook-page');
       }
     });
   }
@@ -4597,12 +4658,246 @@ function initFlipbookStudio() {
 }
 
 /* ── Media Library Pass 2 Listeners (Bulk, Lightbox, Direct Drop) ── */
+function getBulkFlipbookOrderedItems() {
+  const urls = Array.from(state.selectedMediaUrls);
+  const items = urls.map(u => state.media.find(m => m.url === u) || { url: u, name: u.split('/').pop() || 'Page' });
+  const orderMode = document.getElementById('bulk-fb-order-select')?.value || 'natural';
+  if (orderMode === 'natural') {
+    return [...items].sort((a, b) =>
+      formatMediaDisplayName(a.name).localeCompare(formatMediaDisplayName(b.name), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  }
+  return items;
+}
+
+function getBulkFlipbookFinalUrls() {
+  const orderedNew = getBulkFlipbookOrderedItems().map(it => it.url);
+  const bookId = document.getElementById('bulk-fb-book-select')?.value;
+  const mode = document.getElementById('bulk-fb-mode-select')?.value || 'replace';
+  const book = state.books.find(b => b.id === bookId);
+  if (mode === 'append' && book && Array.isArray(book.samplePages) && book.samplePages.length > 0) {
+    return [...book.samplePages, ...orderedNew];
+  }
+  return orderedNew;
+}
+
+function renderBulkFlipbookPreview() {
+  const strip = document.getElementById('bulk-fb-preview-strip');
+  const note = document.getElementById('bulk-fb-parity-note');
+  const urls = getBulkFlipbookFinalUrls();
+  if (!strip) return;
+
+  strip.innerHTML = urls.map((url, idx) => {
+    const isFirst = idx === 0;
+    const isLast = urls.length > 1 && idx === urls.length - 1;
+    const roleClass = isFirst ? 'role-front' : isLast ? 'role-back' : 'role-inside';
+    const roleLabel = isFirst ? 'Front Cover' : isLast ? 'Back Cover' : `Inside ${idx}`;
+    return `
+      <div class="bulk-fb-mini-card ${roleClass}">
+        <img src="${escapeHtml(url)}" alt="${roleLabel}" loading="lazy">
+        <span class="bulk-fb-mini-role">${roleLabel}</span>
+      </div>
+    `;
+  }).join('');
+
+  if (note) {
+    note.classList.remove('is-ready', 'is-odd');
+    const insideCount = Math.max(0, urls.length - (urls.length >= 2 ? 2 : urls.length));
+    if (urls.length >= 2 && insideCount % 2 === 0) {
+      note.classList.add('is-ready');
+      note.textContent = `Cover + ${insideCount / 2} Spread${insideCount / 2 === 1 ? '' : 's'} + Back Cover ✓`;
+    } else {
+      note.classList.add('is-odd');
+      note.textContent = `${urls.length} total page${urls.length === 1 ? '' : 's'} (odd inside count)`;
+    }
+  }
+}
+
+function openBulkFlipbookModal() {
+  const urls = Array.from(state.selectedMediaUrls);
+  if (urls.length === 0) return;
+
+  const bookSelect = document.getElementById('bulk-fb-book-select');
+  const subEl = document.getElementById('bulk-fb-subtitle');
+  if (subEl) {
+    subEl.textContent = `Assigning ${urls.length} selected asset${urls.length === 1 ? '' : 's'} — Front Cover, Inside Spreads, and Back Cover.`;
+  }
+
+  if (bookSelect) {
+    bookSelect.innerHTML = '';
+    state.series.forEach(s => {
+      const sBooks = state.books.filter(b => (b.seriesId || b.series_id) === s.id);
+      if (sBooks.length === 0) return;
+      const grp = document.createElement('optgroup');
+      grp.label = s.label;
+      sBooks.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        const existingCount = Array.isArray(b.samplePages) ? b.samplePages.length : 0;
+        opt.textContent = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''}${existingCount > 0 ? ` (${existingCount} pp)` : ''}`;
+        grp.appendChild(opt);
+      });
+      bookSelect.appendChild(grp);
+    });
+    if (state.fbStudioBookId) {
+      bookSelect.value = state.fbStudioBookId;
+    }
+  }
+
+  renderBulkFlipbookPreview();
+  openModal('bulk-flipbook-modal');
+}
+
+async function saveBulkFlipbookAssignment() {
+  const bookId = document.getElementById('bulk-fb-book-select')?.value;
+  const saveBtn = document.getElementById('bulk-fb-save-btn');
+  const book = state.books.find(b => b.id === bookId);
+  if (!book) {
+    showToast('Please select a target book.', 'error');
+    return;
+  }
+
+  const finalUrls = getBulkFlipbookFinalUrls();
+  const prevPages = Array.isArray(book.samplePages) ? [...book.samplePages] : [];
+
+  const btnText = saveBtn?.querySelector('.btn-text');
+  const btnSpinner = saveBtn?.querySelector('.btn-spinner');
+  if (btnText) btnText.classList.add('hidden');
+  if (btnSpinner) btnSpinner.classList.remove('hidden');
+  if (saveBtn) saveBtn.disabled = true;
+
+  try {
+    const res = await apiRequest('/api/cms/books', {
+      method: 'PUT',
+      body: JSON.stringify({ id: book.id, samplePages: finalUrls }),
+    });
+    book.samplePages = res.book?.samplePages ?? finalUrls;
+
+    closeModal('bulk-flipbook-modal');
+    state.selectedMediaUrls.clear();
+    updateMediaCounts();
+    renderMediaGallery();
+    renderBooksGrid();
+    if (typeof renderFlipbookStudioList === 'function') {
+      renderFlipbookStudioList();
+      if (state.fbStudioBookId === book.id) selectFlipbookBook(book.id);
+    }
+
+    const label = book.subtitle ? `${book.title} (${book.subtitle})` : book.title;
+    showUndoBar({
+      type: 'flipbook-bulk-assign',
+      title: label,
+      message: `Assigned ${finalUrls.length} flipbook pages to "${label}"`,
+      restoreFn: async () => {
+        const r = await apiRequest('/api/cms/books', {
+          method: 'PUT',
+          body: JSON.stringify({ id: book.id, samplePages: prevPages }),
+        });
+        book.samplePages = r.book?.samplePages ?? prevPages;
+        updateMediaCounts();
+        renderMediaGallery();
+        renderBooksGrid();
+        if (typeof renderFlipbookStudioList === 'function') {
+          renderFlipbookStudioList();
+          if (state.fbStudioBookId === book.id) selectFlipbookBook(book.id);
+        }
+        showToast(`Restored previous flipbook state for "${label}".`, 'success');
+      },
+    });
+  } catch (err) {
+    showToast(err.message || 'Failed to assign flipbook pages.', 'error');
+  } finally {
+    if (btnText) btnText.classList.remove('hidden');
+    if (btnSpinner) btnSpinner.classList.add('hidden');
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
 function initMediaPass2() {
+  const selectAllBtn = document.getElementById('media-select-all-btn');
   const selectUnusedBtn = document.getElementById('media-select-unused-btn');
   const selectUsedBtn = document.getElementById('media-select-used-btn');
   const clearSelectBtn = document.getElementById('media-clear-select-btn');
+  const bulkFlipbookBtn = document.getElementById('media-bulk-flipbook-btn');
   const bulkUnuseBtn = document.getElementById('media-bulk-unuse-btn');
   const bulkDeleteBtn = document.getElementById('media-bulk-delete-btn');
+
+  if (selectAllBtn) {
+    selectAllBtn.addEventListener('click', () => {
+      (state.mediaRenderedList || []).forEach(item => {
+        if (item.isBlob) state.selectedMediaUrls.add(item.url);
+      });
+      renderMediaGallery();
+    });
+  }
+
+  if (bulkFlipbookBtn) {
+    bulkFlipbookBtn.addEventListener('click', openBulkFlipbookModal);
+  }
+
+  const bulkFbBook = document.getElementById('bulk-fb-book-select');
+  const bulkFbOrder = document.getElementById('bulk-fb-order-select');
+  const bulkFbMode = document.getElementById('bulk-fb-mode-select');
+  const bulkFbSave = document.getElementById('bulk-fb-save-btn');
+  const bulkFbStudio = document.getElementById('bulk-fb-studio-btn');
+
+  if (bulkFbBook) bulkFbBook.addEventListener('change', renderBulkFlipbookPreview);
+  if (bulkFbOrder) bulkFbOrder.addEventListener('change', renderBulkFlipbookPreview);
+  if (bulkFbMode) bulkFbMode.addEventListener('change', renderBulkFlipbookPreview);
+  if (bulkFbSave) bulkFbSave.addEventListener('click', saveBulkFlipbookAssignment);
+  if (bulkFbStudio) {
+    bulkFbStudio.addEventListener('click', () => {
+      const bookId = bulkFbBook?.value;
+      const items = getBulkFlipbookOrderedItems();
+      const mode = bulkFbMode?.value || 'replace';
+      if (!bookId) return;
+      closeModal('bulk-flipbook-modal');
+      switchTab('tab-flipbook');
+      selectFlipbookBook(bookId);
+      if (mode === 'replace') {
+        state.fbStudioPages = [];
+      }
+      addFlipbookImagePages(items);
+      state.selectedMediaUrls.clear();
+      renderMediaGallery();
+    });
+  }
+
+  // Multi-select picker modal controls
+  const pickerSelectAll = document.getElementById('picker-select-all-btn');
+  const pickerClear = document.getElementById('picker-clear-btn');
+  const pickerConfirm = document.getElementById('picker-confirm-multi-btn');
+  if (pickerSelectAll) {
+    pickerSelectAll.addEventListener('click', () => {
+      const query = (pickerSearchInput ? pickerSearchInput.value : '').toLowerCase().trim();
+      const matching = state.media
+        .filter(m => {
+          if (!query) return true;
+          const clean = formatMediaDisplayName(m.name).toLowerCase();
+          return m.name.toLowerCase().includes(query) || clean.includes(query);
+        })
+        .sort((a, b) => formatMediaDisplayName(a.name).localeCompare(formatMediaDisplayName(b.name), undefined, { numeric: true, sensitivity: 'base' }));
+      state.pickerSelectedUrls = matching.map(m => m.url);
+      updatePickerMultiFooter();
+      renderPickerGallery();
+    });
+  }
+  if (pickerClear) {
+    pickerClear.addEventListener('click', () => {
+      state.pickerSelectedUrls = [];
+      updatePickerMultiFooter();
+      renderPickerGallery();
+    });
+  }
+  if (pickerConfirm) {
+    pickerConfirm.addEventListener('click', () => {
+      const items = state.pickerSelectedUrls.map(u => state.media.find(m => m.url === u) || { url: u, name: 'Page' });
+      state.pickerSelectedUrls = [];
+      state.mediaPickerMode = 'book-cover';
+      closeModal('media-picker-modal');
+      addFlipbookImagePages(items);
+    });
+  }
 
   if (selectUnusedBtn) {
     selectUnusedBtn.addEventListener('click', () => {

@@ -4943,4 +4943,74 @@ body.drawer-locked {
   }
 }
 
+/* Multi-select picker & Bulk Flipbook Assign */
+.picker-thumb-card {
+  position: relative;
+}
+.picker-thumb-card.is-selected {
+  border-color: var(--brand-blue-light);
+  background: rgba(8, 120, 201, 0.16);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+.picker-select-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(13, 21, 39, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.picker-thumb-card.is-selected .picker-select-badge {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue-light);
+}
+
+.bulk-fb-preview-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  scrollbar-width: thin;
+}
+.bulk-fb-mini-card {
+  flex: 0 0 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px;
+}
+.bulk-fb-mini-card.role-front { border-color: rgba(8, 120, 201, 0.55); }
+.bulk-fb-mini-card.role-back { border-color: rgba(39, 148, 71, 0.55); }
+.bulk-fb-mini-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 5px;
+}
+.bulk-fb-mini-role {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.bulk-fb-mini-card.role-front .bulk-fb-mini-role { color: #38bdf8; }
+.bulk-fb-mini-card.role-back .bulk-fb-mini-role { color: #4ade80; }
+
 
