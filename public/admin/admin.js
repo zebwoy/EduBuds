@@ -4604,56 +4604,82 @@ function openAdminFlipbookPreview() {
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      const mount = document.createElement('div');
-      mount.className = 'flipbook-mount';
-      stage.appendChild(mount);
+      const probe = new Image();
+      const startMount = (ratio) => {
+        const mount = document.createElement('div');
+        mount.className = 'flipbook-mount';
+        stage.appendChild(mount);
 
-      const pageEls = urls.map((url, idx) => {
-        const el = document.createElement('div');
-        el.className = 'fb-page fb-page--image';
-        if (idx === 0 || (urls.length > 1 && idx === urls.length - 1)) {
-          el.setAttribute('data-density', 'hard');
-        }
-        el.innerHTML = `<div class="fb-img-frame" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;"><img src="${escapeHtml(url)}" style="width:100%;height:100%;object-fit:contain;display:block;"></div>`;
-        return el;
-      });
+        const pageEls = urls.map((url, idx) => {
+          const el = document.createElement('div');
+          el.className = 'fb-page fb-page--image';
+          if (idx === 0 || (urls.length > 1 && idx === urls.length - 1)) {
+            el.setAttribute('data-density', 'hard');
+          }
+          el.innerHTML = `<div class="fb-img-frame" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;"><img src="${escapeHtml(url)}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`;
+          return el;
+        });
 
-      adminPageFlip = new St.PageFlip(mount, {
-        width: 380,
-        height: 510,
-        size: 'stretch',
-        minWidth: 220,
-        maxWidth: 440,
-        minHeight: 300,
-        maxHeight: 580,
-        usePortrait: true,
-        autoSize: true,
-        showCover: true,
-        drawShadow: true,
-        maxShadowOpacity: 0.45,
-        flippingTime: 650,
-      });
+        const baseH = 510;
+        const minH = 300;
+        const maxH = 580;
 
-      const updateAdminStatus = () => {
-        if (!adminPageFlip) return;
-        const idx = adminPageFlip.getCurrentPageIndex();
-        const total = adminPageFlip.getPageCount();
-        const isLandscape = adminPageFlip.getOrientation() === 'landscape';
-        stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
-        stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
-        if (!statusEl) return;
-        statusEl.textContent = idx === 0
-          ? `Front Cover · 1 of ${total}`
-          : idx >= total - 1
-            ? `Back Cover · ${total} of ${total}`
-            : `Page ${idx + 1} of ${total}`;
+        adminPageFlip = new St.PageFlip(mount, {
+          width: Math.round(baseH * ratio),
+          height: baseH,
+          size: 'stretch',
+          minWidth: Math.round(minH * ratio),
+          maxWidth: Math.round(maxH * ratio),
+          minHeight: minH,
+          maxHeight: maxH,
+          usePortrait: true,
+          autoSize: true,
+          showCover: true,
+          drawShadow: true,
+          maxShadowOpacity: 0.45,
+          flippingTime: 650,
+        });
+
+        const updateAdminStatus = () => {
+          if (!adminPageFlip) return;
+          const idx = adminPageFlip.getCurrentPageIndex();
+          const total = adminPageFlip.getPageCount();
+          const isLandscape = adminPageFlip.getOrientation() === 'landscape';
+          stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
+          stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
+          if (!statusEl) return;
+          statusEl.textContent = idx === 0
+            ? `Front Cover · 1 of ${total}`
+            : idx >= total - 1
+              ? `Back Cover · ${total} of ${total}`
+              : `Page ${idx + 1} of ${total}`;
+        };
+
+        adminPageFlip.on('init', updateAdminStatus);
+        adminPageFlip.on('flip', updateAdminStatus);
+        adminPageFlip.on('changeOrientation', updateAdminStatus);
+        adminPageFlip.loadFromHTML(pageEls);
+        updateAdminStatus();
       };
 
-      adminPageFlip.on('init', updateAdminStatus);
-      adminPageFlip.on('flip', updateAdminStatus);
-      adminPageFlip.on('changeOrientation', updateAdminStatus);
-      adminPageFlip.loadFromHTML(pageEls);
-      updateAdminStatus();
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; startMount(380 / 510); } }, 1000);
+      probe.onload = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        const r = (probe.naturalWidth > 0 && probe.naturalHeight > 0)
+          ? Math.min(1.15, Math.max(0.55, probe.naturalWidth / probe.naturalHeight))
+          : (380 / 510);
+        startMount(r);
+      };
+      probe.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        startMount(380 / 510);
+      };
+      probe.src = urls[0];
     });
   });
 }

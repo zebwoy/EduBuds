@@ -293,6 +293,7 @@
     let resizeObserver = null;
     let resizeTimer = null;
     let lastFocusedEl = null;
+    let mountGeneration = 0;
 
     function updateControls() {
       if (!pageFlip) return;
@@ -354,8 +355,37 @@
       lastFocusedEl = null;
     }
 
-    function mountBook(book, series) {
+    function probePageRatio(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(400 / 540);
+        const img = new Image();
+        let settled = false;
+        const done = (r) => {
+          if (settled) return;
+          settled = true;
+          resolve(r);
+        };
+        const timer = setTimeout(() => done(400 / 540), 1200);
+        img.onload = () => {
+          clearTimeout(timer);
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            const raw = img.naturalWidth / img.naturalHeight;
+            done(Math.min(1.15, Math.max(0.55, raw)));
+          } else {
+            done(400 / 540);
+          }
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          done(400 / 540);
+        };
+        img.src = url;
+      });
+    }
+
+    async function mountBook(book, series) {
       destroyInstance();
+      const gen = ++mountGeneration;
 
       if (typeof St === 'undefined' || typeof St.PageFlip !== 'function') {
         stage.innerHTML =
@@ -363,18 +393,26 @@
         return;
       }
 
+      const hasImages = Array.isArray(book.samplePages) && book.samplePages.length > 0;
+      const ratio = hasImages ? await probePageRatio(book.samplePages[0]) : 400 / 540;
+      if (gen !== mountGeneration || modal.hidden) return;
+
+      const baseH = 540;
+      const minH = 320;
+      const maxH = 620;
+
       const mountEl = document.createElement('div');
       mountEl.className = 'flipbook-mount';
       stage.appendChild(mountEl);
 
       pageFlip = new St.PageFlip(mountEl, {
-        width: 400,
-        height: 540,
+        width: Math.round(baseH * ratio),
+        height: baseH,
         size: 'stretch',
-        minWidth: 240,
-        maxWidth: 460,
-        minHeight: 320,
-        maxHeight: 620,
+        minWidth: Math.round(minH * ratio),
+        maxWidth: Math.round(maxH * ratio),
+        minHeight: minH,
+        maxHeight: maxH,
         usePortrait: true,
         autoSize: true,
         showCover: true,
@@ -388,7 +426,7 @@
       pageFlip.on('flip', updateControls);
       pageFlip.on('changeOrientation', updateControls);
 
-      if (Array.isArray(book.samplePages) && book.samplePages.length > 0) {
+      if (hasImages) {
         const imagePages = buildImageSamplePages(book.samplePages, book);
         pageFlip.loadFromHTML(imagePages);
       } else {
