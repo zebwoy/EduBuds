@@ -120,7 +120,43 @@
 
     <nav class="nav" id="main-nav">
       <a href="/#curriculum">Curriculum</a>
-      <a href="/books" aria-current="page" style="color:var(--blue);font-weight:700;">Books</a>
+      <div class="nav-dropdown" id="nav-books-dropdown">
+        <a href="/books" class="nav-dropdown-trigger" aria-current="page" aria-expanded="false" aria-haspopup="true" style="color:var(--blue);font-weight:700;">
+          Books
+          <svg class="nav-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </a>
+        <div class="nav-mega-popover" id="books-mega-popover" role="region" aria-label="EduBuds book series">
+          <div class="nav-mega-grid" id="books-mega-grid">
+            <a class="nav-mega-card" href="/books?series=islamic-studies">
+              <img class="nav-mega-thumb" src="/assets/Resource/39 Grade 1.png" alt="Islamic Studies Series" loading="lazy">
+              <div class="nav-mega-info">
+                <div class="nav-mega-title"><span class="nav-mega-dot" style="background:#0878c9"></span>Islamic Studies Series</div>
+                <div class="nav-mega-meta">Pre-Primer – Grade 8 · 10 books</div>
+              </div>
+            </a>
+            <a class="nav-mega-card" href="/books?series=prophet-stories">
+              <img class="nav-mega-thumb" src="/assets/placeholder-cover.svg" alt="Prophet Stories Series" loading="lazy">
+              <div class="nav-mega-info">
+                <div class="nav-mega-title"><span class="nav-mega-dot" style="background:#279447"></span>Prophet Stories Series</div>
+                <div class="nav-mega-meta">Illustrated stories for young learners</div>
+              </div>
+            </a>
+            <a class="nav-mega-card" href="/books?series=hadith-collection">
+              <img class="nav-mega-thumb" src="/assets/placeholder-cover.svg" alt="20 Hadith Collection" loading="lazy">
+              <div class="nav-mega-info">
+                <div class="nav-mega-title"><span class="nav-mega-dot" style="background:#ffc20e"></span>20 Hadith Collection</div>
+                <div class="nav-mega-meta">Essential hadith for children</div>
+              </div>
+            </a>
+          </div>
+          <div class="nav-mega-foot">
+            <span>Explore all grades, stories &amp; lesson sets</span>
+            <a href="/books" class="nav-mega-all">View full catalogue →</a>
+          </div>
+        </div>
+      </div>
       <a href="/#approach">Our Approach</a>
       <a href="/#parents">For Parents</a>
       <a href="/#faqs">FAQs</a>

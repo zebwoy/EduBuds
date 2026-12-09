@@ -168,13 +168,13 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     btn.setAttribute('aria-expanded', String(open));
   });
 
-  // Close on nav link click
-  $$('a', nav).forEach(a => {
-    a.addEventListener('click', () => {
+  // Close on any nav link click (delegated so dynamically hydrated mega-popover links work too)
+  nav.addEventListener('click', (e) => {
+    if (e.target.closest('a')) {
       nav.classList.remove('open');
       btn.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
-    });
+    }
   });
 })();
 
@@ -1166,6 +1166,10 @@ function updatePageFromSeries(seriesData) {
 
   /* 5 — Hero float cards: dynamically render ALL series around hero logo */
   renderHeroFloatCards(seriesData);
+
+  /* 6 — Homepage Series Showcase & Nav Mega-Popover ---------------- */
+  renderSeriesShowcase(seriesData);
+  renderBooksMegaPopover(seriesData);
 }
 
 function renderHeroFloatCards(seriesData) {
@@ -1273,3 +1277,143 @@ function escapeHTML(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+
+function getSeriesCountLabel(s) {
+  const count = Array.isArray(s.books) ? s.books.length : 0;
+  if (count === 0) return 'Series';
+  return count === 1 ? '1 book' : `${count} books`;
+}
+
+function getSeriesPreviewThumbs(s, maxCount = 3) {
+  const books = Array.isArray(s.books) ? s.books : [];
+  if (books.length === 0) return ['/assets/placeholder-cover.svg'];
+  return books.slice(0, maxCount).map(b => b.image || '/assets/placeholder-cover.svg');
+}
+
+function renderSeriesShowcase(seriesData) {
+  const grid = document.getElementById('series-showcase-grid');
+  if (!grid || !Array.isArray(seriesData)) return;
+
+  grid.innerHTML = '';
+
+  seriesData.forEach((s, idx) => {
+    const thumbs = getSeriesPreviewThumbs(s, 3);
+    const countLabel = getSeriesCountLabel(s);
+    const accent = s.color || '#0878c9';
+    const href = `/books?series=${encodeURIComponent(s.id)}`;
+
+    const fanHtml = thumbs
+      .map(
+        (src, i) => `
+          <div class="showcase-fan-book showcase-fan-book--${i + 1}" style="--fan-total:${thumbs.length}">
+            <img src="${escapeHTML(src)}" alt="${escapeHTML(s.label)} cover ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+          </div>
+        `
+      )
+      .join('');
+
+    const card = document.createElement('a');
+    card.href = href;
+    card.className = `showcase-card reveal visible reveal-delay-${Math.min(idx + 1, 3)}`;
+    card.style.setProperty('--series-accent', accent);
+    card.innerHTML = `
+      <div class="showcase-fan" aria-hidden="true">${fanHtml}</div>
+      <div class="showcase-card-body">
+        <div class="showcase-card-meta">
+          <span class="showcase-dot" style="background:${escapeHTML(accent)}"></span>
+          <span class="showcase-count">${escapeHTML(countLabel)}</span>
+        </div>
+        <h3 class="showcase-card-title">${escapeHTML(s.label)}</h3>
+        ${s.tagline ? `<div class="showcase-card-tagline">${escapeHTML(s.tagline)}</div>` : ''}
+        ${s.description ? `<p class="showcase-card-desc">${escapeHTML(s.description)}</p>` : ''}
+        <span class="showcase-card-link">Explore series →</span>
+      </div>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+function renderBooksMegaPopover(seriesData) {
+  const grid = document.getElementById('books-mega-grid');
+  if (!grid || !Array.isArray(seriesData)) return;
+
+  grid.innerHTML = seriesData
+    .map((s) => {
+      const thumb = getSeriesPreviewThumbs(s, 1)[0];
+      const countLabel = getSeriesCountLabel(s);
+      const accent = s.color || '#0878c9';
+      const meta = s.tagline
+        ? `${s.tagline.split('—')[0].trim()} · ${countLabel}`
+        : countLabel;
+      return `
+        <a class="nav-mega-card" href="/books?series=${encodeURIComponent(s.id)}" data-series="${escapeHTML(s.id)}">
+          <img class="nav-mega-thumb" src="${escapeHTML(thumb)}" alt="${escapeHTML(s.label)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+          <div class="nav-mega-info">
+            <div class="nav-mega-title">
+              <span class="nav-mega-dot" style="background:${escapeHTML(accent)}"></span>
+              <span>${escapeHTML(s.label)}</span>
+            </div>
+            <div class="nav-mega-meta">${escapeHTML(meta)}</div>
+          </div>
+        </a>
+      `;
+    })
+    .join('');
+}
+
+(function initBooksNavPopover() {
+  const dropdown = document.getElementById('nav-books-dropdown');
+  if (!dropdown) return;
+
+  const trigger = dropdown.querySelector('.nav-dropdown-trigger');
+  let closeTimer = null;
+
+  function setOpen(open) {
+    dropdown.classList.toggle('is-open', open);
+    if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  dropdown.addEventListener('mouseenter', () => {
+    if (window.innerWidth <= 960) return;
+    clearTimeout(closeTimer);
+    setOpen(true);
+  });
+
+  dropdown.addEventListener('mouseleave', () => {
+    if (window.innerWidth <= 960) return;
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => setOpen(false), 140);
+  });
+
+  dropdown.addEventListener('focusin', () => {
+    if (window.innerWidth <= 960) return;
+    clearTimeout(closeTimer);
+    setOpen(true);
+  });
+
+  dropdown.addEventListener('focusout', (e) => {
+    if (window.innerWidth <= 960) return;
+    if (!dropdown.contains(e.relatedTarget)) {
+      setOpen(false);
+    }
+  });
+
+  dropdown.addEventListener('click', (e) => {
+    const card = e.target.closest('.nav-mega-card[data-series]');
+    if (!card) return;
+    if (typeof window.selectSeries === 'function') {
+      e.preventDefault();
+      window.selectSeries(card.dataset.series);
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dropdown.classList.contains('is-open')) {
+      setOpen(false);
+      if (trigger) trigger.focus();
+    }
+  });
+})();
