@@ -383,7 +383,17 @@
       });
     }
 
-    async function mountBook(book, series) {
+    function computeStagePageSize(ratio) {
+      const availW = Math.max(220, stage.clientWidth || 320);
+      const availH = Math.max(220, stage.clientHeight || 420);
+      const isPortrait = availW < 640;
+      const maxPageWByStage = isPortrait ? availW : Math.floor(availW / 2);
+      const fitH = Math.max(200, Math.floor(Math.min(availH, maxPageWByStage / ratio, 680)));
+      const fitW = Math.max(150, Math.floor(fitH * ratio));
+      return { fitW, fitH };
+    }
+
+    async function mountBook(book, series, initialPageIdx = 0) {
       destroyInstance();
       const gen = ++mountGeneration;
 
@@ -397,22 +407,20 @@
       const ratio = hasImages ? await probePageRatio(book.samplePages[0]) : 400 / 540;
       if (gen !== mountGeneration || modal.hidden) return;
 
-      const baseH = 540;
-      const minH = 320;
-      const maxH = 620;
+      let { fitW, fitH } = computeStagePageSize(ratio);
 
       const mountEl = document.createElement('div');
       mountEl.className = 'flipbook-mount';
       stage.appendChild(mountEl);
 
       pageFlip = new St.PageFlip(mountEl, {
-        width: Math.round(baseH * ratio),
-        height: baseH,
+        width: fitW,
+        height: fitH,
         size: 'stretch',
-        minWidth: Math.round(minH * ratio),
-        maxWidth: Math.round(maxH * ratio),
-        minHeight: minH,
-        maxHeight: maxH,
+        minWidth: Math.min(180, fitW),
+        maxWidth: fitW,
+        minHeight: Math.min(220, fitH),
+        maxHeight: fitH,
         usePortrait: true,
         autoSize: true,
         showCover: true,
@@ -422,7 +430,14 @@
         mobileScrollSupport: true
       });
 
-      pageFlip.on('init', updateControls);
+      pageFlip.on('init', () => {
+        if (initialPageIdx > 0 && initialPageIdx < pageFlip.getPageCount()) {
+          try {
+            pageFlip.turnToPage(initialPageIdx);
+          } catch (_) {}
+        }
+        updateControls();
+      });
       pageFlip.on('flip', updateControls);
       pageFlip.on('changeOrientation', updateControls);
 
@@ -440,13 +455,18 @@
         resizeObserver = new ResizeObserver(() => {
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
-            if (pageFlip && !modal.hidden) {
-              try {
-                pageFlip.update();
-                updateControls();
-              } catch (_) {}
+            if (!pageFlip || modal.hidden) return;
+            const next = computeStagePageSize(ratio);
+            if (Math.abs(next.fitH - fitH) > 16 || Math.abs(next.fitW - fitW) > 16) {
+              const savedIdx = pageFlip.getCurrentPageIndex();
+              mountBook(book, series, savedIdx);
+              return;
             }
-          }, 120);
+            try {
+              pageFlip.update();
+              updateControls();
+            } catch (_) {}
+          }, 140);
         });
         resizeObserver.observe(stage);
       }

@@ -2714,7 +2714,10 @@ footer.site-footer {
   position: relative;
   z-index: 1;
   width: min(1040px, 100%);
-  max-height: 92vh;
+  height: min(92vh, 840px);
+  height: min(92dvh, 840px);
+  max-height: 94vh;
+  max-height: 94dvh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -2731,6 +2734,7 @@ footer.site-footer {
 }
 
 .fb-modal-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2819,8 +2823,8 @@ footer.site-footer {
 
 .fb-stage {
   width: 100%;
-  max-width: 920px;
-  height: min(64vh, 620px);
+  max-width: 960px;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2855,6 +2859,7 @@ footer.site-footer {
 
 /* Footer controls */
 .fb-modal-footer {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3244,9 +3249,6 @@ footer.site-footer {
   }
   .fb-modal-body {
     padding: 12px 10px;
-  }
-  .fb-stage {
-    height: min(62vh, 500px);
   }
   .fb-page-inner {
     padding: 16px 16px 14px;
