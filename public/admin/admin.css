@@ -4577,7 +4577,47 @@ body.drawer-locked {
 }
 
 .fb-page-card.role-excluded {
-  opacity: 0.45;
+  border-style: dashed;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.fb-page-card.role-excluded .fb-page-thumb-wrap {
+  opacity: 0.48;
+  filter: grayscale(0.4);
+}
+
+.fb-page-card.role-excluded .fb-page-card-top {
+  opacity: 0.8;
+}
+
+.fb-tooltip-wrap {
+  position: relative;
+  display: flex;
+}
+
+.fb-tooltip-wrap .fb-mini-btn {
+  width: 100%;
+}
+
+.fb-tooltip-wrap[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0b1426;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  z-index: 50;
+  pointer-events: none;
 }
 
 .fb-page-card-top {

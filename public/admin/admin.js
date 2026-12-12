@@ -4256,8 +4256,37 @@ function moveFlipbookInsidePage(pageId, direction) {
   renderFlipbookStoryboard();
 }
 
+function autoBalanceFlipbookParity() {
+  const showCover = isFlipbookShowCoverEnabled();
+  const active = state.fbStudioPages.filter(p => p.role !== 'excluded');
+  if (active.length === 0) return 0;
+
+  if (!showCover) {
+    if (active.length % 2 !== 0) {
+      const inside = active.filter(p => p.role === 'inside');
+      const target = inside.length > 0 ? inside[inside.length - 1] : active[active.length - 1];
+      if (target) {
+        target.role = 'excluded';
+        return 1;
+      }
+    }
+    return 0;
+  }
+
+  const inside = active.filter(p => p.role === 'inside');
+  if (inside.length % 2 !== 0) {
+    const target = inside[inside.length - 1];
+    if (target) {
+      target.role = 'excluded';
+      return 1;
+    }
+  }
+  return 0;
+}
+
 function removeFlipbookPage(pageId) {
   state.fbStudioPages = state.fbStudioPages.filter(p => p.id !== pageId);
+  autoBalanceFlipbookParity();
   state.fbStudioDirty = true;
   renderFlipbookStoryboard();
 }
@@ -4291,9 +4320,17 @@ function addFlipbookImagePages(items) {
     });
   });
 
+  const autoExcluded = autoBalanceFlipbookParity();
   state.fbStudioDirty = true;
   renderFlipbookStoryboard();
-  showToast(`Added ${items.length} page${items.length === 1 ? '' : 's'} to Flipbook storyboard.`, 'success');
+  if (autoExcluded > 0) {
+    showToast(
+      `Added ${items.length} page${items.length === 1 ? '' : 's'} — last unpaired page was auto-excluded to keep 2-page spreads uniform. Add 1 more page to pair it.`,
+      'info'
+    );
+  } else {
+    showToast(`Added ${items.length} page${items.length === 1 ? '' : 's'} to Flipbook storyboard.`, 'success');
+  }
 }
 
 function addFlipbookImagePage(url, name) {
@@ -4319,6 +4356,12 @@ function renderFlipbookStoryboard() {
   const displayList = [...ordered, ...excluded];
 
   const showCover = isFlipbookShowCoverEnabled();
+  const activePages = state.fbStudioPages.filter(p => p.role !== 'excluded');
+  const insideActiveCount = activePages.filter(p => p.role === 'inside').length;
+  const excludedCount = state.fbStudioPages.filter(p => p.role === 'excluded').length;
+  const wouldBreakParityOnInclude = showCover
+    ? (insideActiveCount + 1) % 2 !== 0
+    : (activePages.length + 1) % 2 !== 0;
   const insideList = ordered.filter(p => p.role === 'inside');
   fbStoryboardGrid.innerHTML = '';
 
@@ -4334,6 +4377,17 @@ function renderFlipbookStoryboard() {
           : page.role === 'back'
             ? 'Back Cover'
             : `Inside p.${insideIdx + 1}`;
+
+    const isIncludeLocked = page.role === 'excluded' && wouldBreakParityOnInclude && excludedCount === 1;
+    const includeTooltip = isIncludeLocked
+      ? 'Unpaired odd page: including this page alone will make the last spread uneven. Add 1 more page to pair it, or set it as Front/Back Cover.'
+      : '';
+
+    const toggleExcludeBtnHtml = isIncludeLocked
+      ? `<span class="fb-tooltip-wrap" data-tooltip="${escapeHtml(includeTooltip)}">
+           <button type="button" class="fb-mini-btn is-odd-locked" data-act="toggle-exclude" disabled aria-disabled="true">Include</button>
+         </span>`
+      : `<button type="button" class="fb-mini-btn" data-act="toggle-exclude">${page.role === 'excluded' ? 'Include' : 'Exclude'}</button>`;
 
     const card = document.createElement('div');
     card.className = `fb-page-card role-${page.role}`;
@@ -4352,7 +4406,7 @@ function renderFlipbookStoryboard() {
       <div class="fb-page-card-actions">
         <button type="button" class="fb-mini-btn" data-act="front" ${page.role === 'front' ? 'disabled' : ''}>Front Cover</button>
         <button type="button" class="fb-mini-btn" data-act="back" ${page.role === 'back' ? 'disabled' : ''}>Back Cover</button>
-        <button type="button" class="fb-mini-btn" data-act="toggle-exclude">${page.role === 'excluded' ? 'Include' : 'Exclude'}</button>
+        ${toggleExcludeBtnHtml}
         <button type="button" class="fb-mini-btn is-danger" data-act="remove">Remove</button>
       </div>
     `;
@@ -4361,9 +4415,12 @@ function renderFlipbookStoryboard() {
     card.querySelector('[data-act="right"]').addEventListener('click', () => moveFlipbookInsidePage(page.id, 1));
     card.querySelector('[data-act="front"]').addEventListener('click', () => setFlipbookPageRole(page.id, 'front'));
     card.querySelector('[data-act="back"]').addEventListener('click', () => setFlipbookPageRole(page.id, 'back'));
-    card.querySelector('[data-act="toggle-exclude"]').addEventListener('click', () => {
-      setFlipbookPageRole(page.id, page.role === 'excluded' ? 'inside' : 'excluded');
-    });
+    const toggleBtn = card.querySelector('[data-act="toggle-exclude"]');
+    if (toggleBtn && !isIncludeLocked) {
+      toggleBtn.addEventListener('click', () => {
+        setFlipbookPageRole(page.id, page.role === 'excluded' ? 'inside' : 'excluded');
+      });
+    }
     card.querySelector('[data-act="remove"]').addEventListener('click', () => removeFlipbookPage(page.id));
 
     fbStoryboardGrid.appendChild(card);
@@ -4546,9 +4603,17 @@ async function handleFlipbookPdfUpload(file) {
       if (fbProgressFill) fbProgressFill.style.width = '100%';
 
       state.fbStudioPages = uploadedPages;
+      const autoExcluded = autoBalanceFlipbookParity();
       state.fbStudioDirty = true;
       renderFlipbookStoryboard();
-      showToast(`Imported ${total} pages from PDF! Review roles and click "Save & Publish Pages".`, 'success');
+      if (autoExcluded > 0) {
+        showToast(
+          `Imported ${total} pages — last unpaired page was auto-excluded to keep 2-page spreads uniform. Add 1 more page to pair it.`,
+          'info'
+        );
+      } else {
+        showToast(`Imported ${total} pages from PDF! Review roles and click "Save & Publish Pages".`, 'success');
+      }
       loadMedia().catch(() => {});
     });
   } catch (err) {
@@ -4812,6 +4877,7 @@ function initFlipbookStudio() {
           body: JSON.stringify({ flipbook_show_cover: String(nextVal) }),
         });
         state.settings = res.settings || { ...(state.settings || {}), flipbook_show_cover: String(nextVal) };
+        autoBalanceFlipbookParity();
         updateFlipbookParityUI();
         if (state.fbStudioBookId) renderFlipbookStoryboard();
         showToast(
