@@ -73,22 +73,26 @@
     return el;
   }
 
-  function buildImageSamplePages(urls, book) {
+  function buildImageSamplePages(urls, book, showCover = true) {
     const title = escapeHTML((book && book.title) || 'EduBuds Book');
     return urls.map((url, idx) => {
       const isFirst = idx === 0;
       const isLast = urls.length > 1 && idx === urls.length - 1;
-      const isHard = isFirst || isLast;
-      const roleClass = isFirst
-        ? 'fb-page--image fb-page--image-cover'
-        : isLast
-          ? 'fb-page--image fb-page--image-back'
-          : 'fb-page--image';
-      const altText = isFirst
-        ? `${title} — Front Cover`
-        : isLast
-          ? `${title} — Back Cover`
-          : `${title} — Sample Page ${idx}`;
+      const isHard = showCover && (isFirst || isLast);
+      const roleClass = showCover
+        ? (isFirst
+          ? 'fb-page--image fb-page--image-cover'
+          : isLast
+            ? 'fb-page--image fb-page--image-back'
+            : 'fb-page--image')
+        : 'fb-page--image';
+      const altText = showCover
+        ? (isFirst
+          ? `${title} — Front Cover`
+          : isLast
+            ? `${title} — Back Cover`
+            : `${title} — Sample Page ${idx}`)
+        : `${title} — Page ${idx + 1}`;
 
       return createPageEl(
         roleClass,
@@ -108,7 +112,7 @@
     });
   }
 
-  function buildHtmlSamplePages(book, series) {
+  function buildHtmlSamplePages(book, series, showCover = true) {
     const accent = (series && series.color) || '#0878c9';
     const seriesLabel = (series && series.label) || 'EduBuds Series';
     const title = escapeHTML(book.title || 'EduBuds Book');
@@ -135,7 +139,7 @@
           <div class="fb-cover-hint">Drag corner or click Next to flip →</div>
         </div>
       `,
-      true
+      showCover
     );
 
     const overviewPage = createPageEl(
@@ -268,7 +272,7 @@
           </div>
         </div>
       `,
-      true
+      showCover
     );
 
     return [coverPage, overviewPage, strandsPage, classroomPage, orderingPage, backCoverPage];
@@ -300,20 +304,21 @@
       const idx = pageFlip.getCurrentPageIndex();
       const total = pageFlip.getPageCount();
       const orientation = pageFlip.getOrientation();
+      const showCover = window.__edubudsFlipbookShowCover !== false;
 
       if (prevBtn) prevBtn.disabled = idx <= 0;
       if (nextBtn) nextBtn.disabled = idx >= total - 1;
 
       if (stage) {
         const isLandscape = orientation === 'landscape';
-        stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
-        stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
+        stage.classList.toggle('fb-at-cover', showCover && isLandscape && idx === 0);
+        stage.classList.toggle('fb-at-back', showCover && isLandscape && total > 1 && idx >= total - 1);
       }
 
       if (statusEl) {
-        if (idx === 0) {
+        if (showCover && idx === 0) {
           statusEl.textContent = `Cover · 1 of ${total}`;
-        } else if (idx >= total - 1) {
+        } else if (showCover && idx >= total - 1) {
           statusEl.textContent = `Back Cover · ${total} of ${total}`;
         } else if (orientation === 'landscape' && idx + 1 < total) {
           statusEl.textContent = `Pages ${idx + 1}–${idx + 2} of ${total}`;
@@ -407,6 +412,7 @@
       const ratio = hasImages ? await probePageRatio(book.samplePages[0]) : 400 / 540;
       if (gen !== mountGeneration || modal.hidden) return;
 
+      const showCover = window.__edubudsFlipbookShowCover !== false;
       let { fitW, fitH } = computeStagePageSize(ratio);
 
       const mountEl = document.createElement('div');
@@ -423,7 +429,7 @@
         maxHeight: fitH,
         usePortrait: true,
         autoSize: true,
-        showCover: true,
+        showCover,
         drawShadow: true,
         maxShadowOpacity: 0.45,
         flippingTime: 700,
@@ -442,10 +448,10 @@
       pageFlip.on('changeOrientation', updateControls);
 
       if (hasImages) {
-        const imagePages = buildImageSamplePages(book.samplePages, book);
+        const imagePages = buildImageSamplePages(book.samplePages, book, showCover);
         pageFlip.loadFromHTML(imagePages);
       } else {
-        const pages = buildHtmlSamplePages(book, series);
+        const pages = buildHtmlSamplePages(book, series, showCover);
         pageFlip.loadFromHTML(pages);
       }
 

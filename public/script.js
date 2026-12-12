@@ -10,6 +10,7 @@
    ─────────────────────────────────────────────────────── */
 let WHATSAPP_NUMBER = '919222315006';
 let CONTACT_EMAIL = 'support@edubuds.in';
+window.__edubudsFlipbookShowCover = true;
 var floatRotateTimer = null;
 
 /* ── Remote Settings Loader ─────────────────────────────── */
@@ -42,6 +43,9 @@ async function loadRemoteSettings() {
     }
     if (data.site_title && !document.title.includes('404')) {
       document.title = data.site_title;
+    }
+    if (typeof data.flipbook_show_cover === 'boolean') {
+      window.__edubudsFlipbookShowCover = data.flipbook_show_cover;
     }
   } catch {
     // Offline or static fallback — keeps running seamlessly

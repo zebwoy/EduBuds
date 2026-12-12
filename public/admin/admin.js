@@ -624,6 +624,11 @@ function populateSettingsForm(s) {
 
   const ogInput = document.getElementById('setting-og');
   if (ogInput) ogInput.value = s.og_image || '';
+
+  const fbCoverToggle = document.getElementById('fb-global-show-cover');
+  if (fbCoverToggle) {
+    fbCoverToggle.checked = s.flipbook_show_cover !== 'false' && s.flipbook_show_cover !== false;
+  }
 }
 
 function updateWaTestLink(num) {
@@ -4158,12 +4163,20 @@ function getOrderedFlipbookUrls() {
   return getOrderedFlipbookPages().map(p => p.url);
 }
 
+function isFlipbookShowCoverEnabled() {
+  const toggle = document.getElementById('fb-global-show-cover');
+  if (toggle) return toggle.checked;
+  const val = state.settings?.flipbook_show_cover;
+  return val !== 'false' && val !== false;
+}
+
 function updateFlipbookParityUI() {
   const ordered = getOrderedFlipbookPages();
   const frontCount = ordered.filter(p => p.role === 'front').length;
   const insideCount = ordered.filter(p => p.role === 'inside').length;
   const backCount = ordered.filter(p => p.role === 'back').length;
   const total = ordered.length;
+  const showCover = isFlipbookShowCoverEnabled();
 
   if (fbTestBtn) fbTestBtn.disabled = !state.fbStudioBookId;
   if (fbResetBtn) fbResetBtn.disabled = !state.fbStudioBookId || total === 0;
@@ -4176,6 +4189,20 @@ function updateFlipbookParityUI() {
   if (total === 0) {
     fbParityBadge.textContent = 'Auto Editorial';
     fbParityHint.textContent = 'Upload a PDF to replace the generated preview';
+    return;
+  }
+
+  if (!showCover) {
+    const spreads = Math.ceil(total / 2);
+    if (total % 2 === 0) {
+      fbParityBadge.classList.add('is-ready');
+      fbParityBadge.textContent = `${spreads} Spread${spreads === 1 ? '' : 's'} · ${total} Pages ✓`;
+      fbParityHint.textContent = 'Spread-only mode active (global) — all pages flip as soft inner sheets';
+    } else {
+      fbParityBadge.classList.add('is-odd');
+      fbParityBadge.textContent = `${total} Pages (Spread Mode)`;
+      fbParityHint.textContent = 'Tip: An even page count pairs every 2-page spread cleanly';
+    }
     return;
   }
 
@@ -4291,18 +4318,22 @@ function renderFlipbookStoryboard() {
   const excluded = state.fbStudioPages.filter(p => p.role === 'excluded');
   const displayList = [...ordered, ...excluded];
 
+  const showCover = isFlipbookShowCoverEnabled();
   const insideList = ordered.filter(p => p.role === 'inside');
   fbStoryboardGrid.innerHTML = '';
 
   displayList.forEach(page => {
     const insideIdx = insideList.indexOf(page);
-    const roleLabel = page.role === 'front'
-      ? 'Front Cover'
-      : page.role === 'back'
-        ? 'Back Cover'
-        : page.role === 'excluded'
-          ? 'Excluded'
-          : `Inside p.${insideIdx + 1}`;
+    const activeIdx = ordered.indexOf(page);
+    const roleLabel = page.role === 'excluded'
+      ? 'Excluded'
+      : !showCover
+        ? `Page ${activeIdx + 1}`
+        : page.role === 'front'
+          ? 'Front Cover'
+          : page.role === 'back'
+            ? 'Back Cover'
+            : `Inside p.${insideIdx + 1}`;
 
     const card = document.createElement('div');
     card.className = `fb-page-card role-${page.role}`;
@@ -4610,10 +4641,11 @@ function openAdminFlipbookPreview() {
         mount.className = 'flipbook-mount';
         stage.appendChild(mount);
 
+        const showCover = isFlipbookShowCoverEnabled();
         const pageEls = urls.map((url, idx) => {
           const el = document.createElement('div');
           el.className = 'fb-page fb-page--image';
-          if (idx === 0 || (urls.length > 1 && idx === urls.length - 1)) {
+          if (showCover && (idx === 0 || (urls.length > 1 && idx === urls.length - 1))) {
             el.setAttribute('data-density', 'hard');
           }
           el.innerHTML = `<div class="fb-img-frame" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;"><img src="${escapeHtml(url)}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`;
@@ -4634,7 +4666,7 @@ function openAdminFlipbookPreview() {
           maxHeight: maxH,
           usePortrait: true,
           autoSize: true,
-          showCover: true,
+          showCover,
           drawShadow: true,
           maxShadowOpacity: 0.45,
           flippingTime: 650,
@@ -4645,14 +4677,18 @@ function openAdminFlipbookPreview() {
           const idx = adminPageFlip.getCurrentPageIndex();
           const total = adminPageFlip.getPageCount();
           const isLandscape = adminPageFlip.getOrientation() === 'landscape';
-          stage.classList.toggle('fb-at-cover', isLandscape && idx === 0);
-          stage.classList.toggle('fb-at-back', isLandscape && total > 1 && idx >= total - 1);
+          stage.classList.toggle('fb-at-cover', showCover && isLandscape && idx === 0);
+          stage.classList.toggle('fb-at-back', showCover && isLandscape && total > 1 && idx >= total - 1);
           if (!statusEl) return;
-          statusEl.textContent = idx === 0
-            ? `Front Cover · 1 of ${total}`
-            : idx >= total - 1
-              ? `Back Cover · ${total} of ${total}`
-              : `Page ${idx + 1} of ${total}`;
+          if (showCover && idx === 0) {
+            statusEl.textContent = `Front Cover · 1 of ${total}`;
+          } else if (showCover && idx >= total - 1) {
+            statusEl.textContent = `Back Cover · ${total} of ${total}`;
+          } else if (isLandscape && idx + 1 < total) {
+            statusEl.textContent = `Pages ${idx + 1}–${idx + 2} of ${total}`;
+          } else {
+            statusEl.textContent = `Page ${idx + 1} of ${total}`;
+          }
         };
 
         adminPageFlip.on('init', updateAdminStatus);
@@ -4762,6 +4798,35 @@ function initFlipbookStudio() {
 
   if (fbTestBtn) {
     fbTestBtn.addEventListener('click', openAdminFlipbookPreview);
+  }
+
+  const fbCoverToggle = document.getElementById('fb-global-show-cover');
+  if (fbCoverToggle) {
+    fbCoverToggle.checked = isFlipbookShowCoverEnabled();
+    fbCoverToggle.addEventListener('change', async () => {
+      const nextVal = fbCoverToggle.checked;
+      fbCoverToggle.disabled = true;
+      try {
+        const res = await apiRequest('/api/cms/settings', {
+          method: 'PUT',
+          body: JSON.stringify({ flipbook_show_cover: String(nextVal) }),
+        });
+        state.settings = res.settings || { ...(state.settings || {}), flipbook_show_cover: String(nextVal) };
+        updateFlipbookParityUI();
+        if (state.fbStudioBookId) renderFlipbookStoryboard();
+        showToast(
+          nextVal
+            ? 'Front & back cover enabled for all books.'
+            : 'Spread-only mode enabled for all books (no cover).',
+          'success'
+        );
+      } catch (err) {
+        fbCoverToggle.checked = !nextVal;
+        showToast(err.message || 'Failed to save flipbook cover setting.', 'error');
+      } finally {
+        fbCoverToggle.disabled = false;
+      }
+    });
   }
 
   const adminFbPrev = document.getElementById('admin-fb-prev');

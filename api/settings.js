@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     site_title: 'EduBuds — Learn. Grow. Shine.',
     site_description: 'EduBuds — a complete Islamic Studies curriculum for Grades 1–9. Three carefully crafted series: Islamic Studies, Prophet Stories, and the 20 Hadith Collection. Learn. Grow. Shine.',
     og_image: '/assets/logos/logo 3D.png',
+    flipbook_show_cover: true,
   };
 
   try {
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
       site_description: dbSettings.site_description || defaults.site_description,
       og_image: dbSettings.og_image || defaults.og_image,
       marquee_messages: dbSettings.marquee_messages ? JSON.parse(dbSettings.marquee_messages) : null,
+      flipbook_show_cover: dbSettings.flipbook_show_cover !== 'false',
     };
 
     // Rapid edge revalidation (30s edge, 60s stale) so CMS settings sync almost immediately
