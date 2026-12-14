@@ -1007,52 +1007,63 @@ function applyDynamicGradesToDOM(info) {
     journeyHead.textContent = `From ${rangeText}.`;
   }
 
-  // 6. Grade Journey Orbs
+  // 6. Grade Journey / Grade Finder Orbs
   const orbsContainer = document.querySelector('.grade-orbs');
   if (orbsContainer) {
+    const isFinder = Boolean(orbsContainer.closest('#grade-finder'));
+    const activeGrade = orbsContainer.querySelector('.grade-orb.is-active')?.dataset?.grade || 'pp1';
     orbsContainer.setAttribute('aria-label', `Learning levels: ${rangeLabel}`);
     orbsContainer.innerHTML = '';
+
+    const createOrb = (label, gradeKey, title, isFoundation) => {
+      const orb = document.createElement(isFinder ? 'button' : 'span');
+      orb.className = 'grade-orb';
+      if (isFoundation) orb.classList.add('grade-orb-foundation');
+      orb.textContent = label;
+      orb.title = title;
+      if (isFinder) {
+        orb.type = 'button';
+        orb.dataset.grade = gradeKey;
+        const isActive = gradeKey === activeGrade;
+        orb.classList.toggle('is-active', isActive);
+        orb.setAttribute('aria-pressed', String(isActive));
+      }
+      return orb;
+    };
 
     if (orderedBooks && orderedBooks.length > 0) {
       orderedBooks.forEach(b => {
         const str = `${b.subtitle || ''} ${b.title || ''} ${b.id || ''}`;
-        const orb = document.createElement('span');
-        orb.className = 'grade-orb';
-
         const ppMatch = str.match(/pre[-_\s]*primer\s*(\d*)/i);
         const grMatch = str.match(/grade[-_\s]*(\d+)/i);
 
         if (ppMatch) {
-          const num = ppMatch[1] || '';
-          orb.textContent = `PP${num}`;
-          orb.classList.add('grade-orb-foundation');
-          orb.title = b.subtitle || `Pre-Primer ${num}`.trim();
+          const num = ppMatch[1] || '1';
+          orbsContainer.appendChild(
+            createOrb(`PP${num}`, `pp${num}`, b.subtitle || `Pre-Primer ${num}`.trim(), true)
+          );
         } else if (grMatch) {
-          orb.textContent = grMatch[1];
-          orb.title = b.subtitle || `Grade ${grMatch[1]}`;
+          orbsContainer.appendChild(
+            createOrb(grMatch[1], grMatch[1], b.subtitle || `Grade ${grMatch[1]}`, false)
+          );
         } else {
-          orb.textContent = b.subtitle || b.title;
-          orb.title = b.title;
+          const fallbackKey = (b.subtitle || b.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          orbsContainer.appendChild(createOrb(b.subtitle || b.title, fallbackKey, b.title, false));
         }
-        orbsContainer.appendChild(orb);
       });
     } else {
       if (hasPrePrimer) {
         for (let p = 1; p <= (prePrimerCount || 2); p++) {
-          const orb = document.createElement('span');
-          orb.className = 'grade-orb grade-orb-foundation';
-          orb.textContent = `PP${p}`;
-          orb.title = `Pre-Primer ${p}`;
-          orbsContainer.appendChild(orb);
+          orbsContainer.appendChild(createOrb(`PP${p}`, `pp${p}`, `Pre-Primer ${p}`, true));
         }
       }
       for (let g = minGrade; g <= maxGrade; g++) {
-        const orb = document.createElement('span');
-        orb.className = 'grade-orb';
-        orb.textContent = g;
-        orb.title = `Grade ${g}`;
-        orbsContainer.appendChild(orb);
+        orbsContainer.appendChild(createOrb(String(g), String(g), `Grade ${g}`, false));
       }
+    }
+
+    if (isFinder && typeof window.__refreshGradeFinder === 'function') {
+      window.__refreshGradeFinder();
     }
   }
 
@@ -1420,4 +1431,190 @@ function renderBooksMegaPopover(seriesData) {
       if (trigger) trigger.focus();
     }
   });
+})();
+
+
+/* ── Why EduBuds: before / after switch ────────────────── */
+(function initWhySwitch() {
+  const sw = document.querySelector('.why-switch');
+  const grid = document.getElementById('why-grid');
+  if (!sw || !grid) return;
+  const buttons = sw.querySelectorAll('.why-switch-btn');
+  const setMode = (mode) => {
+    sw.dataset.mode = mode;
+    grid.dataset.mode = mode;
+    buttons.forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  setMode('after');
+})();
+
+/* ── Grade Finder (Pre-Primer – Grade 8) ───────────────── */
+(function initGradeFinder() {
+  const finder = document.getElementById('grade-finder');
+  if (!finder) return;
+
+  const GRADES = {
+    pp1: {
+      label: 'Pre-Primer 1',
+      stage: 'Little Sprouts',
+      age: 'Ages 4–5',
+      books: ['Islamic Studies — Pre-Primer 1', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Recognise Allah as the loving Creator of everything around them',
+        'Learn gentle first words like Bismillah, Alhamdulillah and Assalamu Alaikum',
+        'Practise kindness, sharing and loving the Prophet ﷺ through short stories',
+      ],
+    },
+    pp2: {
+      label: 'Pre-Primer 2',
+      stage: 'Little Sprouts',
+      age: 'Ages 5–6',
+      books: ['Islamic Studies — Pre-Primer 2', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Build simple everyday habits around gratitude, cleanliness and respect',
+        'Memorise short daily du’as for waking up, eating and sleeping',
+        'Explore foundational Islamic values through colourful picture-led lessons',
+      ],
+    },
+    '1': {
+      label: 'Grade 1',
+      stage: 'Little Explorers',
+      age: 'Ages 6–7',
+      books: ['Islamic Studies — Grade 1', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Get to know Allah as the Creator who loves and cares for them',
+        "Learn short du'as for eating, sleeping and leaving home",
+        'Practise kindness, sharing and saying salaam',
+      ],
+    },
+    '2': {
+      label: 'Grade 2',
+      stage: 'Little Explorers',
+      age: 'Ages 7–8',
+      books: ['Islamic Studies — Grade 2', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Discover the Five Pillars through simple, everyday examples',
+        'Learn how to make wudu step by step',
+        'Meet the first Prophets through gentle stories',
+      ],
+    },
+    '3': {
+      label: 'Grade 3',
+      stage: 'Curious Learners',
+      age: 'Ages 8–9',
+      books: ['Islamic Studies — Grade 3', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Understand why and how we pray salah',
+        'Explore the beautiful names of Allah',
+        'Build manners for the masjid, home and classroom',
+      ],
+    },
+    '4': {
+      label: 'Grade 4',
+      stage: 'Curious Learners',
+      age: 'Ages 9–10',
+      books: ['Islamic Studies — Grade 4', 'Prophet Stories Series', '20 Hadith for Kids'],
+      learn: [
+        'Learn about the angels, the books and the messengers',
+        'Study short surahs with their simple meanings',
+        'Walk through the early life of the Prophet ﷺ',
+      ],
+    },
+    '5': {
+      label: 'Grade 5',
+      stage: 'Confident Doers',
+      age: 'Ages 10–11',
+      books: ['Islamic Studies — Grade 5', '20 Hadith for Kids'],
+      learn: [
+        'Connect fasting, charity and Ramadan to real life',
+        'Learn from the Companions and their courage',
+        "Make du'a a natural habit in hard and happy moments",
+      ],
+    },
+    '6': {
+      label: 'Grade 6',
+      stage: 'Confident Doers',
+      age: 'Ages 11–12',
+      books: ['Islamic Studies — Grade 6'],
+      learn: [
+        'Deepen understanding of tawheed and why it matters',
+        "Explore the Prophet's ﷺ character as a role model",
+        'Introduce tafseer of selected surahs',
+      ],
+    },
+    '7': {
+      label: 'Grade 7',
+      stage: 'Thoughtful Seekers',
+      age: 'Ages 12–13',
+      books: ['Islamic Studies — Grade 7'],
+      learn: [
+        'Ask big questions and find answers in the Qur’an and Sunnah',
+        'Learn the history of Islamic civilisation',
+        'Navigate friendships and choices with Islamic values',
+      ],
+    },
+    '8': {
+      label: 'Grade 8',
+      stage: 'Shining Leaders',
+      age: 'Ages 13–14',
+      books: ['Islamic Studies — Grade 8'],
+      learn: [
+        'Understand the purpose of worship beyond the rituals',
+        'Study biographies of great Muslim scholars and leaders',
+        'Practise honesty, responsibility and leadership at home and school',
+      ],
+    },
+  };
+
+  const panel = document.getElementById('gf-panel');
+  const stageEl = document.getElementById('gf-stage');
+  const ageEl = document.getElementById('gf-age');
+  const listEl = document.getElementById('gf-list');
+  const booksEl = document.getElementById('gf-books');
+  const ctaEl = document.getElementById('gf-cta');
+
+  let currentGrade = 'pp1';
+
+  const select = (g) => {
+    const key = String(g || '').toLowerCase();
+    const d = GRADES[key];
+    if (!d) return;
+    currentGrade = key;
+
+    const orbs = finder.querySelectorAll('.grade-orb');
+    orbs.forEach((o) => {
+      const on = (o.dataset.grade || '').toLowerCase() === key;
+      o.classList.toggle('is-active', on);
+      o.setAttribute('aria-pressed', String(on));
+    });
+
+    if (stageEl) stageEl.textContent = d.stage;
+    if (ageEl) ageEl.textContent = `${d.label} · ${d.age}`;
+    if (listEl) listEl.innerHTML = d.learn.map((l) => `<li>${escapeHTML(l)}</li>`).join('');
+    if (booksEl) booksEl.innerHTML = d.books.map((b) => `<li>${escapeHTML(b)}</li>`).join('');
+    if (ctaEl) {
+      const msg = `Assalamu Alaikum! My child is in ${d.label}. Which EduBuds books would you recommend?`;
+      ctaEl.href = buildWhatsAppURL(msg);
+      ctaEl.textContent = `Ask about ${d.label} books ↗`;
+    }
+    if (panel) {
+      panel.classList.remove('is-switching');
+      void panel.offsetWidth;
+      panel.classList.add('is-switching');
+    }
+  };
+
+  finder.addEventListener('click', (e) => {
+    const orb = e.target.closest('.grade-orb[data-grade]');
+    if (!orb || !finder.contains(orb)) return;
+    select(orb.dataset.grade);
+  });
+
+  window.__refreshGradeFinder = () => select(currentGrade);
+  select('pp1');
 })();
