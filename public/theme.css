@@ -3692,9 +3692,9 @@ footer.site-footer {
   box-shadow: var(--shadow-md);
   animation: sticker-bob 5s ease-in-out infinite;
 }
-.hs-learn { top: 9%;  left: 0;    background: var(--blue);   color: #fff; transform: rotate(-6deg); }
-.hs-grow  { top: 46%; right: -2%; background: var(--green);  color: #fff; transform: rotate(5deg); animation-delay: .8s; }
-.hs-shine { bottom: 8%; left: 8%; background: var(--yellow); color: var(--navy); transform: rotate(-3deg); animation-delay: 1.6s; }
+.hs-learn { top: -10px; left: 50%; background: var(--blue); color: #fff; transform: translateX(-50%) rotate(-4deg); }
+.hs-grow  { top: 46%; right: -10px; background: var(--green); color: #fff; transform: rotate(5deg); animation-delay: .8s; }
+.hs-shine { bottom: -10px; left: 50%; background: var(--yellow); color: var(--navy); transform: translateX(-50%) rotate(-3deg); animation-delay: 1.6s; }
 @keyframes sticker-bob {
   0%,100% { translate: 0 0; }
   50%     { translate: 0 -8px; }
@@ -4124,6 +4124,9 @@ footer.site-footer {
   .gf-panel { padding: 20px; }
   .gf-body { grid-template-columns: 1fr; gap: 24px; }
   .hero-sticker-word { font-size: 13px; padding: 7px 12px; }
+  .hs-learn { top: -8px; }
+  .hs-grow  { right: -6px; }
+  .hs-shine { bottom: -8px; }
   .newsletter-form { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
