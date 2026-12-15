@@ -341,33 +341,22 @@
           </div>
         </div>
 
-        <!-- Floating series teasers -->
-        <div class="hero-float-cards" id="hero-float-cards" aria-label="Book series highlights">
-          <div class="float-card float-card-1" data-series="islamic-studies" role="button" tabindex="0"
-            title="Explore Islamic Studies Series">
-            <span class="fc-dot" style="background:var(--blue);color:var(--blue)"></span>
-            <div class="fc-content">
-              <div class="fc-title">Islamic Studies Series</div>
-              <div class="fc-sub">Pre-Primer – Grade 8 · 10 books</div>
+        <!-- Orbiting series planets -->
+        <div class="hero-orbit" id="hero-float-cards" aria-label="Book series orbit"></div>
+
+        <!-- Planet hover / tap preview card -->
+        <a class="planet-preview-card" id="planet-preview-card" href="/books" hidden aria-live="polite">
+          <img class="ppc-cover" id="ppc-cover" src="/assets/placeholder-cover.svg" alt="">
+          <div class="ppc-body">
+            <div class="ppc-series-row">
+              <span class="ppc-dot" id="ppc-dot"></span>
+              <span class="ppc-series" id="ppc-series"></span>
             </div>
+            <div class="ppc-book-title" id="ppc-book-title"></div>
+            <div class="ppc-book-sub" id="ppc-book-sub"></div>
+            <div class="ppc-cta">Explore series →</div>
           </div>
-          <div class="float-card float-card-2" data-series="prophet-stories" role="button" tabindex="0"
-            title="Explore Prophet Stories Series">
-            <span class="fc-dot" style="background:var(--green);color:var(--green)"></span>
-            <div class="fc-content">
-              <div class="fc-title">Prophet Stories Series</div>
-              <div class="fc-sub">10 illustrated books</div>
-            </div>
-          </div>
-          <div class="float-card float-card-3" data-series="hadith-collection" role="button" tabindex="0"
-            title="Explore 20 Hadith Collection">
-            <span class="fc-dot" style="background:var(--yellow);color:var(--yellow)"></span>
-            <div class="fc-content">
-              <div class="fc-title">20 Hadith Collection</div>
-              <div class="fc-sub">20 essential ahadith</div>
-            </div>
-          </div>
-        </div>
+        </a>
       </div>
     </section>
 
