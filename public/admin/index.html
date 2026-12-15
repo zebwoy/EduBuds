@@ -1174,7 +1174,7 @@
         <!-- Cohesive Cover Asset Selector & Direct Uploader -->
         <div class="form-field full cover-asset-section">
           <div class="cover-asset-header">
-            <label for="book-field-image">Book Cover Imagery *</label>
+            <label for="book-field-image">Book Cover Imagery <span style="font-weight:500;color:var(--text-dim);font-size:0.78rem;">(Optional)</span></label>
             <div class="cover-asset-actions">
               <button type="button" id="upload-cover-direct-btn" class="btn-text-action accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
@@ -1192,7 +1192,7 @@
             </div>
             <div class="cover-asset-inputs">
               <div class="cover-input-row">
-                <input type="text" id="book-field-image" placeholder="/assets/Resource/Grade 1 Cover.jpg or https://..." required>
+                <input type="text" id="book-field-image" placeholder="/assets/Resource/Grade 1 Cover.jpg or https://... (defaults to placeholder)">
                 <button type="button" id="clear-cover-btn" class="btn-subtle btn-sm hidden" title="Clear image path">Clear</button>
               </div>
               <small class="field-hint">Upload directly from your computer to Vercel Blob cloud, or pick from repository assets.</small>
@@ -1786,6 +1786,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.20"></script>
+  <script src="/admin/admin.js?v=2.21"></script>
 </body>
 </html>

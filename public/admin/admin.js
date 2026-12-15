@@ -1885,7 +1885,7 @@ if (bookModalForm) {
       seriesId: bookFieldSeries.value,
       title: bookFieldTitle.value.trim(),
       subtitle: bookFieldSubtitle.value.trim(),
-      image: bookFieldImage.value.trim(),
+      image: bookFieldImage.value.trim() || '/assets/placeholder-cover.svg',
       tags: bookFieldTags.value.split(',').map(t => t.trim()).filter(Boolean),
       orderIndex: parseInt(bookFieldOrder.value, 10) || 0,
       description: bookFieldDesc.value.trim(),
