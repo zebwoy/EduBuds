@@ -1256,11 +1256,11 @@ function renderHeroFloatCards(seriesData) {
     const planetCenterX = plRect.left - hvRect.left + plRect.width / 2;
     const planetCenterY = plRect.top - hvRect.top + plRect.height / 2;
 
-    // Place card above the planet by default; flip below if too close to top
+    // Place card close to the planet (8px gap) so cursor crosses effortlessly; flip below if near top
     let left = planetCenterX - cardW / 2;
-    let top = planetCenterY - cardH - 18;
+    let top = planetCenterY - cardH - 12;
     if (top < 8) {
-      top = planetCenterY + 22;
+      top = planetCenterY + 18;
     }
 
     // Clamp cleanly within heroVisual bounds
@@ -1327,7 +1327,7 @@ function renderHeroFloatCards(seriesData) {
       }, 180);
     };
     if (immediate) runHide();
-    else hideTimer = setTimeout(runHide, 150);
+    else hideTimer = setTimeout(runHide, 360);
   }
 
   // Build orbit DOM
@@ -1340,6 +1340,14 @@ function renderHeroFloatCards(seriesData) {
   const rotator = document.createElement('div');
   rotator.className = 'orbit-rotator';
   container.appendChild(rotator);
+
+  const hint = document.createElement('div');
+  hint.className = 'orbit-hint';
+  hint.setAttribute('aria-hidden', 'true');
+  hint.textContent = isTouchMode() ? 'Tap an orb to preview books' : 'Hover an orb to preview books';
+  container.appendChild(hint);
+
+  const dismissHint = () => hint.classList.add('is-dismissed');
 
   const total = seriesData.length;
   seriesData.forEach((s, idx) => {
@@ -1354,22 +1362,38 @@ function renderHeroFloatCards(seriesData) {
     planet.type = 'button';
     planet.className = 'orbit-planet';
     planet.style.setProperty('--planet-color', accent);
+    planet.style.setProperty('--ping-delay', `${(idx * 0.85).toFixed(2)}s`);
     planet.setAttribute('aria-label', `Explore ${s.label}`);
     planet.dataset.series = s.id;
-    planet.innerHTML = `<span class="orbit-planet-core"></span>`;
+    planet.innerHTML = `
+      <span class="orbit-planet-pulse" aria-hidden="true"></span>
+      <span class="orbit-planet-core" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </span>
+    `;
 
     planet.addEventListener('mouseenter', () => {
-      if (!isTouchMode()) showPreview(s, planet);
+      if (!isTouchMode()) {
+        dismissHint();
+        showPreview(s, planet);
+      }
     });
     planet.addEventListener('mouseleave', () => {
       if (!isTouchMode()) hidePreview(false);
     });
-    planet.addEventListener('focus', () => showPreview(s, planet));
+    planet.addEventListener('focus', () => {
+      dismissHint();
+      showPreview(s, planet);
+    });
     planet.addEventListener('blur', (e) => {
       if (previewCard && e.relatedTarget === previewCard) return;
       hidePreview(false);
     });
     planet.addEventListener('click', (e) => {
+      dismissHint();
       if (isTouchMode()) {
         if (activePlanet === planet && previewCard && !previewCard.hidden) {
           window.location.href = `/books?series=${encodeURIComponent(s.id)}`;
@@ -1388,7 +1412,13 @@ function renderHeroFloatCards(seriesData) {
 
   if (previewCard && !previewCard.dataset.bound) {
     previewCard.dataset.bound = 'true';
-    previewCard.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    previewCard.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+      pauseOrbit();
+    });
+    previewCard.addEventListener('mousemove', () => {
+      clearTimeout(hideTimer);
+    });
     previewCard.addEventListener('mouseleave', () => {
       if (!isTouchMode()) hidePreview(false);
     });

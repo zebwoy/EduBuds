@@ -4197,25 +4197,79 @@ footer.site-footer {
   top: 0;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: 50%;
   border: 2.5px solid var(--surface);
-  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.72), var(--planet-color, #0878c9) 62%);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.45), var(--planet-color, #0878c9) 62%);
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--planet-color, #0878c9) 22%, transparent),
     0 8px 18px rgba(14, 36, 71, 0.25);
+  color: #ffffff;
   cursor: pointer;
   pointer-events: auto;
   transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
 }
 
+.orbit-planet-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--planet-color, #0878c9);
+  opacity: 0;
+  pointer-events: none;
+  animation: planet-ping 3.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation-delay: var(--ping-delay, 0s);
+}
+
+@keyframes planet-ping {
+  0%   { transform: scale(0.95); opacity: 0.7; }
+  70%  { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
 .orbit-planet-core {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   border-radius: 50%;
+}
+
+.orbit-planet-core svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+}
+
+.orbit-planet:hover .orbit-planet-pulse,
+.orbit-planet.is-active .orbit-planet-pulse {
+  animation: none;
+  opacity: 0;
+}
+
+.orbit-hint {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.orbit-hint.is-dismissed {
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
 }
 
 .orbit-planet:hover,
@@ -4247,9 +4301,19 @@ footer.site-footer {
   border: 1px solid var(--border-mid);
   box-shadow: var(--shadow-xl);
   text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
   opacity: 0;
   transform: translateY(6px) scale(0.96);
   transition: opacity 0.2s ease, transform 0.24s var(--ease-spring), border-color 0.2s ease;
+}
+
+/* Invisible hover bridge so moving cursor from orb to card never drops hover */
+.planet-preview-card::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
 }
 
 .planet-preview-card.is-visible {
@@ -4338,7 +4402,11 @@ footer.site-footer {
     padding: 24px 0;
   }
   .orbit-planet {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
+  }
+  .orbit-planet-core svg {
+    width: 12px;
+    height: 12px;
   }
 }
