@@ -1203,6 +1203,7 @@ function renderHeroFloatCards(seriesData) {
     floatRotateTimer = null;
   }
   if (window.__edubudsOrbitTween) {
+    if (typeof gsap !== 'undefined') gsap.killTweensOf(window.__edubudsOrbitTween);
     window.__edubudsOrbitTween.kill();
     window.__edubudsOrbitTween = null;
   }
@@ -1333,8 +1334,15 @@ function renderHeroFloatCards(seriesData) {
       }, 180);
     };
     if (immediate) runHide();
-    else hideTimer = setTimeout(runHide, 360);
+    else hideTimer = setTimeout(runHide, 280);
   }
+
+  window.__edubudsOrbitCtrl = {
+    pauseOrbit,
+    resumeOrbit,
+    hidePreview,
+    cancelHide: () => clearTimeout(hideTimer),
+  };
 
   // Build orbit DOM
   container.innerHTML = '';
@@ -1421,18 +1429,20 @@ function renderHeroFloatCards(seriesData) {
   if (previewCard && !previewCard.dataset.bound) {
     previewCard.dataset.bound = 'true';
     previewCard.addEventListener('mouseenter', () => {
-      clearTimeout(hideTimer);
-      pauseOrbit();
+      window.__edubudsOrbitCtrl?.cancelHide();
+      window.__edubudsOrbitCtrl?.pauseOrbit();
     });
     previewCard.addEventListener('mousemove', () => {
-      clearTimeout(hideTimer);
+      window.__edubudsOrbitCtrl?.cancelHide();
     });
-    previewCard.addEventListener('mouseleave', () => {
-      if (!isTouchMode()) hidePreview(false);
+    previewCard.addEventListener('mouseleave', (e) => {
+      if (isTouchMode()) return;
+      if (container.contains(e.relatedTarget)) return;
+      window.__edubudsOrbitCtrl?.hidePreview(false);
     });
     document.addEventListener('click', (e) => {
       if (!previewCard.hidden && !container.contains(e.target) && !previewCard.contains(e.target)) {
-        hidePreview(true);
+        window.__edubudsOrbitCtrl?.hidePreview(true);
       }
     });
   }

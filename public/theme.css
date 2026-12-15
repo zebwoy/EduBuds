@@ -4213,7 +4213,21 @@ footer.site-footer {
 }
 
 .orbit-planet-pulse {
-  display: none;
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--planet-color, #0878c9);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--planet-color, #0878c9) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: planet-ping 3.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation-delay: var(--ping-delay, 0s);
+}
+
+@keyframes planet-ping {
+  0%   { transform: scale(0.95); opacity: 0.72; }
+  70%  { transform: scale(1.62); opacity: 0; }
+  100% { transform: scale(1.62); opacity: 0; }
 }
 
 .orbit-planet-core {
