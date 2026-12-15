@@ -2,14 +2,14 @@ import { getAllContent, getAllBooks } from '../lib/db.js';
 
 export const DEFAULT_CONTENT = {
   hero: {
-    eyebrow: 'MORE THAN BOOKS',
-    heading: 'Islamic Studies.<br><em>Made complete.</em>',
-    lead: 'Give Islamic learning the same thoughtful structure as any other school subject. EduBuds brings knowledge, practice, and character together — across multiple carefully crafted series, designed to grow with your child from Pre-Primer all the way to Grade 8.',
-    ctaPrimaryText: 'Explore the curriculum ↗',
-    ctaPrimaryLink: '#curriculum',
-    ctaSecondaryText: 'Browse the books →',
-    ctaSecondaryLink: '#books',
-    trustPills: ['PRE-PRIMER – GRADE 8', '3 SERIES', 'ONE JOURNEY']
+    eyebrow: 'FOR MUSLIM FAMILIES · AGES 4–14',
+    heading: 'Faith that<br><em>grows with them.</em>',
+    lead: "EduBuds is a joyful, beautifully illustrated Islamic Studies programme from Pre-Primer all the way to Grade 8. It helps your child understand what they believe, live it every day, and grow into someone who shines with good character — one story, one du'a, one lesson at a time.",
+    ctaPrimaryText: 'Find books for my child ↗',
+    ctaPrimaryLink: '#grade-finder',
+    ctaSecondaryText: 'See why parents choose us →',
+    ctaSecondaryLink: '#why',
+    trustPills: ['PRE-PRIMER – GRADE 8', '3 SERIES', 'HOME & SCHOOL']
   },
   stats: {
     stat1Num: '10', stat1Label: 'Learning + Grade Levels',

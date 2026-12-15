@@ -752,22 +752,27 @@ async function syncContentFromApi() {
       }
     }
 
-    // 2. Hero
+    // 2. Hero (skip stale pre-revamp DB defaults so the revamped hero copy stays intact)
     if (c.hero) {
-      const heroH1 = document.querySelector('.hero-copy h1');
-      if (heroH1 && c.hero.heading) heroH1.innerHTML = c.hero.heading;
-      const heroP = document.querySelector('.hero-copy p');
-      if (heroP && c.hero.lead) heroP.textContent = c.hero.lead;
-      const heroEyebrow = document.querySelector('.hero-copy .eyebrow');
-      if (heroEyebrow && c.hero.eyebrow) {
-        heroEyebrow.innerHTML = `<span class="mark">✳</span> ${escapeHTML(c.hero.eyebrow)}`;
-      }
-      if (c.hero.trustPills && Array.isArray(c.hero.trustPills)) {
-        const trustWrap = document.querySelector('.hero-trust');
-        if (trustWrap) {
-          trustWrap.innerHTML = c.hero.trustPills
-            .map(p => `<span class="trust-pill"><span class="dot"></span> ${escapeHTML(p)}</span>`)
-            .join('');
+      const isLegacyHero =
+        /MORE THAN BOOKS/i.test(c.hero.eyebrow || '') ||
+        /Islamic Studies\./i.test(c.hero.heading || '');
+      if (!isLegacyHero) {
+        const heroH1 = document.querySelector('.hero-copy h1');
+        if (heroH1 && c.hero.heading) heroH1.innerHTML = c.hero.heading;
+        const heroP = document.querySelector('.hero-copy p');
+        if (heroP && c.hero.lead) heroP.textContent = c.hero.lead;
+        const heroEyebrow = document.querySelector('.hero-copy .eyebrow');
+        if (heroEyebrow && c.hero.eyebrow) {
+          heroEyebrow.innerHTML = `<span class="mark">✳</span> ${escapeHTML(c.hero.eyebrow)}`;
+        }
+        if (c.hero.trustPills && Array.isArray(c.hero.trustPills)) {
+          const trustWrap = document.querySelector('.hero-trust');
+          if (trustWrap) {
+            trustWrap.innerHTML = c.hero.trustPills
+              .map(p => `<span class="trust-pill"><span class="dot"></span> ${escapeHTML(p)}</span>`)
+              .join('');
+          }
         }
       }
     }
