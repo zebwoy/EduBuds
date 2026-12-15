@@ -4148,7 +4148,7 @@ footer.site-footer {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 .orbit-track {
@@ -4213,20 +4213,7 @@ footer.site-footer {
 }
 
 .orbit-planet-pulse {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid var(--planet-color, #0878c9);
-  opacity: 0;
-  pointer-events: none;
-  animation: planet-ping 3.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  animation-delay: var(--ping-delay, 0s);
-}
-
-@keyframes planet-ping {
-  0%   { transform: scale(0.95); opacity: 0.7; }
-  70%  { transform: scale(1.65); opacity: 0; }
-  100% { transform: scale(1.65); opacity: 0; }
+  display: none;
 }
 
 .orbit-planet-core {
@@ -4275,10 +4262,10 @@ footer.site-footer {
 .orbit-planet:hover,
 .orbit-planet:focus-visible,
 .orbit-planet.is-active {
-  transform: translate(-50%, -50%) scale(1.32);
+  transform: translate(-50%, -50%) scale(1.22);
   box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--planet-color, #0878c9) 34%, transparent),
-    0 12px 26px rgba(14, 36, 71, 0.35);
+    0 0 0 6px color-mix(in srgb, var(--planet-color, #0878c9) 32%, transparent),
+    0 12px 24px rgba(14, 36, 71, 0.32);
   outline: none;
 }
 
@@ -4289,7 +4276,7 @@ footer.site-footer {
 
 .planet-preview-card {
   position: absolute;
-  z-index: 20;
+  z-index: 5;
   width: 256px;
   max-width: calc(100vw - 32px);
   display: flex;
@@ -4308,11 +4295,11 @@ footer.site-footer {
   transition: opacity 0.2s ease, transform 0.24s var(--ease-spring), border-color 0.2s ease;
 }
 
-/* Invisible hover bridge so moving cursor from orb to card never drops hover */
+/* Hover bridge stays below .hero-orbit (z-index 6) so it never blocks the orb itself */
 .planet-preview-card::before {
   content: '';
   position: absolute;
-  inset: -24px;
+  inset: -16px;
   z-index: -1;
 }
 

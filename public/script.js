@@ -1255,12 +1255,13 @@ function renderHeroFloatCards(seriesData) {
 
     const planetCenterX = plRect.left - hvRect.left + plRect.width / 2;
     const planetCenterY = plRect.top - hvRect.top + plRect.height / 2;
+    const planetRadius = plRect.height / 2;
 
-    // Place card close to the planet (8px gap) so cursor crosses effortlessly; flip below if near top
+    // Place card cleanly above the planet with a small 14px gap; flip below if near top
     let left = planetCenterX - cardW / 2;
-    let top = planetCenterY - cardH - 12;
+    let top = planetCenterY - planetRadius - cardH - 14;
     if (top < 8) {
-      top = planetCenterY + 18;
+      top = planetCenterY + planetRadius + 14;
     }
 
     // Clamp cleanly within heroVisual bounds
@@ -1276,6 +1277,11 @@ function renderHeroFloatCards(seriesData) {
   function showPreview(s, planetEl) {
     if (!previewCard) return;
     clearTimeout(hideTimer);
+
+    if (activePlanet === planetEl && !previewCard.hidden && previewCard.classList.contains('is-visible')) {
+      pauseOrbit();
+      return;
+    }
 
     if (activePlanet && activePlanet !== planetEl) {
       activePlanet.classList.remove('is-active');
@@ -1381,8 +1387,10 @@ function renderHeroFloatCards(seriesData) {
         showPreview(s, planet);
       }
     });
-    planet.addEventListener('mouseleave', () => {
-      if (!isTouchMode()) hidePreview(false);
+    planet.addEventListener('mouseleave', (e) => {
+      if (isTouchMode()) return;
+      if (previewCard && (e.relatedTarget === previewCard || previewCard.contains(e.relatedTarget))) return;
+      hidePreview(false);
     });
     planet.addEventListener('focus', () => {
       dismissHint();
