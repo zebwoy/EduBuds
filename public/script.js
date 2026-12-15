@@ -1623,3 +1623,203 @@ function renderBooksMegaPopover(seriesData) {
   window.__refreshGradeFinder = () => select(currentGrade);
   select('pp1');
 })();
+
+/* ── Scroll-to-Top Progress Ring & Micro-Sling ───────────── */
+(function initScrollToTop() {
+  if (document.getElementById('eb-scroll-top')) return;
+
+  const RADIUS = 22;
+  const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+  const SHOW_THRESHOLD = 280;
+  const reducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  const btn = document.createElement('button');
+  btn.id = 'eb-scroll-top';
+  btn.type = 'button';
+  btn.className = 'eb-scroll-top';
+  btn.setAttribute('aria-label', 'Scroll back to top');
+  btn.title = 'Back to top (tap or pull up)';
+  btn.innerHTML = `
+    <span class="eb-scroll-anchor" aria-hidden="true"></span>
+    <svg class="eb-scroll-tether" viewBox="-40 -40 130 130" aria-hidden="true">
+      <line x1="25" y1="25" x2="25" y2="25"></line>
+    </svg>
+    <span class="eb-scroll-knob">
+      <svg class="eb-scroll-ring" viewBox="0 0 52 52" aria-hidden="true">
+        <defs>
+          <linearGradient id="eb-scroll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0878c9"></stop>
+            <stop offset="100%" stop-color="#279447"></stop>
+          </linearGradient>
+        </defs>
+        <circle class="eb-scroll-ring-track" cx="26" cy="26" r="${RADIUS}"></circle>
+        <circle class="eb-scroll-ring-fill" cx="26" cy="26" r="${RADIUS}"
+          stroke-dasharray="${CIRCUMFERENCE.toFixed(2)}"
+          stroke-dashoffset="${CIRCUMFERENCE.toFixed(2)}"></circle>
+      </svg>
+      <svg class="eb-scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="19" x2="12" y2="5"></line>
+        <polyline points="5 12 12 5 19 12"></polyline>
+      </svg>
+    </span>
+  `;
+
+  document.body.appendChild(btn);
+
+  const knob = btn.querySelector('.eb-scroll-knob');
+  const ringFill = btn.querySelector('.eb-scroll-ring-fill');
+  const tetherLine = btn.querySelector('.eb-scroll-tether line');
+
+  let maxScroll = 1;
+  let ticking = false;
+
+  function recalcBounds() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  function updateScrollState() {
+    ticking = false;
+    const y = window.scrollY || window.pageYOffset || 0;
+    const ratio = Math.min(1, Math.max(0, y / maxScroll));
+    const offset = CIRCUMFERENCE * (1 - ratio);
+    if (ringFill) ringFill.style.strokeDashoffset = offset.toFixed(2);
+    btn.classList.toggle('is-visible', y > SHOW_THRESHOLD);
+    btn.classList.toggle('is-modal-hidden', document.body.style.overflow === 'hidden');
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollState);
+    }
+  }
+
+  recalcBounds();
+  updateScrollState();
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    recalcBounds();
+    onScroll();
+  }, { passive: true });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      recalcBounds();
+      onScroll();
+    }).observe(document.documentElement);
+  }
+
+  if ('MutationObserver' in window) {
+    new MutationObserver(() => {
+      btn.classList.toggle('is-modal-hidden', document.body.style.overflow === 'hidden');
+    }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  function triggerScrollTop() {
+    if (!reducedMotion) {
+      btn.classList.remove('is-launching');
+      void btn.offsetWidth;
+      btn.classList.add('is-launching');
+    }
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  // Upward/inward micro-sling gesture + crisp tap/click fallback
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let pullDx = 0;
+  let pullDy = 0;
+  let didDrag = false;
+  let suppressNextClick = false;
+
+  function resetKnobPosition() {
+    btn.classList.remove('is-pulling');
+    if (tetherLine) {
+      tetherLine.setAttribute('x2', '25');
+      tetherLine.setAttribute('y2', '25');
+    }
+    if (window.gsap && !reducedMotion && (pullDx !== 0 || pullDy !== 0)) {
+      window.gsap.to(knob, {
+        x: 0,
+        y: 0,
+        duration: 0.45,
+        ease: 'elastic.out(1.1, 0.55)',
+        clearProps: 'transform',
+      });
+    } else if (knob) {
+      knob.style.transform = '';
+    }
+    pullDx = 0;
+    pullDy = 0;
+  }
+
+  if (!reducedMotion) {
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      pullDx = 0;
+      pullDy = 0;
+      didDrag = false;
+      try { btn.setPointerCapture(pointerId); } catch (_) {}
+      if (window.gsap) window.gsap.killTweensOf(knob);
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (pointerId !== e.pointerId) return;
+      const rawDx = (e.clientX - startX) * 0.55;
+      const rawDy = (e.clientY - startY) * 0.55;
+
+      if (!didDrag && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+        didDrag = true;
+        btn.classList.add('is-pulling');
+      }
+      if (!didDrag) return;
+
+      // Clamp pull upward & inward so it never hits the bottom-right screen edge
+      pullDx = Math.max(-26, Math.min(6, rawDx));
+      pullDy = Math.max(-32, Math.min(4, rawDy));
+
+      if (knob) {
+        knob.style.transform = `translate3d(${pullDx.toFixed(1)}px, ${pullDy.toFixed(1)}px, 0)`;
+      }
+      if (tetherLine) {
+        tetherLine.setAttribute('x2', (25 + pullDx).toFixed(1));
+        tetherLine.setAttribute('y2', (25 + pullDy).toFixed(1));
+      }
+    });
+
+    const endDrag = (e) => {
+      if (pointerId !== e.pointerId) return;
+      try { btn.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+
+      if (didDrag) {
+        suppressNextClick = true;
+        const pullDist = Math.hypot(pullDx, pullDy);
+        resetKnobPosition();
+        if (pullDist >= 10) {
+          triggerScrollTop();
+        }
+        setTimeout(() => { suppressNextClick = false; }, 60);
+      }
+    };
+
+    btn.addEventListener('pointerup', endDrag);
+    btn.addEventListener('pointercancel', endDrag);
+  }
+
+  btn.addEventListener('click', (e) => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      return;
+    }
+    triggerScrollTop();
+  });
+})();

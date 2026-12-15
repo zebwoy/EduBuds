@@ -4132,3 +4132,167 @@ footer.site-footer {
 @media (prefers-reduced-motion: reduce) {
   .hero-illustration, .hero-sticker-word { animation: none; }
 }
+
+/* ── Scroll-to-Top Progress Ring & Micro-Sling ───────────── */
+.eb-scroll-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.88);
+  transition: opacity 0.25s var(--ease-smooth), transform 0.3s var(--ease-spring);
+}
+
+.eb-scroll-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.eb-scroll-top.is-modal-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.eb-scroll-tether {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.eb-scroll-top.is-pulling .eb-scroll-tether {
+  opacity: 1;
+}
+
+.eb-scroll-tether line {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 4 3;
+}
+
+.eb-scroll-anchor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(8, 120, 201, 0.35);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+
+.eb-scroll-top.is-pulling .eb-scroll-anchor {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.eb-scroll-knob {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  will-change: transform;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.eb-scroll-top:hover .eb-scroll-knob,
+.eb-scroll-top:focus-visible .eb-scroll-knob {
+  border-color: var(--blue);
+  box-shadow: var(--shadow-lg), 0 0 18px rgba(8, 120, 201, 0.22);
+}
+
+.eb-scroll-top:focus-visible {
+  outline: none;
+}
+
+.eb-scroll-ring {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.eb-scroll-ring-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2.5;
+}
+
+.eb-scroll-ring-fill {
+  fill: none;
+  stroke: url(#eb-scroll-grad);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.eb-scroll-arrow {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.25s var(--ease-spring), opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.eb-scroll-top:hover .eb-scroll-arrow {
+  transform: translateY(-2px);
+  color: var(--blue);
+}
+
+.eb-scroll-top.is-launching .eb-scroll-arrow {
+  animation: ebArrowLaunch 0.48s var(--ease-spring);
+}
+
+@keyframes ebArrowLaunch {
+  0%   { transform: translateY(0); opacity: 1; }
+  45%  { transform: translateY(-16px); opacity: 0; }
+  50%  { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .eb-scroll-top {
+    right: 16px;
+    bottom: 18px;
+    width: 44px;
+    height: 44px;
+  }
+  .eb-scroll-arrow {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-scroll-top,
+  .eb-scroll-knob,
+  .eb-scroll-arrow,
+  .eb-scroll-ring-fill {
+    transition: opacity 0.15s ease !important;
+    animation: none !important;
+  }
+}
