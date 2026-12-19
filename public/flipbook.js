@@ -65,6 +65,31 @@
     };
   }
 
+  // StPageFlip keeps off-screen pages at display:none, so native loading="lazy"
+  // would only start a download once the page is already being turned to.
+  // Pages are loaded explicitly instead, a few spreads ahead of the reader.
+  const PAGES_BEHIND = 2;
+  const PAGES_AHEAD = 6;
+  const DEFAULT_PAGE_RATIO = 400 / 540;
+  const ratioCache = new Map();
+  const warmedImages = new Map();
+
+  function warmImage(url) {
+    if (!warmedImages.has(url)) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.fetchPriority = 'high'; // ahead of grid covers still loading behind the modal
+      img.src = url;
+      warmedImages.set(url, img);
+    }
+    return warmedImages.get(url);
+  }
+
+  window.preloadBookPreview = function (book) {
+    const pages = book && Array.isArray(book.samplePages) ? book.samplePages : [];
+    pages.slice(0, 3).forEach(warmImage);
+  };
+
   function createPageEl(className, html, isHard) {
     const el = document.createElement('div');
     el.className = `fb-page ${className}`;
@@ -99,10 +124,10 @@
         `
           <div class="fb-img-frame">
             <img
-              src="${escapeHTML(url)}"
+              data-src="${escapeHTML(url)}"
               alt="${altText}"
-              loading="${idx < 3 ? 'eager' : 'lazy'}"
               decoding="async"
+              fetchpriority="high"
               onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';"
             >
           </div>
@@ -121,7 +146,8 @@
       book.description ||
         'A thoughtfully structured EduBuds book designed for growing minds in homes, schools, and madrasahs.'
     );
-    const imgSrc = escapeHTML(book.image || '/assets/placeholder-cover.svg');
+    const cover = book.image || '/assets/placeholder-cover.svg';
+    const imgSrc = escapeHTML(window.edubudsImageUrl ? window.edubudsImageUrl(cover, 640) : cover);
     const highlights = getSeriesHighlights(series);
 
     const coverPage = createPageEl(
@@ -130,7 +156,7 @@
         <div class="fb-cover-frame" style="--fb-accent:${escapeHTML(accent)}">
           <span class="fb-cover-badge" style="background:${escapeHTML(accent)}">${escapeHTML(seriesLabel)}</span>
           <div class="fb-cover-art">
-            <img src="${imgSrc}" alt="${title}${subtitle ? ' — ' + subtitle : ''}" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+            <img src="${imgSrc}" data-original="${escapeHTML(cover)}" alt="${title}${subtitle ? ' — ' + subtitle : ''}" onerror="edubudsImageFallback(this)">
           </div>
           <div class="fb-cover-meta">
             <div class="fb-cover-title">${title}</div>
@@ -298,10 +324,21 @@
     let resizeTimer = null;
     let lastFocusedEl = null;
     let mountGeneration = 0;
+    let pageImages = [];
+
+    function loadPagesAround(idx) {
+      const from = Math.max(0, idx - PAGES_BEHIND);
+      pageImages.slice(from, idx + PAGES_AHEAD + 1).forEach((img) => {
+        if (!img.dataset.src) return;
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+      });
+    }
 
     function updateControls() {
       if (!pageFlip) return;
       const idx = pageFlip.getCurrentPageIndex();
+      loadPagesAround(idx);
       const total = pageFlip.getPageCount();
       const orientation = pageFlip.getOrientation();
       const showCover = window.__edubudsFlipbookShowCover !== false;
@@ -345,6 +382,7 @@
         }
         pageFlip = null;
       }
+      pageImages = [];
       stage.innerHTML = '';
     }
 
@@ -360,31 +398,24 @@
       lastFocusedEl = null;
     }
 
+    // Resolves as soon as the image header reveals its dimensions, without
+    // waiting for the whole file to download.
     function probePageRatio(url) {
+      if (ratioCache.has(url)) return Promise.resolve(ratioCache.get(url));
       return new Promise((resolve) => {
-        if (!url) return resolve(400 / 540);
-        const img = new Image();
-        let settled = false;
-        const done = (r) => {
-          if (settled) return;
-          settled = true;
-          resolve(r);
-        };
-        const timer = setTimeout(() => done(400 / 540), 1200);
-        img.onload = () => {
-          clearTimeout(timer);
+        const img = warmImage(url);
+        const startedAt = Date.now();
+        (function check() {
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            const raw = img.naturalWidth / img.naturalHeight;
-            done(Math.min(1.15, Math.max(0.55, raw)));
+            const ratio = Math.min(1.15, Math.max(0.55, img.naturalWidth / img.naturalHeight));
+            ratioCache.set(url, ratio);
+            resolve(ratio);
+          } else if (img.complete || Date.now() - startedAt > 5000) {
+            resolve(DEFAULT_PAGE_RATIO); // failed or stalled
           } else {
-            done(400 / 540);
+            setTimeout(check, 30);
           }
-        };
-        img.onerror = () => {
-          clearTimeout(timer);
-          done(400 / 540);
-        };
-        img.src = url;
+        })();
       });
     }
 
@@ -409,8 +440,14 @@
       }
 
       const hasImages = Array.isArray(book.samplePages) && book.samplePages.length > 0;
-      const ratio = hasImages ? await probePageRatio(book.samplePages[0]) : 400 / 540;
-      if (gen !== mountGeneration || modal.hidden) return;
+      let ratio = DEFAULT_PAGE_RATIO;
+      if (hasImages) {
+        stage.innerHTML = '<div class="fb-loading" role="status" aria-label="Loading preview"></div>';
+        book.samplePages.slice(initialPageIdx, initialPageIdx + 3).forEach(warmImage);
+        ratio = await probePageRatio(book.samplePages[0]);
+        if (gen !== mountGeneration || modal.hidden) return;
+        stage.innerHTML = '';
+      }
 
       const showCover = window.__edubudsFlipbookShowCover !== false;
       let { fitW, fitH } = computeStagePageSize(ratio);
@@ -449,6 +486,8 @@
 
       if (hasImages) {
         const imagePages = buildImageSamplePages(book.samplePages, book, showCover);
+        pageImages = imagePages.map((page) => page.querySelector('img'));
+        loadPagesAround(initialPageIdx);
         pageFlip.loadFromHTML(imagePages);
       } else {
         const pages = buildHtmlSamplePages(book, series, showCover);

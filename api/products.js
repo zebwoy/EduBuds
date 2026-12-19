@@ -72,8 +72,9 @@ export default async function handler(req, res) {
         }
       });
 
-      // Rapid edge revalidation (30s edge, 60s stale) so CMS edits sync almost immediately
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+      // Fresh for 30s; after that the edge answers instantly with the last copy and
+      // refreshes in the background, so no visitor waits on a cold function + DB.
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400');
       return res.status(200).json({ series: seriesMap });
     }
   } catch (dbErr) {

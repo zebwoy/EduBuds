@@ -13,10 +13,49 @@ let CONTACT_EMAIL = 'support@edubuds.in';
 window.__edubudsFlipbookShowCover = true;
 var floatRotateTimer = null;
 
+/* ── Cover Image Delivery ─────────────────────────────────
+   CMS covers are uploaded at print-ish resolution (up to 1.7 MB each).
+   Serve resized WebP via Vercel Image Optimization instead. Widths must
+   be listed in vercel.json → images.sizes. If the optimizer is missing
+   (local dev) or refuses, onerror falls back to the original file, then
+   to the placeholder.
+   ─────────────────────────────────────────────────────── */
+const PLACEHOLDER_COVER = '/assets/placeholder-cover.svg';
+
+function optimizedImageUrl(url, width) {
+  if (!/^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(url || '') || /\.svg$/i.test(url)) return url;
+  return `/_vercel/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
+}
+window.edubudsImageUrl = optimizedImageUrl;
+
+window.edubudsImageFallback = function (img) {
+  const original = img.dataset.original;
+  img.removeAttribute('srcset');
+  if (original) {
+    delete img.dataset.original;
+    img.src = original;
+  } else {
+    img.onerror = null;
+    img.src = PLACEHOLDER_COVER;
+  }
+};
+
+/** src/srcset/fallback attributes for a cover <img>. First width is the default src. */
+function coverImgAttrs(url, widths, sizes) {
+  const src = url || PLACEHOLDER_COVER;
+  const optimized = optimizedImageUrl(src, widths[0]);
+  let attrs = `onerror="edubudsImageFallback(this)" decoding="async"`;
+  if (optimized !== src) {
+    const srcset = widths.map(w => `${optimizedImageUrl(src, w)} ${w}w`).join(', ');
+    attrs += ` data-original="${escapeHTML(src)}" sizes="${sizes}" srcset="${escapeHTML(srcset)}"`;
+  }
+  return `${attrs} src="${escapeHTML(optimized)}"`;
+}
+
 /* ── Remote Settings Loader ─────────────────────────────── */
 async function loadRemoteSettings() {
   try {
-    const res = await fetch('/api/settings?_t=' + Date.now(), { cache: 'no-cache' });
+    const res = await fetch('/api/settings');
     if (!res.ok) return;
     const data = await res.json();
     if (data.whatsapp_number && String(data.whatsapp_number).trim()) {
@@ -337,63 +376,42 @@ function setStatCounterValue(el, newValue) {
 })();
 
 /* ── Products / CMS ─────────────────────────────────────────
-   Product data is inlined here for standalone (file://) use.
-   The same data lives in products.json for server deployments.
-   To add/edit books: update BOTH this object AND products.json.
+   Single source of truth is /api/products. First paint uses, in order:
+     1. the last catalogue this browser saw (localStorage), or
+     2. skeleton cards until the API answers.
+   /products.json is only used if the API is unreachable. Never paint it
+   first: CMS cover URLs change on re-upload and the old files are deleted.
    ─────────────────────────────────────────────────────────── */
-const PRODUCTS_DATA = {
-  series: [
-    {
-      id: 'islamic-studies',
-      label: 'Islamic Studies Series',
-      tagline: 'A complete curriculum — Pre-Primer – Grade 8',
-      description: 'A carefully structured Islamic Studies programme that grows with the learner. Each grade contains four modules, weaving belief, action, du\'as, etiquettes, history, and Qur\'anic understanding into one connected journey.',
-      color: '#0878c9', colorLight: '#e7f2ff',
-      books: [
-        { id: 'is-grade-pp1', title: 'Islamic Studies', subtitle: 'Pre-Primer 1', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794999956899-islamic-studies-pre-primer-workbook-cover-BHhd0lsCWeFDmwPPkD14FLe3acsF2y.png', tags: ['Pre-Primer 1', 'Curriculum'], description: 'The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Pre-Primer 1)". Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-pp2', title: 'Islamic Studies', subtitle: 'Pre-Primer 2', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794999885973-islamic-studies-pre-primer-2-cover-qgSNd5BLdPOfe1c1qjaJoI6ABtnGNi.png', tags: ['Pre-Primer 2', 'Curriculum'], description: 'The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Pre-Primer 2)". Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-1', title: 'Islamic Studies', subtitle: 'Grade 1', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1795004756974-colorful-islamic-studies-grade-1-cover-CsNLBe9qyK4Z1KDaVY3tfg3V0vxNKk.png', tags: ['Grade 1', 'Curriculum'], description: 'The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 1 book. Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-2', title: 'Islamic Studies', subtitle: 'Grade 2', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794572000864-grade-2-aKGoXpBnF1JlkKifrpo1ZmCQd6bkuL.webp', tags: ['Grade 2', 'Curriculum'], description: 'Building on Year 1, Grade 2 deepens understanding of worship, manners, and selected du\'as with engaging lessons suited to the growing learner.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 2 book. Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-3', title: 'Islamic Studies', subtitle: 'Grade 3', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794926228090-islamic-studies-grade-3-cover-SXSDogRiLSSxHH0SFeyVtrGP43dNPB.png', tags: ['Grade 3', 'Curriculum'], description: 'Grade 3 introduces richer Qur\'anic understanding, prophetic biographies, and a stronger lens on character and Islamic etiquettes.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 3 book. Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-4', title: 'Islamic Studies', subtitle: 'Grade 4', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794304337935-grade-4--1--ez3x7LSxz7yymvxLTti7BJjwxlZm7E.webp', tags: ['Grade 4', 'Curriculum'], description: 'Grade 4 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur\'an, preparing them for the middle years.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 4 book. Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-5', title: 'Islamic Studies', subtitle: 'Grade 5', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794577012570-grade-5-dRazkrIDg6SoEgkXKnaCjnHqMOiKaA.webp', tags: ['Grade 5', 'Curriculum'], description: 'Grade 5 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur\'an, preparing them for the middle years.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Grade 5)". Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-6', title: 'Islamic Studies', subtitle: 'Grade 6', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794656786884-grade-6-JZSN41bHdsj769qjXNBBL2QqtlGqWV.webp', tags: ['Grade 6', 'Curriculum'], description: 'Grade 6 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur\'an, preparing them for the middle years.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Grade 6)". Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-7', title: 'Islamic Studies', subtitle: 'Grade 7', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794656868336-grade-7-S5guNLBLNEjC1GXQlCxAWrE2oZ97GC.webp', tags: ['Grade 7', 'Curriculum'], description: 'Grade 7 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur\'an, preparing them for the middle years.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Grade 7)". Could you please share details on pricing, availability, and how to place an order?' },
-        { id: 'is-grade-8', title: 'Islamic Studies', subtitle: 'Grade 8', image: 'https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794925124848-edubuds-islamic-studies-grade-3-cover-zw6XdelohKoTceHNZsIC7MUJVVtt5N.png', tags: ['Grade 8', 'Curriculum'], description: 'Grade 8 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur\'an, preparing them for the middle years.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds "Islamic Studies (Grade 8)". Could you please share details on pricing, availability, and how to place an order?' }
-      ]
-    },
-    {
-      id: 'prophet-stories',
-      label: 'Prophet Stories Series',
-      tagline: '10 illustrated storybooks — Prophets Sent by Allah',
-      description: 'A set of ten beautifully illustrated storybooks, each bringing to life the story of a Prophet sent by Allah.',
-      color: '#279447', colorLight: '#e5f5e5',
-      books: [
-        { id: 'ps-box-english', title: 'Prophets Sent by Allah', subtitle: 'Complete Box Set — English', image: '/assets/placeholder-cover.svg', description: 'The complete collection — all 10 Prophet storybooks in a beautiful box set. Perfect as a gift or for the home library. Available in English.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (English). Could you please share details on pricing, availability, and delivery?' },
-        { id: 'ps-box-roman', title: 'Prophets Sent by Allah', subtitle: 'Complete Box Set — Roman Urdu', image: '/assets/placeholder-cover.svg', description: 'The complete collection in Roman Urdu — all 10 Prophet storybooks in a beautiful box set. Accessible to Urdu-speaking families who read in Roman script.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (Roman Urdu). Could you please share details on pricing, availability, and delivery?' },
-        { id: 'ps-box-urdu', title: 'Prophets Sent by Allah', subtitle: 'Complete Box Set — Urdu', image: '/assets/placeholder-cover.svg', description: 'The complete collection in Urdu — all 10 Prophet storybooks in a beautiful box set for Urdu-speaking families.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (Urdu). Could you please share details on pricing, availability, and delivery?' },
-        { id: 'ps-adam', title: 'The Story of Adam', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The story of the first human being and first Prophet — Adam (AS). A gentle and meaningful introduction to creation, trust, and returning to Allah.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Adam (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-nooh', title: 'The Story of Nooh', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The extraordinary story of Prophet Nooh (AS) — patience, conviction, and trust in Allah against all odds.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Nooh (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-hood', title: 'The Story of Hood', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The story of Prophet Hood (AS) and the people of \'Aad — a powerful reminder of gratitude, humility, and the consequences of turning away from guidance.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Hood (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-musa', title: 'The Story of Musa', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'One of the greatest stories in the Qur\'an — Prophet Musa (AS), Fir\'awn, and the miracles of Allah. Brought to life with vivid illustrations.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Musa (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-yusuf', title: 'The Story of Yusuf', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The most beautiful of stories — Prophet Yusuf (AS). A tale of patience, character, and the plan of Allah unfolding in the most unexpected ways.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Yusuf (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-loot', title: 'The Story of Loot', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The story of Prophet Loot (AS) — a reminder of moral clarity, steadfastness in truth, and trust in Allah\'s plan even when alone.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Loot (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-ayyub-yunus', title: 'The Story of Ayyub & Yunus', subtitle: 'عليهما السلام', image: '/assets/placeholder-cover.svg', description: 'Two remarkable stories of patience and repentance — Prophet Ayyub (AS) and Prophet Yunus (AS) — told side by side with wisdom and warmth.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Ayyub and Yunus (AS)\'. Could you please share details on pricing and availability?' },
-        { id: 'ps-isa', title: 'The Story of Isa', subtitle: 'عليه السلام', image: '/assets/placeholder-cover.svg', description: 'The remarkable story of Prophet Isa (AS) — his miraculous birth, his message, and his honoured place in Islam. A must-read for every Muslim child.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds storybook \'The Story of Isa (AS)\'. Could you please share details on pricing and availability?' },
-      ]
-    },
-    {
-      id: 'hadith-collection',
-      label: '20 Hadith Collection',
-      tagline: '20 essential ahadith for growing Muslims',
-      description: 'Twenty carefully selected ahadith presented in a child-friendly format — Arabic, transliteration, translation, vocabulary, explanation, and an activity.',
-      color: '#ffc20e', colorLight: '#fff3c9',
-      books: [
-        { id: 'hc-poster-set', title: '20 Hadith for Kids', subtitle: 'Full Poster & Lesson Set', image: '/assets/placeholder-cover.svg', description: 'Twenty essential ahadith as beautiful, classroom-ready posters with Arabic, transliteration, translation, explanation, and activities built in. Ideal for homes, madrasahs, and Islamic schools.', whatsappMessage: 'Assalamu Alaikum! I am interested in ordering the EduBuds \'20 Hadith for Kids\' collection. Could you please share details on pricing, format options, and availability?' },
-      ]
-    }
-  ]
-};
+const CATALOGUE_CACHE_KEY = 'edubuds-catalogue-v1';
+
+function readCachedCatalogue() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CATALOGUE_CACHE_KEY));
+    return Array.isArray(cached) && cached.length > 0 ? cached : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCatalogue(json) {
+  try {
+    localStorage.setItem(CATALOGUE_CACHE_KEY, json);
+  } catch {
+    // Storage full or blocked — next visit simply shows skeletons
+  }
+}
+
+async function fetchCatalogue(url, timeoutMs) {
+  // AbortSignal.timeout is missing in older Safari/Android browsers
+  const signal = AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`${url} responded with status ${res.status}`);
+  const json = await res.json();
+  if (!json || !Array.isArray(json.series) || json.series.length === 0) {
+    throw new Error(`${url} returned an empty catalogue`);
+  }
+  return json.series;
+}
 
 (function initProducts() {
   const tabsEl = $('#filter-tabs');
@@ -404,43 +422,70 @@ const PRODUCTS_DATA = {
   const descEl = $('#series-label-desc');
   const hasCatalogueUI = Boolean(tabsEl && gridEl);
 
-  let series = PRODUCTS_DATA.series;
+  let series = readCachedCatalogue() || [];
+  let renderedJson = series.length > 0 ? JSON.stringify(series) : '';
   const initialSeriesParam = new URLSearchParams(window.location.search).get('series');
-  let activeId = initialSeriesParam && series.some(s => s.id === initialSeriesParam)
-    ? initialSeriesParam
-    : 'all';
+  let activeId = resolveInitialId();
+
+  function resolveInitialId() {
+    return initialSeriesParam && series.some(s => s.id === initialSeriesParam) ? initialSeriesParam : 'all';
+  }
 
   async function syncProductsFromApi() {
+    let next;
+    let fromApi = true;
     try {
-      const res = await fetch('/api/products?_t=' + Date.now(), { cache: 'no-cache' });
-      if (!res.ok) {
-        console.warn('[EduBuds] /api/products responded with status:', res.status);
+      next = await fetchCatalogue('/api/products', 10000);
+    } catch (err) {
+      console.warn('[EduBuds] Could not sync products from API:', err);
+      if (series.length > 0) return; // keep the cached catalogue on screen
+      fromApi = false;
+      try {
+        next = await fetchCatalogue('/products.json', 10000);
+      } catch (fallbackErr) {
+        console.warn('[EduBuds] Fallback catalogue unavailable:', fallbackErr);
+        if (hasCatalogueUI) {
+          gridEl.innerHTML = '<p class="products-error">We could not load the catalogue. Please refresh the page or contact us on WhatsApp.</p>';
+        }
         return;
       }
-      const json = await res.json();
-      if (json && Array.isArray(json.series) && json.series.length > 0) {
-        series = json.series;
-        const gInfo = extractGradeInfo(series);
-        window.__edubudsGradeInfo = gInfo;
-        if (gInfo.islamicSeries) {
-          gInfo.islamicSeries.tagline = `A complete curriculum — ${gInfo.rangeLabel}`;
-        }
-        if (hasCatalogueUI) {
-          if (initialSeriesParam && series.some(s => s.id === initialSeriesParam)) {
-            activeId = initialSeriesParam;
-          }
-          renderTabs();
-          renderGrid();
-          applyFilter(activeId);
-          updateLabel(activeId);
-          $$('.book-card:not(.hidden)', gridEl).forEach(card => revealObserver.observe(card));
-        }
-        // Cascade series data to rest of page
-        updatePageFromSeries(series);
-      }
-    } catch (err) {
-      console.warn('[EduBuds] Could not sync products from API, keeping offline catalogue:', err);
     }
+
+    const json = JSON.stringify(next);
+    if (fromApi) writeCachedCatalogue(json);
+    // Unchanged since the cached render: leave the DOM (and loaded covers) alone
+    if (json === renderedJson) return;
+
+    const isFirstRender = series.length === 0;
+    series = next;
+    renderedJson = json;
+    // Respect a tab the visitor picked while the request was in flight
+    if (isFirstRender || (activeId !== 'all' && !series.some(s => s.id === activeId))) {
+      activeId = resolveInitialId();
+    }
+    renderCatalogue();
+    updatePageFromSeries(series);
+  }
+
+  function renderCatalogue() {
+    if (!hasCatalogueUI) return;
+    renderTabs();
+    renderGrid();
+    applyFilter(activeId);
+    updateLabel(activeId);
+    $$('.book-card:not(.hidden)', gridEl).forEach(card => revealObserver.observe(card));
+  }
+
+  /* ── Skeleton cards while the first catalogue loads ─── */
+  function renderSkeletons() {
+    gridEl.innerHTML = Array.from({ length: 8 }, () => `
+      <div class="book-card loading" aria-hidden="true">
+        <div class="book-card-cover"></div>
+        <div class="book-card-body">
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line--short"></div>
+        </div>
+      </div>`).join('');
   }
 
   /* ── Render Filter Tabs ─────────────────────────────── */
@@ -491,16 +536,18 @@ const PRODUCTS_DATA = {
   function renderGrid() {
     gridEl.innerHTML = '';
 
+    // The first row is above the fold: load it immediately, lazy-load the rest
+    let eagerLeft = 4;
     series.forEach(s => {
+      const inActiveTab = activeId === 'all' || activeId === s.id;
       s.books.forEach(book => {
-        const card = buildCard(book, s);
-        gridEl.appendChild(card);
+        gridEl.appendChild(buildCard(book, s, inActiveTab && eagerLeft-- > 0));
       });
     });
   }
 
   /* ── Build Single Book Card ─────────────────────────── */
-  function buildCard(book, series) {
+  function buildCard(book, series, eager) {
     const card = document.createElement('div');
     card.className = 'book-card reveal';
     card.setAttribute('role', 'listitem');
@@ -508,7 +555,7 @@ const PRODUCTS_DATA = {
 
     card.innerHTML = `
       <div class="book-card-cover" role="button" tabindex="0" aria-label="Look inside ${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}">
-        <img src="${book.image}" alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+        <img alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} ${coverImgAttrs(book.image, [480, 320, 640, 960], '(max-width: 480px) 92vw, (max-width: 900px) 46vw, 320px')}>
         <span class="book-series-badge" style="background:${series.color}">${series.label}</span>
         <span class="book-cover-peek" aria-hidden="true">Look Inside</span>
       </div>
@@ -545,6 +592,21 @@ const PRODUCTS_DATA = {
     };
     const previewBtn = card.querySelector('.btn-preview');
     const coverEl = card.querySelector('.book-card-cover');
+
+    // Shimmer until the cover has arrived
+    const coverImg = coverEl.querySelector('img');
+    coverEl.classList.add('is-loading');
+    coverImg.addEventListener('load', () => coverEl.classList.remove('is-loading'), { once: true });
+
+    // Warm the first flipbook pages as soon as the visitor shows intent
+    const warmPreview = () => {
+      if (typeof window.preloadBookPreview === 'function') window.preloadBookPreview(book);
+    };
+    [coverEl, previewBtn].forEach(el => {
+      el.addEventListener('pointerenter', warmPreview, { once: true });
+      el.addEventListener('focus', warmPreview, { once: true });
+    });
+
     if (previewBtn) previewBtn.addEventListener('click', openPreview);
     if (coverEl) {
       coverEl.addEventListener('click', openPreview);
@@ -594,13 +656,8 @@ const PRODUCTS_DATA = {
 
   /* ── Init ────────────────────────────────────────────── */
   if (hasCatalogueUI) {
-    renderTabs();
-    renderGrid();
-    applyFilter(activeId);
-    updateLabel(activeId);
-
-    // Observe initial cards
-    $$('.book-card', gridEl).forEach(card => revealObserver.observe(card));
+    if (series.length > 0) renderCatalogue();
+    else renderSkeletons();
 
     // Expose global series switcher for navigation on /books
     window.selectSeries = function (id) {
@@ -616,7 +673,7 @@ const PRODUCTS_DATA = {
     };
   }
 
-  // Immediate render from built-in series data (stats, trust pills, marquee, float cards)
+  // Immediate render from the cached catalogue, if any (no-op on a first visit)
   updatePageFromSeries(series);
 
   // Background fetch live series & books from API/DB
@@ -736,7 +793,7 @@ function whatsappIcon() {
 /* ── Dynamic Site Content Hydration ───────────────────────── */
 async function syncContentFromApi() {
   try {
-    const res = await fetch('/api/content?_t=' + Date.now(), { cache: 'no-cache' });
+    const res = await fetch('/api/content');
     if (!res.ok) return;
     const json = await res.json();
     if (!json || !json.content) return;
@@ -946,8 +1003,9 @@ function extractGradeInfo(seriesData) {
   };
 }
 
-// Pre-initialize global grade info from inline data
-window.__edubudsGradeInfo = extractGradeInfo(PRODUCTS_DATA.series);
+// Pre-initialize global grade info (cached catalogue, else built-in defaults).
+// initProducts may already have set it from the cache.
+window.__edubudsGradeInfo = window.__edubudsGradeInfo || extractGradeInfo(null);
 
 function applyDynamicGradesToDOM(info) {
   if (!info) return;
@@ -1327,7 +1385,7 @@ function renderSeriesShowcase(seriesData) {
       .map(
         (src, i) => `
           <div class="showcase-fan-book showcase-fan-book--${i + 1}" style="--fan-total:${thumbs.length}">
-            <img src="${escapeHTML(src)}" alt="${escapeHTML(s.label)} cover ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+            <img alt="${escapeHTML(s.label)} cover ${i + 1}" loading="lazy" ${coverImgAttrs(src, [160, 320], '96px')}>
           </div>
         `
       )
@@ -1369,7 +1427,7 @@ function renderBooksMegaPopover(seriesData) {
         : countLabel;
       return `
         <a class="nav-mega-card" href="/books?series=${encodeURIComponent(s.id)}" data-series="${escapeHTML(s.id)}">
-          <img class="nav-mega-thumb" src="${escapeHTML(thumb)}" alt="${escapeHTML(s.label)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+          <img class="nav-mega-thumb" alt="${escapeHTML(s.label)}" loading="lazy" ${coverImgAttrs(thumb, [160], '44px')}>
           <div class="nav-mega-info">
             <div class="nav-mega-title">
               <span class="nav-mega-dot" style="background:${escapeHTML(accent)}"></span>

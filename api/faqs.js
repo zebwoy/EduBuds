@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     const faqs = await getAllFaqs(true);
     const result = faqs && faqs.length > 0 ? faqs : DEFAULT_FAQS;
 
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400');
     return res.status(200).json({ faqs: result });
   } catch (err) {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');

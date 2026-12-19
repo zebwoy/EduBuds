@@ -3,6 +3,19 @@
   "regions": ["bom1"],
   "outputDirectory": "public",
   "cleanUrls": true,
+  "images": {
+    "sizes": [160, 320, 480, 640, 960],
+    "qualities": [75],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "mg57l9mdmzsnv8rl.public.blob.vercel-storage.com",
+        "pathname": "^/.*$"
+      }
+    ]
+  },
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
