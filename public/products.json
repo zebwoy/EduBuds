@@ -3,100 +3,344 @@
     {
       "id": "islamic-studies",
       "label": "Islamic Studies Series",
-      "tagline": "A complete curriculum — Pre-Primer – Grade 8",
+      "tagline": "A complete curriculum — Pre-Primer – Grade 7",
       "description": "A carefully structured Islamic Studies programme that grows with the learner. Each grade contains four modules, weaving belief, action, du'as, etiquettes, history, and Qur'anic understanding into one connected journey.",
       "color": "#0878c9",
       "colorLight": "#e7f2ff",
+      "order_index": 1,
       "books": [
         {
           "id": "is-grade-pp1",
           "title": "Islamic Studies",
           "subtitle": "Pre-Primer 1",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794999956899-islamic-studies-pre-primer-workbook-cover-BHhd0lsCWeFDmwPPkD14FLe3acsF2y.png",
-          "tags": ["Pre-Primer 1", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655549379-pre-primer-1-SljElPJeiRHSQhrW0pr63Xqb9dtRIT.jpg",
+          "tags": [
+            "Pre-Primer 1",
+            "Curriculum"
+          ],
           "description": "The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 1)\". Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088002670-flipbook-is-grade-pp1-p01-1797088002948-dmTSdloo0NIEdzMpt9ohOKXzw9boqO.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088003901-flipbook-is-grade-pp1-p02-1797088004257-gId02oBnD8OFNA0hAeIPXhJ1i1g884.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088004849-flipbook-is-grade-pp1-p03-1797088005207-TAIzZDwBHfPTp91ohKgQmhr5nXoks9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088005739-flipbook-is-grade-pp1-p04-1797088006103-fbcwhZaYJdrBHpGteLuUZaniHDcIlI.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088006600-flipbook-is-grade-pp1-p05-1797088006925-K8PAoaeYCrUZRZ12TCeRJLzjtaR091.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088007198-flipbook-is-grade-pp1-p06-1797088007555-S5TypsT6sxOLVfEd6TlJm4iZr02wDj.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088008565-flipbook-is-grade-pp1-p07-1797088008914-oRcqxCqbzxfsWv6Gje7mTlg8R8neEu.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088009246-flipbook-is-grade-pp1-p08-1797088009610-lOR0uTOdPWMhtntyYmMGoEzDSiSfIT.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088011752-flipbook-is-grade-pp1-p09-1797088012094-2dv5TeFW1Vu180IOg86Xi7TgSdNV4M.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088012414-flipbook-is-grade-pp1-p10-1797088012778-tes5gchKlfjqtdyPnoqC62XjhSB5Ut.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 1)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 0
         },
         {
           "id": "is-grade-pp2",
           "title": "Islamic Studies",
           "subtitle": "Pre-Primer 2",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794999885973-islamic-studies-pre-primer-2-cover-qgSNd5BLdPOfe1c1qjaJoI6ABtnGNi.png",
-          "tags": ["Pre-Primer 2", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655553756-pre-primer-2-wBlXFmPB6FxgvSMH9mUz7JHMbFnQ7Q.jpg",
+          "tags": [
+            "Pre-Primer 2",
+            "Curriculum"
+          ],
           "description": "The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 2)\". Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088047143-flipbook-is-grade-pp2-p01-1797088047452-8vew39akOzBvToEC3mcQzw9haZ823o.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088050572-flipbook-is-grade-pp2-p02-1797088050859-PpZPsHKoy7Ab1mTHeQrDMmIZJyZqwj.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088055587-flipbook-is-grade-pp2-p03-1797088055904-prVJem7EZqgLlpGR7xGJmDtKgv5bAi.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088056242-flipbook-is-grade-pp2-p04-1797088056613-8fpBgh1vRCqGSFFShErMGzoF5erD9E.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088056954-flipbook-is-grade-pp2-p05-1797088057302-tSHDq2bglsl9sxPsAqTtCAZsDuUyij.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088057475-flipbook-is-grade-pp2-p06-1797088057831-3fPXtHUtJoOEPLDbfZGedgtGQq9Tp4.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088058289-flipbook-is-grade-pp2-p07-1797088058634-rcX1AvzpszHqySCndiVBTnKNTM2MYV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088058853-flipbook-is-grade-pp2-p08-1797088059203-RvJa6F871NDgyqVUd5CPDs3hEnmPbM.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088059946-flipbook-is-grade-pp2-p09-1797088060234-F51deq0qsgRPEPMM5wYE3G1dc5eDk8.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088060450-flipbook-is-grade-pp2-p10-1797088060795-IBU2CE7R8a8dTDvIJkHeJ1y693Ri2B.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 2)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 1
         },
         {
           "id": "is-grade-1",
           "title": "Islamic Studies",
           "subtitle": "Grade 1",
-          "image": "/assets/Resource/39 Grade 1.png",
-          "tags": ["Grade 1", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655509895-grade-1-Fr9i3pjOdqjMdgAbX1vQSef778bOdc.jpg",
+          "tags": [
+            "Grade 1",
+            "Curriculum"
+          ],
           "description": "The foundation year — introducing children to belief, practice, and the beauty of being Muslim through age-appropriate stories and activities.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 1 book. Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796731561123-flipbook-is-grade-1-p02-1796731561032-RFOiiQs1nliYQo4Pobxupqi6BFp6ec.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732243745-flipbook-is-grade-1-p03-1796732242731-xFtQYSiATRPP855XIqoeGjQszCi6Vf.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732251785-flipbook-is-grade-1-p04-1796732251667-1VgcIojd4VApbyBU4S87Vnd9NXE1rB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732255040-flipbook-is-grade-1-p05-1796732254906-6mO8zpy6KgZK4L9mUNZLd17m7mXiwD.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732258476-flipbook-is-grade-1-p06-1796732258379-POUQV7ToYBu9LbpOgFVCxgAzlEn9KZ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732261270-flipbook-is-grade-1-p07-1796732261103-e1kijKA6dhm0HVocZlHbl87DdQIOqN.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732470445-flipbook-is-grade-1-p08-1796732470330-ZZr6vuU1TCiiqOuAwhFcvDb1mqtjgh.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732473646-flipbook-is-grade-1-p09-1796732473548-UGIJNjsugmWy9S7faU5NAhKHWfLRmc.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732523993-flipbook-is-grade-1-p10-1796732523870-e9dzlfFxULTNxLsPR2grqiZrR4wn21.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732526786-flipbook-is-grade-1-p11-1796732526642-RXNCRfJY9RQH3taGfuc79v1tpW5BD2.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732529387-flipbook-is-grade-1-p12-1796732529262-K2AgT4LZmFUfkg65DKn1upv5j5o75s.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732532103-flipbook-is-grade-1-p13-1796732531991-St6YrIQZhHVKi3aJE4muIYmXEVW1Tx.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732535669-flipbook-is-grade-1-p14-1796732535466-JU1iGuthbGJNsouoDPXU701k65Z6yS.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732540902-flipbook-is-grade-1-p15-1796732540773-BuhTRSMBvpPtSLhFQT6sx6NVu0xLac.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732544546-flipbook-is-grade-1-p16-1796732544419-ngKc1Biso0s6ltI7cwyXNE9SbRhHGO.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732547801-flipbook-is-grade-1-p17-1796732547673-ikCfGAjnAi6CqthZvVD7s9b1DWPiwd.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732550637-flipbook-is-grade-1-p18-1796732550520-V0Lt7DUf81K5q636K7YJsVJ8yU8xXI.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732553424-flipbook-is-grade-1-p19-1796732553316-48YiVaBibD8tv4s6gn6ivqh35DK6MQ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732556960-flipbook-is-grade-1-p20-1796732556852-vvP7LCbLJXNMRwX1xlQgzzwGxgwEWI.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796732559867-flipbook-is-grade-1-p21-1796732559761-TVL4uy2xrDvZQyFLmaiDgJpQ35M40e.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 1 book. Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 2
         },
         {
           "id": "is-grade-2",
           "title": "Islamic Studies",
           "subtitle": "Grade 2",
-          "image": "/assets/Resource/39 Grade 2.png",
-          "tags": ["Grade 2", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655513744-grade-2-hietRtmyW27NEIJsUuEyXxAdeN9m34.jpg",
+          "tags": [
+            "Grade 2",
+            "Curriculum"
+          ],
           "description": "Building on Year 1, Grade 2 deepens understanding of worship, manners, and selected du'as with engaging lessons suited to the growing learner.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 2 book. Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736895157-flipbook-is-grade-2-p02-1796736894951-Oe3sHiVWE6RdSta9sqzGqKXdmw925I.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736896417-flipbook-is-grade-2-p03-1796736896274-Qm7YbjMp2y8xI1wsO7nCBzTJE9UtCo.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736897731-flipbook-is-grade-2-p04-1796736897530-a2EDSMzvZqtVOQIsgifsMPtHJWuJ7G.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736899150-flipbook-is-grade-2-p05-1796736898978-X3qo602OtjsGHWUCrCT5hLcCdmTavp.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736900423-flipbook-is-grade-2-p06-1796736900204-yEVkzOYAdMYn6dCD0DBu4NlU1ZTpZ6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736901094-flipbook-is-grade-2-p07-1796736900945-YqdMT5Kn2egi7HTUx5oJrsHXLc2Lk4.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736902278-flipbook-is-grade-2-p08-1796736902163-cHg7V5qLMbJBvUx72uFeNgICERqcnP.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736903726-flipbook-is-grade-2-p09-1796736903601-GNa6WELEFUELAjVOduHZ37SJw3pYRa.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736905364-flipbook-is-grade-2-p10-1796736905214-QGEeu5DqVD9RpzWBFGs4FOBkbrQjAZ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736908429-flipbook-is-grade-2-p11-1796736908268-EuQEgKpav8XegLHBzz1cP2uC4qrM4Q.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736909765-flipbook-is-grade-2-p12-1796736909603-06qbqycWinyYwL0dU4Ltw0cQpxiRAH.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736911354-flipbook-is-grade-2-p13-1796736911226-EXgp4yOZ4Pbm0rGlANLEB3F7AkU12n.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736914359-flipbook-is-grade-2-p14-1796736914195-LgKe04Od4qoAhvaeDyVXRsXZPMeGaB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736929531-flipbook-is-grade-2-p15-1796736928963-RJNHiZAjyrnalga3HXGavLHJmCE1DB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736933396-flipbook-is-grade-2-p16-1796736933068-s1iULxERlTlolL7l75h4yRboLx1Gl5.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736934536-flipbook-is-grade-2-p17-1796736934384-nw1jnRRInJQfUymYz7voIFpQ6gAyxV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736935764-flipbook-is-grade-2-p18-1796736935509-MFtRqFdVVPXdsdn7bTACDdFATn5sRH.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736936747-flipbook-is-grade-2-p19-1796736936594-fBgxsTQNtXNkfPWSDgT62qDeVdnuoJ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736938990-flipbook-is-grade-2-p20-1796736938848-24LfgDWJcaonJtEAIOzquSOq9xKQwk.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736940806-flipbook-is-grade-2-p21-1796736940674-DKtmdaLDuPJFEkR0vNU86ifLuF4Vh8.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736942485-flipbook-is-grade-2-p22-1796736942366-wMd0UWMOL4HG1RXGUjsCxlE2yEvLu0.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736945756-flipbook-is-grade-2-p23-1796736945598-4twXoj8YW12eGkjaFbwItYQIL8auVl.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736947297-flipbook-is-grade-2-p24-1796736947156-5M7vkXvbvWRYRbzBecCT3eUWaWMBIj.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796736948676-flipbook-is-grade-2-p26-1796736948557-tEY6dzJtdIq9c6yAh0eNWqReqIekXf.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 2 book. Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 3
         },
         {
           "id": "is-grade-3",
           "title": "Islamic Studies",
           "subtitle": "Grade 3",
-          "image": "/assets/Resource/39 Grade 3.png",
-          "tags": ["Grade 3", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655516466-grade-3-ip0vWcNrSlJvcGpYZELqgn3XvlbbvV.jpg",
+          "tags": [
+            "Grade 3",
+            "Curriculum"
+          ],
           "description": "Grade 3 introduces richer Qur'anic understanding, prophetic biographies, and a stronger lens on character and Islamic etiquettes.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 3 book. Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900904016-flipbook-is-grade-3-p01-1796900903729-YImdgfc6SrO1YZPQS5hLUIlsmL7uyM.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900905036-flipbook-is-grade-3-p02-1796900904861-idN0VGuZ1SAOFHrTTyPml7Gl2ftazh.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900915569-flipbook-is-grade-3-p03-1796900915298-BTbm1YxISQDOT8jeqcHDgUSdaxaMAW.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900916197-flipbook-is-grade-3-p04-1796900915963-1jRrhU9pm6hAyBenXFiZbmHSJc5uDU.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900916881-flipbook-is-grade-3-p05-1796900916676-8803bwvTcpf6OD4lE72F9NAlZgzTz5.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900917356-flipbook-is-grade-3-p06-1796900917186-uPyOWCHEJLPI0fngO5Ungr7GpaL8vA.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900918360-flipbook-is-grade-3-p07-1796900918193-uvzaGU3zMMgG7rU94p0Y9yCcZG028N.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900919104-flipbook-is-grade-3-p08-1796900918922-6ec9WJYFpz3dh7zoPq9LaXt3PpbUb6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900919766-flipbook-is-grade-3-p09-1796900919591-TbnEpv8bzshoq0RkAAOCOLEhedf8IB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900921232-flipbook-is-grade-3-p10-1796900921048-1QYu3OJtV2KWvbfYd0Wd1GxO9vEbay.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900921689-flipbook-is-grade-3-p11-1796900921490-ooTQyaVVbvu4OTBpCtODcQ1d0diQXo.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900922239-flipbook-is-grade-3-p12-1796900922059-rd5XUCvyOPRb6muDS85wRpoyYbGWu7.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900923899-flipbook-is-grade-3-p13-1796900923716-zPkyTvxDFVo1kZf81XM80SYerJvLQ8.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900924559-flipbook-is-grade-3-p14-1796900924396-XrzZ4ABiFhvpc5yCAjPgJcYhIxtDZo.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900925166-flipbook-is-grade-3-p15-1796900924983-jj8DMzqgQftlN28tYIMn4VQDA73Hi3.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900925853-flipbook-is-grade-3-p16-1796900925666-q3PgY9ljXGyS8IikZDdbCnjUEA1VN2.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900927221-flipbook-is-grade-3-p17-1796900927026-FKWuPKfILxyZUl6FrnIjYbROhh29Bd.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900927819-flipbook-is-grade-3-p18-1796900927630-2NncGkps5j5UL6eaZSqXvz70KJ9sY9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900928527-flipbook-is-grade-3-p19-1796900928322-kaqi1zC4Pg15ByNllmGL0NC2SSQhF8.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900929029-flipbook-is-grade-3-p20-1796900928845-Lbdczo99VJLkehlFCYnpWumDUBA0B2.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900930067-flipbook-is-grade-3-p21-1796900929860-OexnWmHHrZrmQ7I8MAxn9iwlijhAqE.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900930689-flipbook-is-grade-3-p22-1796900930510-J5vI56fCwzG7oumzQznMTBTpwORQch.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900931613-flipbook-is-grade-3-p23-1796900931420-l8xjBFbiGhFzQ2XZ9DGEcs0bHNApkA.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900932222-flipbook-is-grade-3-p24-1796900931995-beMkX70Nar5zZZCI2CShscdh43PqKd.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900932818-flipbook-is-grade-3-p25-1796900932654-X6g5Hu1reuXjt0xgWiDB0TvPisTiSh.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900933276-flipbook-is-grade-3-p26-1796900933095-rFcugk6rUeL9koYPjm2ZTt05X180W2.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900934461-flipbook-is-grade-3-p27-1796900934282-GcWCZVBdrV1naPwIsNdwrppvufg7IO.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900934985-flipbook-is-grade-3-p28-1796900934800-LO8VkVJCxNQfePlAk7wbaMaWaN80XA.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900935463-flipbook-is-grade-3-p29-1796900935298-8XCB8iEDiqAClwq6LLzHN5i9brZ31R.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900935967-flipbook-is-grade-3-p30-1796900935799-hQ4LC95iN21Bt4VDv13S6SQIEy3LWa.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796900937561-flipbook-is-grade-3-p31-1796900937377-DGpCFiWYgLUQ7UrUcKJYKGQ1FB0ztl.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 3 book. Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 4
         },
         {
           "id": "is-grade-4",
           "title": "Islamic Studies",
           "subtitle": "Grade 4",
-          "image": "/assets/Resource/39 Grade 4.png",
-          "tags": ["Grade 4", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655521105-grade-4-4RVLSKcxj5I6sSBTY3usedH3vO0DCU.jpg",
+          "tags": [
+            "Grade 4",
+            "Curriculum"
+          ],
           "description": "Grade 4 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur'an, preparing them for the middle years.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 4 book. Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088147213-flipbook-is-grade-4-p01-1797088147522-gMJXCKiyY7Jc04zDLh30pZNGpDLWkR.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088150648-flipbook-is-grade-4-p02-1797088150980-KAwyWAXqnCIi4sn5dGMjOwUyK66H0A.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088151607-flipbook-is-grade-4-p03-1797088151892-YfPSRHXXtTx9KSzdjf5zrxLEdsj22X.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088153258-flipbook-is-grade-4-p04-1797088153576-l9qxRkEHnuLsfiI8OmoH79NYUBuG3A.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088154372-flipbook-is-grade-4-p05-1797088154688-0yWXWBFqoLIYQWnLRpBLn28c49a4IH.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088162076-flipbook-is-grade-4-p06-1797088162418-YD2rbs8NklTB3m5KSwa5zk6Iv7VBco.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088163021-flipbook-is-grade-4-p07-1797088163361-TEwKqNi5Rlw0SyezanHsusjqAmLwcg.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088163625-flipbook-is-grade-4-p08-1797088163965-o4PmHC5EkQu5wmMjv6oIGJ94DoBOUa.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088164431-flipbook-is-grade-4-p09-1797088164720-KIbGEWaN3mzYhdMNOp3JD14HGj2Is6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088165138-flipbook-is-grade-4-p10-1797088165485-QO2bgHn5UETmFflGtBSyBY4cFIyzZe.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088165890-flipbook-is-grade-4-p11-1797088166247-YesRroqRyiwqxKHp6KFQVYkQRMkwi6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088167933-flipbook-is-grade-4-p13-1797088168281-Ee4pOWm63hVpofKyXptTdQNTbyuSaM.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 4 book. Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 5
         },
         {
           "id": "is-grade-5",
           "title": "Islamic Studies",
           "subtitle": "Grade 5",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794577012570-grade-5-dRazkrIDg6SoEgkXKnaCjnHqMOiKaA.webp",
-          "tags": ["Grade 5", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655523419-grade-5-0mmCnS7IWL2XmDfy0liMzORTMgLbll.jpg",
+          "tags": [
+            "Grade 5",
+            "Curriculum"
+          ],
           "description": "Grade 5 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur'an, preparing them for the middle years.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 5)\". Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088195141-flipbook-is-grade-5-p01-1797088195452-XhyHR3Bhx9gY4FLXXyARGRJFBChNHr.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088195659-flipbook-is-grade-5-p02-1797088196005-V1Gh7HvJCSFvqNKCDWVvSZOcmJ21RB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088196343-flipbook-is-grade-5-p03-1797088196680-YN9L8ZY4vh7c9GoorQJKBitCNScSrV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088196885-flipbook-is-grade-5-p04-1797088197193-XSwqmCLqjXueZHEnhrAkKs3TbDucqc.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088197881-flipbook-is-grade-5-p05-1797088198232-rG7T77CnzbAgDh0mtBW3ZMA3GfhQNj.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088198712-flipbook-is-grade-5-p06-1797088199022-JwQmkdZzyv25SqrUCePNjfjDOaM7pz.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088199188-flipbook-is-grade-5-p07-1797088199527-kB1FwMJecRdL7ygtBDQcDZYhGI2Gos.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088199854-flipbook-is-grade-5-p08-1797088200162-679WDvkIQZx11uQ4FpSo2hJ9xCDXMG.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088200429-flipbook-is-grade-5-p09-1797088200764-wnX1QS2ABtlVuNoP6auOKTqCVZONLf.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088201646-flipbook-is-grade-5-p10-1797088201982-n4LiTvfkbfZCruGZ6VK6ADYyLV6LeU.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088202166-flipbook-is-grade-5-p11-1797088202508-MRDxfvNzA0oarETULeCxgV2O05ODsi.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088202683-flipbook-is-grade-5-p12-1797088203029-VgSuCMgGgskVAPkvxVBCYOjxAdteF6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088203933-flipbook-is-grade-5-p13-1797088204283-oFsSF0jQEYhM1YAjCzdCzw7laTyCeB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088204573-flipbook-is-grade-5-p14-1797088204915-cVURphieJ4UWzAdnWt5DuYZotsMayz.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088205502-flipbook-is-grade-5-p15-1797088205851-5vL2SxyWKXiDqfySq2Z2tuVCMIv2hr.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088206118-flipbook-is-grade-5-p16-1797088206453-3mGdkygFCzCZBLagfgmCpMy3tquTx9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088206591-flipbook-is-grade-5-p17-1797088206933-cZi895O9rHC3DXqhbQJGns29J7Dcjs.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088207061-flipbook-is-grade-5-p18-1797088207418-wxZgURR7rR5WRaBq3SJbCnYWgHH9H9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088207868-flipbook-is-grade-5-p19-1797088208222-GtKfwzK1PIVyx2imtYKomAnjD0evK6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088209179-flipbook-is-grade-5-p20-1797088209531-0fzwsFB1INn8N0zv61DyKuR8oE1SjL.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088209784-flipbook-is-grade-5-p21-1797088210121-ERiWHkoHoaWCpaqqQa4ywyucmYoozC.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088210954-flipbook-is-grade-5-p22-1797088211264-wVKVmLLOKCo5q32AbFvpycgZ4AVcR2.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088211512-flipbook-is-grade-5-p23-1797088211808-EFPDotiQHw67YMrFLcArPYt3Dhtivy.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088212958-flipbook-is-grade-5-p25-1797088213302-LojdRS5JuyhmAlHJI5j18vnhrIVNIF.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 5)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 6
         },
         {
           "id": "is-grade-6",
           "title": "Islamic Studies",
           "subtitle": "Grade 6",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794656786884-grade-6-JZSN41bHdsj769qjXNBBL2QqtlGqWV.webp",
-          "tags": ["Grade 6", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655528058-grade-6-EtyM3ioktrgnY79Nw6ZpxXW7WKgOLp.jpg",
+          "tags": [
+            "Grade 6",
+            "Curriculum"
+          ],
           "description": "Grade 6 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur'an, preparing them for the middle years.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 6)\". Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088536014-flipbook-is-grade-6-p01-1797088536321-QrQ18B7GMr4ZfJqN1dJw4m9sEx9Fvt.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088536612-flipbook-is-grade-6-p02-1797088536967-ymzHfE3npGMdcEPO2mr0EzKSNIAYrL.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088537627-flipbook-is-grade-6-p03-1797088537956-i6WqNLqSFqHg7Z0tlVYy6SdWTUGaCN.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088538269-flipbook-is-grade-6-p04-1797088538588-AcyyIsZiuRPLChfVetf1DAM5fhIeOV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088539349-flipbook-is-grade-6-p05-1797088539667-1RMTs4dkNcuWwcxQ1rLHWQMOisXABD.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088540334-flipbook-is-grade-6-p06-1797088540588-wXn5F9msulMz4edL2BPS6zZJZhPeZb.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088541406-flipbook-is-grade-6-p07-1797088541736-sNsHSk0LTTPTEDMh01PgQRB7BQpTBB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088542407-flipbook-is-grade-6-p08-1797088542745-yRYGERvniUl44fUy6hfXIiexuHWyf6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088543028-flipbook-is-grade-6-p09-1797088543361-My7koXmLHdQqvSSAwUnG4sMfJm97Ok.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088543506-flipbook-is-grade-6-p10-1797088543853-WmKRErhuOYFSdaU5jULKo7Bw4vIvbI.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088544624-flipbook-is-grade-6-p11-1797088544929-hgrftZ8PJJHGudqw09Y3DOKMvl1AhV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088545650-flipbook-is-grade-6-p12-1797088545968-5cX9Mw6LKcOzdVQKBNK9bqv8BtlMwQ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088546519-flipbook-is-grade-6-p13-1797088546835-Cz0TA9HWCsSFseYJvXRdQwhJJSwaD1.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088547319-flipbook-is-grade-6-p14-1797088547651-VwHapWhyzN5FiL6tC71XHgnmM0mssr.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088547752-flipbook-is-grade-6-p15-1797088548103-bz4tgppXZETHxOZJOu2fmHNmW9kMmu.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088548681-flipbook-is-grade-6-p16-1797088549002-bBmdaNP0ukjUgmBbyG1yexWpPbjWEw.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088549893-flipbook-is-grade-6-p17-1797088550110-NtxXh5MqyeuKz0yn0aUdlbnNkkLG8j.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088550876-flipbook-is-grade-6-p18-1797088551200-nzjdV9T0qLzAVoiWuvX52QF44c98x1.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088552212-flipbook-is-grade-6-p19-1797088552533-LeASsquEWQLwrVwudEZIIpmv69DbLg.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088553072-flipbook-is-grade-6-p20-1797088553407-3iAxL0piKCm2NdyFR5KtVAgfvvvXGq.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088553682-flipbook-is-grade-6-p21-1797088554029-6fJ9xRlO7iDsVv6TSpzD9efh0jByP3.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088554413-flipbook-is-grade-6-p22-1797088554702-rSlNnu0lgTKZcOJ8kcBILMg3SHOEj1.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088555379-flipbook-is-grade-6-p23-1797088555742-Lto56M9msSAFz3wG4rCLjNEMzc0dOk.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088556738-flipbook-is-grade-6-p24-1797088557051-CDOfQJWWicn8MrKxy3P75bG96ZB06H.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088557207-flipbook-is-grade-6-p25-1797088557544-cW8CuwcMXRlQblca3wB21Cd5pvM1To.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088558082-flipbook-is-grade-6-p26-1797088558429-BgoC2zbSmqaGpCkvLQhVe9nhyk0eDC.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088558628-flipbook-is-grade-6-p27-1797088558981-H13E7PKpuw1Q5xTf3k4YoxDBskpvC4.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088559996-flipbook-is-grade-6-p29-1797088560360-WrbcKjPe3vudw9bWwTgPLo7eqId6Bg.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 6)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 7
         },
         {
           "id": "is-grade-7",
           "title": "Islamic Studies",
           "subtitle": "Grade 7",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794656868336-grade-7-S5guNLBLNEjC1GXQlCxAWrE2oZ97GC.webp",
-          "tags": ["Grade 7", "Curriculum"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1796655532971-grade-7-jINcLfP35kAG9MX6yd4zcKVhcyCm5r.jpg",
+          "tags": [
+            "Grade 7",
+            "Curriculum"
+          ],
           "description": "Grade 7 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur'an, preparing them for the middle years.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 7)\". Could you please share details on pricing, availability, and how to place an order?"
-        },
-        {
-          "id": "is-grade-8",
-          "title": "Islamic Studies",
-          "subtitle": "Grade 8",
-          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1794925124848-edubuds-islamic-studies-grade-3-cover-zw6XdelohKoTceHNZsIC7MUJVVtt5N.png",
-          "tags": ["Grade 8", "Curriculum"],
-          "description": "Grade 8 marks a pivotal year — students engage with deeper aspects of creed, history, and the Qur'an, preparing them for the middle years.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 8)\". Could you please share details on pricing, availability, and how to place an order?"
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088394934-flipbook-is-grade-7-p01-1797088395239-q2v9BTHqA3PKZ8Q4ht9lM8rda7pFGb.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088395630-flipbook-is-grade-7-p02-1797088395977-k4Qyx7MQJZh0wKf62waIdrizXSA9e6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088396588-flipbook-is-grade-7-p03-1797088396930-Ijn8kgr27SnExNWZnQln5XjJlVxbdZ.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088397514-flipbook-is-grade-7-p04-1797088397853-CvZdUqr4oUkGLw0idWbxDcLj1LWPGi.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088398776-flipbook-is-grade-7-p05-1797088399109-CguqV0g9nRIfQDYfQ9st6lVi4H3iwB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088399367-flipbook-is-grade-7-p06-1797088399717-0TOSblxcOdlK6e4IfznOU3oYN1jPEa.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088399942-flipbook-is-grade-7-p07-1797088400311-w2fGJizD9NXAVolsg35YaS6coMK9Rn.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088400581-flipbook-is-grade-7-p08-1797088400934-IWr8FHJhHiO7Y2speySP9Z8FJTxaTo.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088402337-flipbook-is-grade-7-p09-1797088402659-4i0SnnINsmzmeZlysfTs2Qvi94dtdh.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088403167-flipbook-is-grade-7-p10-1797088403508-ZOcle3Fsl1ksk3SzW8L1BtogthoL3S.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088404248-flipbook-is-grade-7-p11-1797088404594-z7yE3mMbTmg1HF7WDdhQ1n3w8EueyP.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088404975-flipbook-is-grade-7-p12-1797088405321-LmBGnVS7cgvu72JWGfIpyiFDpA8HQK.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088405616-flipbook-is-grade-7-p13-1797088405971-lrIKNIAAYzZvaER5rPFR6oyr33rrKW.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088406112-flipbook-is-grade-7-p14-1797088406483-JKJHBC2pkgdyBnimVyleZJREdXw85v.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088407379-flipbook-is-grade-7-p15-1797088407722-mWZOygUNCen67FDuyPmwFgfPabzV1s.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088408149-flipbook-is-grade-7-p16-1797088408504-SJgpANJT8SSdT4ovJu17fgEESWZHWk.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088408764-flipbook-is-grade-7-p17-1797088409071-H34KzsWLh4bQHdxLQTcceSH9kt61ft.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088409280-flipbook-is-grade-7-p18-1797088409640-QDJE8sDY2HC9bti6ho0orPbh8DR15P.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088409960-flipbook-is-grade-7-p19-1797088410322-dSmwybZa3OQVtwt36mMf2DuuKDEYEK.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088410796-flipbook-is-grade-7-p20-1797088411155-k31JdBNcKuIJdh8EHbjxWFZDhK1AGX.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088411352-flipbook-is-grade-7-p21-1797088411693-mUeTgHsCoFgFkhT4N0sb3oSC2qevRc.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088412099-flipbook-is-grade-7-p22-1797088412431-7ag7TsC8IMP0N0FFwHJDtlPn3BQGvV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088412845-flipbook-is-grade-7-p23-1797088413176-hFqtgXjR0VKiVpNSPC2wgtcnjk2pnu.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088413322-flipbook-is-grade-7-p24-1797088413662-79z7zRni0tTmCVB9gla2zIKDN9TYOn.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088414003-flipbook-is-grade-7-p25-1797088414355-93QhQbuO0sGXeoeIetLjBucqM7EWpX.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088415246-flipbook-is-grade-7-p26-1797088415582-rMmQfySSsStbX3CDZJYqnnD1S25JZ9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088415841-flipbook-is-grade-7-p27-1797088416187-ZQajsM7idYy6a1jP11tX0zp6oEKqZx.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088416419-flipbook-is-grade-7-p28-1797088416771-CrkAUicGLIyNSTSdVE5fSkPN78rZYi.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088417003-flipbook-is-grade-7-p29-1797088417362-AHVy0roRfZC9kSgXONwQaDdE3kuCa8.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797088417945-flipbook-is-grade-7-p30-1797088418312-tukCpaTVyK9NhkWNITjlNJFEbRf3ln.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 7)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 8
         }
       ]
     },
@@ -107,105 +351,195 @@
       "description": "A set of ten beautifully illustrated storybooks, each bringing to life the story of a Prophet sent by Allah. Written with clarity and care, these books make prophetic history accessible and memorable for young readers.",
       "color": "#279447",
       "colorLight": "#e5f5e5",
+      "order_index": 2,
       "books": [
-        {
-          "id": "ps-box-english",
-          "title": "Prophets Sent by Allah",
-          "subtitle": "Complete Box Set — English",
-          "image": "/assets/Resource/29 Prophet series box - English1.png",
-          "tags": ["Box Set", "English", "Stories"],
-          "description": "The complete collection — all 10 Prophet storybooks in a beautiful box set. Perfect as a gift or for the home library. Available in English.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (English). Could you please share details on pricing, availability, and delivery?"
-        },
-        {
-          "id": "ps-box-roman",
-          "title": "Prophets Sent by Allah",
-          "subtitle": "Complete Box Set — Roman Urdu",
-          "image": "/assets/Resource/29 Prophet series box - Roman1.png",
-          "tags": ["Box Set", "Roman Urdu", "Stories"],
-          "description": "The complete collection in Roman Urdu — all 10 Prophet storybooks in a beautiful box set. Accessible to Urdu-speaking families who read in Roman script.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (Roman Urdu). Could you please share details on pricing, availability, and delivery?"
-        },
-        {
-          "id": "ps-box-urdu",
-          "title": "Prophets Sent by Allah",
-          "subtitle": "Complete Box Set — Urdu",
-          "image": "/assets/Resource/29 Prophet series box - Urdu.png",
-          "tags": ["Box Set", "Urdu", "Stories"],
-          "description": "The complete collection in Urdu — all 10 Prophet storybooks in a beautiful box set for Urdu-speaking families.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Prophet Stories Box Set (Urdu). Could you please share details on pricing, availability, and delivery?"
-        },
         {
           "id": "ps-adam",
           "title": "The Story of Adam",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Adam (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335256104-gemini_generated_image_ip00ukip00ukip00--1--uQrnWzftb7gedNV0F3LAACh6MCMLmb.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
           "description": "The story of the first human being and first Prophet — Adam (AS). A gentle and meaningful introduction to creation, trust, and returning to Allah.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Adam (AS)'. Could you please share details on pricing and availability?"
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Adam (AS)'. Could you please share details on pricing and availability?",
+          "is_published": true,
+          "order_index": 0
         },
         {
           "id": "ps-nooh",
           "title": "The Story of Nooh",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Nooh (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335593998-gemini_generated_image_fvaf2ofvaf2ofvaf--1--xeC6bhnxMGKvBPousWJJE35RwoI1kC.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
           "description": "The extraordinary story of Prophet Nooh (AS) — patience, conviction, and trust in Allah against all odds. A timeless lesson for every generation.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Nooh (AS)'. Could you please share details on pricing and availability?"
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Nooh (AS)'. Could you please share details on pricing and availability?",
+          "is_published": true,
+          "order_index": 1
         },
         {
           "id": "ps-hood",
-          "title": "The Story of Hood",
+          "title": "The Story of Hood & Saleh",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Hood (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
-          "description": "The story of Prophet Hood (AS) and the people of 'Aad — a powerful reminder of gratitude, humility, and the consequences of turning away from guidance.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Hood (AS)'. Could you please share details on pricing and availability?"
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797333622632-gemini_generated_image_joktpujoktpujokt--1--PlLSkZIC7zxeBoEbylKCi7vOZVPhXa.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "need to be updated",
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674826978-flipbook-ps-hood-p01-1797674827503-WOSskUTrQN1Qtl4saWtN5o5RJjNKfS.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674828220-flipbook-ps-hood-p02-1797674828788-dboLn7JgOdo9MVqn1dS0qXtHkFjNzg.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674828993-flipbook-ps-hood-p03-1797674829565-8SFPX6PAlzlzmAbvIXnLDzbcd5atoB.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674829850-flipbook-ps-hood-p04-1797674830422-vEOQ1umygKvsDgvwepdeH3it6JY7mz.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674830138-flipbook-ps-hood-p05-1797674830718-JygsSzTv1UyAa6GH1CtehSUogzWJsu.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674831245-flipbook-ps-hood-p06-1797674831824-qkBRSgEeR8IEbFAtOVgwu3zRURVEzm.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674831885-flipbook-ps-hood-p07-1797674832473-mLYi2LlDRtyZzijsMXTcICkLVIjGSm.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797674833135-flipbook-ps-hood-p09-1797674833715-1k2lnlTvvlEjzu8xU5t7DMnqrwGYFm.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Hood & Saleh (عليه السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 2
         },
         {
-          "id": "ps-musa",
-          "title": "The Story of Musa",
+          "id": "ps-ibrahim",
+          "title": "The Story of Ibrahim",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Musa (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
-          "description": "One of the greatest stories in the Qur'an — Prophet Musa (AS), Fir'awn, and the miracles of Allah. Brought to life with vivid illustrations and clear, engaging text.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Musa (AS)'. Could you please share details on pricing and availability?"
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335673488-gemini_generated_image_6mnxty6mnxty6mnx--1--QzRcvlkpcHMKpifIZBgKWgnhKEUzmG.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "TBD",
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675622301-flipbook-ps-ibrahim-p01-1797675622685-nBbe1Jbl7KW6dHmO5dZbwGUtFHv65f.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675622653-flipbook-ps-ibrahim-p02-1797675622979-oakDV5aRfA0ZpvPtoCjxmbKqmlyY6c.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675622973-flipbook-ps-ibrahim-p03-1797675623369-OyBJn0t3rrLkq717SgSC5sD8KbxhsO.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675623929-flipbook-ps-ibrahim-p04-1797675624324-oucHVQa7v4ZjrnB5qRE6A7lQwgW9kN.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675624945-flipbook-ps-ibrahim-p05-1797675625365-kz0izn0gDnGkGaCAVVNckDgAR42bRV.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675625503-flipbook-ps-ibrahim-p06-1797675625902-4khTArIp90KAxO5RDSlaoSbs0pnpoi.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675628377-flipbook-ps-ibrahim-p07-1797675628755-anzxxBZnJittGOw6K7I2Y1yBP7PY09.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797675628954-flipbook-ps-ibrahim-p08-1797675629375-He9YhWhFiy5AlC99jssrXxa1IkOkWQ.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Ibrahim (عليه السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 3
+        },
+        {
+          "id": "ps-loot",
+          "title": "The Story of Loot & Shuaib",
+          "subtitle": "عليه السلام",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335399617-gemini_generated_image_tjrss6tjrss6tjrs--1--o8bGywEDkZlpSh50yr7JFEXTDKRobT.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "The story of Prophet Loot (AS) — a reminder of moral clarity, steadfastness in truth, and trust in Allah's plan even when alone.",
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678015787-flipbook-ps-loot-p01-1797678015403-myAdtFeibjmzoKq5Ejz9vwfDvAOVKy.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678015903-flipbook-ps-loot-p02-1797678016019-prhkwSvdlqVu9SBu3qtPZskoVCWRM5.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678017586-flipbook-ps-loot-p03-1797678017685-0MrCTLPs2AHupjDS18G1LrNGPg6LYF.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678018640-flipbook-ps-loot-p04-1797678018764-WLj5EKY7t0V7hKxV8xbGUnknjjq6Qc.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678019026-flipbook-ps-loot-p05-1797678019160-ABBmwq9ZOKtR1dpGXobdnKQfYUHjIf.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678019657-flipbook-ps-loot-p06-1797678019775-3hUynszF3m121JBo25CfOH6lt6j67Z.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678020602-flipbook-ps-loot-p07-1797678020736-X0qKSeNMITnWfrgOlPa5mRg4oh5MA9.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797678022811-flipbook-ps-loot-p08-1797678022906-li3JYg9K8Is5C2vpXkVAMMXtyTCGSX.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Loot & Shuaib (عليه السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 4
         },
         {
           "id": "ps-yusuf",
           "title": "The Story of Yusuf",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Yusuf (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335328302-gemini_generated_image_h94n1fh94n1fh94n--1--JXGzpI7EljHo26UYcTfxgMkm32rXN1.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
           "description": "The most beautiful of stories — Prophet Yusuf (AS). A tale of patience, character, and the plan of Allah unfolding in the most unexpected ways.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Yusuf (AS)'. Could you please share details on pricing and availability?"
-        },
-        {
-          "id": "ps-loot",
-          "title": "The Story of Loot",
-          "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Loot (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
-          "description": "The story of Prophet Loot (AS) — a reminder of moral clarity, steadfastness in truth, and trust in Allah's plan even when alone.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Loot (AS)'. Could you please share details on pricing and availability?"
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Yusuf (AS)'. Could you please share details on pricing and availability?",
+          "is_published": true,
+          "order_index": 5
         },
         {
           "id": "ps-ayyub-yunus",
           "title": "The Story of Ayyub & Yunus",
           "subtitle": "عليهما السلام",
-          "image": "/assets/Resource/29 Ayyub and Yunus (AS)-02.png",
-          "tags": ["Individual Title", "Stories"],
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797333496257-gemini_generated_image_lmv3f2lmv3f2lmv3--1--YhTppRr3xoN3Nwjq7N9AXF2LopJ5DH.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
           "description": "Two remarkable stories of patience and repentance — Prophet Ayyub (AS) and Prophet Yunus (AS) — told side by side with wisdom and warmth.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Ayyub and Yunus (AS)'. Could you please share details on pricing and availability?"
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Ayyub & Yunus (عليهما السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 6
+        },
+        {
+          "id": "ps-musa",
+          "title": "The Story of Musa",
+          "subtitle": "عليه السلام",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335166360-gemini_generated_image_sawhvlsawhvlsawh--1--d6WUU3uKHRloskLYESv2OMVnDuUKRP.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "One of the greatest stories in the Qur'an — Prophet Musa (AS), Fir'awn, and the miracles of Allah. Brought to life with vivid illustrations and clear, engaging text.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Musa (AS)'. Could you please share details on pricing and availability?",
+          "is_published": true,
+          "order_index": 7
+        },
+        {
+          "id": "ps-dawood-sulayman",
+          "title": "The Story of Dawood & Sulayman",
+          "subtitle": "عليه السلام",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335751421-gemini_generated_image_jwlikpjwlikpjwli--1--fQp078qAt1w4hPpWWrf8nCEKAN8uEa.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "TBD",
+          "samplePages": [
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602659044-organized-1-2EmIqNGKDyXug9rEKQmrO5ilLfULpW.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602662020-organized-2-kiqjO0PSoHEm7bnoG7vsFJlaBvuaaA.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602663736-organized-3-GdWpHuvj9aSLkMWnS7IlfYpknFllgx.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602665521-organized-4-7YlSXWRrJAZ24Y4IDvKDuQYlnx4mB6.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602668066-organized-5-m0TltDQsnQK8ioxkaAiqNkciqO7LqW.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602670613-organized-6-ITt20WhEO3iUcvDEfVTOGOpHaRYHdP.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602678688-organized-9-iDh9Ssl4WUsDaMFPliJ6hf48MV7AEx.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602655027-organized-10-EDntSlGyMU1KsAXQjGZpy51SHP9zFu.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602673583-organized-7-Y6Lg3Q37qrtkVPoQCv72TdkHXMxwjR.webp",
+            "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797602676527-organized-8-kKAO6Dr3YqyldS0ECD76heX2Scm3be.webp"
+          ],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Dawood & Sulayman (عليه السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 8
         },
         {
           "id": "ps-isa",
           "title": "The Story of Isa",
           "subtitle": "عليه السلام",
-          "image": "/assets/Resource/29 Isa AS - Cover-02.png",
-          "tags": ["Individual Title", "Stories"],
-          "description": "The remarkable story of Prophet Isa (AS) — his miraculous birth, his message, and his honoured place in Islam. A must-read for every Muslim child.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds storybook 'The Story of Isa (AS)'. Could you please share details on pricing and availability?"
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797335912690-gemini_generated_image_7h3xv47h3xv47h3x--1--Duw86kS8vNdcDlaTZSEKMA4uHPlmVq.png",
+          "tags": [
+            "Individual Title",
+            "Stories"
+          ],
+          "description": "need to be updated",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"The Story of Isa (عليه السلام)\". Could you please share details on pricing, availability, and how to place an order?",
+          "is_published": true,
+          "order_index": 9
         }
       ]
     },
@@ -216,15 +550,209 @@
       "description": "Twenty carefully selected ahadith presented in a child-friendly format — with Arabic text, transliteration, translation, vocabulary, explanation, and an activity. Designed to be understood, remembered, and lived.",
       "color": "#ffc20e",
       "colorLight": "#fff3c9",
+      "order_index": 3,
+      "books": []
+    },
+    {
+      "id": "quranic-stories",
+      "label": "Quranic Stories Series",
+      "tagline": "10 Inspiring and Educating Stories from the Quran",
+      "description": "There are many stories in the Quran that Allah ﷻ has revealed as an inspiration and a source of learning for all mankind. We've tried to bring those in a form of colorful and attractive books for children so that they may benefit from it.",
+      "color": "#5508c9",
+      "colorLight": "#e7f2ff",
+      "order_index": 4,
       "books": [
         {
-          "id": "hc-poster-set",
-          "title": "20 Hadith for Kids",
-          "subtitle": "Full Poster & Lesson Set",
-          "image": "/assets/Resource/20 hadith.png",
-          "tags": ["Hadith", "Collection", "Posters"],
-          "description": "Twenty essential ahadith presented as beautiful, classroom-ready posters with Arabic, transliteration, translation, explanation, and activities built in. Ideal for homes, madrasahs, and Islamic schools.",
-          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds '20 Hadith for Kids' collection. Could you please share details on pricing, format options, and availability?"
+          "id": "qs-two-brothers",
+          "title": "The Two Brothers Story",
+          "subtitle": "Book 1 • Story of Habeel & Qabeel",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422717035-the-two-brothers-story-mockup-8e7rztUuZBSWwANWwCBkHIcUQSDCVa.png",
+          "tags": [
+            "Quran Stories",
+            "Islamic Kids Books",
+            "Prophet Adam",
+            "Habeel and Qabeel",
+            "Moral Stories",
+            "Children's Storybook"
+          ],
+          "description": "Discover the very first moral lesson in human history through the Quranic story of Prophet Adam’s two sons, Habeel and Qabeel. An engaging, illustrated Islamic storybook that teaches young readers the value of sincerity, gratitude, and controlling anger.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Two Brothers Story\" (Book 1 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 0
+        },
+        {
+          "id": "qs-patience-of-yaqoob",
+          "title": "The Patience of Yaqoob",
+          "subtitle": "Book 2 • Story of Prophet Yaqoob (AS)",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797423714349-the-patience-of-yaqoob-mockup--1--nrHzChFu4ZsBE1iGjhYADzn4PajPzv.png",
+          "tags": [
+            "Quran Stories",
+            "Prophet Yaqoob",
+            "Prophet Yusuf",
+            "Sabr",
+            "Islamic Kids Books",
+            "Bedtime Stories"
+          ],
+          "description": "Experience the deeply moving story of Prophet Yaqoob (AS), whose unwavering trust in Allah and beautiful patience (Sabr Jameel) carried him through years of separation from his beloved son Yusuf. A heartwarming Islamic children's book about hope, family, and faith.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Patience of Yaqoob\" (Book 2 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 1
+        },
+        {
+          "id": "qs-musa-and-khidr",
+          "title": "The Story of Musa & Khidr",
+          "subtitle": "Book 3 • Journey of Hidden Wisdom",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422714069-the-story-of-musa---khidr-mockup-fTM0HmYsJQfH0hOGZsDYWYGjNPBisa.png",
+          "tags": [
+            "Quran Stories",
+            "Prophet Musa",
+            "Al-Khidr",
+            "Surah Al-Kahf",
+            "Islamic Kids Books",
+            "Wisdom Stories"
+          ],
+          "description": "Join Prophet Musa (AS) on an extraordinary journey of discovery alongside the wise servant Al-Khidr in this captivating retelling from Surah Al-Kahf. Helps children and young readers understand that Allah’s divine wisdom always has a greater purpose behind every test.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Story of Musa & Khidr\" (Book 3 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 2
+        },
+        {
+          "id": "qs-forbidden-catch",
+          "title": "The Forbidden Catch",
+          "subtitle": "Book 4 • People of the Sabbath",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422689224-the-forbidden-catch-mockup-PC1YvIxrohvZ8QQbXPOqKmYSU1YkgK.png",
+          "tags": [
+            "Quran Stories",
+            "People of the Sabbath",
+            "Islamic Kids Books",
+            "Obedience",
+            "Quranic Parables",
+            "Moral Education"
+          ],
+          "description": "Set in an ancient seaside town, this vivid Quranic parable tells of a community tested by Allah with fish that appeared only on their sacred day of rest. A memorable story teaching children the importance of honesty, self-control, and respecting Allah’s boundaries.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Forbidden Catch\" (Book 4 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 3
+        },
+        {
+          "id": "qs-story-of-luqman",
+          "title": "The Story of Luqman",
+          "subtitle": "Book 5 • Timeless Advice of a Wise Father",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422711533-the-story-of-luqman-mockup-Nw484H5VYNhyz26IX91DaT85B6pJB8.png",
+          "tags": [
+            "Quran Stories",
+            "Luqman the Wise",
+            "Surah Luqman",
+            "Islamic Parenting",
+            "Character Building",
+            "Islamic Kids Books"
+          ],
+          "description": "Step into the timeless wisdom of Luqman as he shares heartfelt life advice with his son on gratitude, prayer, humility, and treating parents with kindness. An essential character-building storybook for Muslim children and families.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Story of Luqman\" (Book 5 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 4
+        },
+        {
+          "id": "qs-hundred-years-later",
+          "title": "A Hundred Years Later",
+          "subtitle": "Book 6 • The Awakening of Uzair (AS)",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422685712-a-hundred-years-later---mockup-qfkrLF8sk5R1GxL9Sr2H7YnVSraqKE.png",
+          "tags": [
+            "Quran Stories",
+            "Story of Uzair",
+            "Surah Al-Baqarah",
+            "Miracles of the Quran",
+            "Islamic Kids Books",
+            "Faith"
+          ],
+          "description": "Passing by a ruined city, a righteous man wonders how Allah could ever bring it back to life—only to wake up after a century-long sleep to witness a breathtaking miracle. A fascinating Quranic story that inspires awe in Allah’s power over life and time.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"A Hundred Years Later\" (Book 6 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 5
+        },
+        {
+          "id": "qs-gardens-of-pride",
+          "title": "The Gardens of Pride",
+          "subtitle": "Book 7 • Parable of the Two Gardens",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422692962-the-gardens-of-pride-mockup-hOByR9BbYISOdi5s2RYI0zbCr7zv1q.png",
+          "tags": [
+            "Quran Stories",
+            "Surah Al-Kahf",
+            "Two Gardens",
+            "Gratitude",
+            "Humility",
+            "Islamic Kids Books",
+            "Quranic Parables"
+          ],
+          "description": "Retold from Surah Al-Kahf, this powerful parable contrasts a wealthy, arrogant gardener with his humble, grateful friend. Teaches young readers that true blessings come from Allah alone and that humility is far more valuable than riches.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Gardens of Pride\" (Book 7 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 6
+        },
+        {
+          "id": "qs-people-of-the-cave",
+          "title": "The People of the Cave",
+          "subtitle": "Book 8 • Ashab al-Kahf",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422700114-the-people-of-the-cave-mockup-ty9YuQitKJqhys3nFq0fkpUsjaHS68.png",
+          "tags": [
+            "Quran Stories",
+            "Ashab al-Kahf",
+            "People of the Cave",
+            "Surah Al-Kahf",
+            "Courage",
+            "Islamic Kids Books"
+          ],
+          "description": "Follow the inspiring journey of courageous youths who stood firm in their faith against a tyrannical ruler and took shelter in a mountain cave—where Allah protected them in a miraculous 309-year sleep. A thrilling story of bravery and trust in Allah.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The People of the Cave\" (Book 8 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 7
+        },
+        {
+          "id": "qs-dhul-qarnayn",
+          "title": "The Story of Dhul Qarnayn",
+          "subtitle": "Book 9 • The Just King & The Great Barrier",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422703678-the-story-of-dhul-qarnayn-mockup-jMe3MDtOQyn2aWFuAR9U7jDw5bwWtH.png",
+          "tags": [
+            "Quran Stories",
+            "Dhul Qarnayn",
+            "Surah Al-Kahf",
+            "Leadership",
+            "Justice",
+            "Islamic Kids Books",
+            "Adventure"
+          ],
+          "description": "Travel to the far corners of the earth with Dhul Qarnayn, a powerful yet humble ruler who used his strength to establish justice and protect innocent people by building an iron barrier. An adventurous Quranic story about fair leadership and responsibility.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Story of Dhul Qarnayn\" (Book 9 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 8
+        },
+        {
+          "id": "qs-story-of-elephant",
+          "title": "The Story of Elephant",
+          "subtitle": "Book 10 • Ashab al-Fil & Protection of the Ka'bah",
+          "image": "https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com/edubuds-1797422708510-the-story-of-elephant-mockup-PwgrSqOIgtdaVE6CWW8lmU77yQqEtM.png",
+          "tags": [
+            "Quran Stories",
+            "Surah Al-Fil",
+            "Year of the Elephant",
+            "Kaabah",
+            "Makkah",
+            "Islamic Kids Books"
+          ],
+          "description": "Witness the unforgettable event of the Year of the Elephant, when King Abraha marched with a mighty army to destroy the sacred Ka'bah, only to be stopped by tiny birds sent by Allah. A dramatic, illustrated story showing how Allah protects His sacred House.",
+          "samplePages": [],
+          "whatsappMessage": "Assalamu Alaikum! I am interested in ordering \"The Story of Elephant\" (Book 10 from the Quran Stories series). Please share pricing and availability details.",
+          "is_published": true,
+          "order_index": 9
         }
       ]
     }

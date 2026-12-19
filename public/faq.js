@@ -130,7 +130,7 @@
     // Background hydration from /api/faqs with graceful static fallback
     async function syncFaqsFromApi() {
       try {
-        const res = await fetch('/api/faqs?_t=' + Date.now(), { cache: 'no-cache' });
+        const res = await fetch('/api/faqs');
         if (!res.ok) return;
         const json = await res.json();
         if (!json || !Array.isArray(json.faqs) || json.faqs.length === 0) return;

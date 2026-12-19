@@ -2265,11 +2265,21 @@ footer {
 [data-theme="dark"] .nl-input:focus { box-shadow: 0 0 0 3px rgba(8,120,201,0.22); }
 
 /* ── Book Card — shimmer skeleton ─────────────────────── */
-.book-card.loading .book-card-cover {
+.book-card.loading { pointer-events: none; }
+.book-card.loading .book-card-cover,
+.book-card-cover.is-loading,
+.skeleton-line,
+.fb-loading {
   background: linear-gradient(90deg, var(--border) 25%, var(--bg-subtle) 50%, var(--border) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
+.book-card-cover.is-loading img { color: transparent; } /* hide alt text under the shimmer */
+.skeleton-line { height: 12px; margin-bottom: 10px; border-radius: 6px; }
+.skeleton-line--short { width: 55%; }
+.fb-loading { height: min(100%, 560px); aspect-ratio: 3/4; border-radius: 6px; }
+.products-error { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+.showcase-grid:empty { min-height: 420px; } /* reserve space until the catalogue arrives */
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }

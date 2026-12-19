@@ -171,7 +171,8 @@
   <link rel="icon" type="image/webp" href="/assets/edubuds-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="/theme.css?v=2.7" as="style">
+  <link rel="preload" href="/api/products" as="fetch" crossorigin>
+  <link rel="preload" href="/theme.css?v=2.8" as="style">
   <link rel="preload" href="/assets/edubuds-logo.webp" as="image">
   <link rel="preload" href="/assets/illustrations/hero-family.webp" as="image" type="image/webp">
   <!-- Inline theme bootstrap: must run before CSS paints to avoid FOUC on dark-mode reload -->
@@ -182,7 +183,7 @@
       document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="/theme.css?v=2.7">
+  <link rel="stylesheet" href="/theme.css?v=2.8">
 </head>
 
 <body>
@@ -249,7 +250,7 @@
         <div class="nav-mega-popover" id="books-mega-popover" role="region" aria-label="EduBuds book series">
           <div class="nav-mega-grid" id="books-mega-grid">
             <a class="nav-mega-card" href="/books?series=islamic-studies">
-              <img class="nav-mega-thumb" src="/assets/Resource/39 Grade 1.png" alt="Islamic Studies Series" loading="lazy">
+              <img class="nav-mega-thumb" src="/assets/placeholder-cover.svg" alt="Islamic Studies Series" loading="lazy">
               <div class="nav-mega-info">
                 <div class="nav-mega-title"><span class="nav-mega-dot" style="background:#0878c9"></span>Islamic Studies Series</div>
                 <div class="nav-mega-meta">Pre-Primer – Grade 8 · 10 books</div>
@@ -1142,7 +1143,7 @@
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/MorphSVGPlugin.min.js" defer></script>
   <script src="/faq.js" defer></script>
-  <script src="/script.js?v=2.7" defer></script>
+  <script src="/script.js?v=2.8" defer></script>
 
   <!-- ── Dynamic Curve Swipe Transition Overlay (GSAP MorphSVG) ── -->
   <svg id="theme-curve-overlay" class="theme-curve-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"

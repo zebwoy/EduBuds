@@ -158,7 +158,7 @@ export default async function handler(req, res) {
       // Graceful fallback to static merged content
     }
 
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400');
     return res.status(200).json({ content: merged });
   } catch (err) {
     // If DB is offline or cold, serve defaults gracefully
