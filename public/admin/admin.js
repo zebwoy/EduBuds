@@ -4183,6 +4183,17 @@ function updateFlipbookParityUI() {
   if (fbSaveBtn) fbSaveBtn.disabled = !state.fbStudioBookId;
   if (fbClearPagesBtn) fbClearPagesBtn.classList.toggle('hidden', state.fbStudioPages.length === 0);
 
+  const pdfModeWrap = document.getElementById('fb-pdf-mode-wrap');
+  const pdfModeSelect = document.getElementById('fb-pdf-mode-select');
+  if (pdfModeWrap) {
+    const hasExisting = state.fbStudioPages.length > 0;
+    pdfModeWrap.classList.toggle('hidden', !hasExisting);
+    pdfModeWrap.style.display = hasExisting ? 'flex' : 'none';
+    if (pdfModeSelect && pdfModeSelect.options[0]) {
+      pdfModeSelect.options[0].textContent = `Append to existing (${state.fbStudioPages.length} pp)`;
+    }
+  }
+
   if (!fbParityBadge || !fbParityHint) return;
   fbParityBadge.classList.remove('is-ready', 'is-odd');
 
@@ -4602,17 +4613,58 @@ async function handleFlipbookPdfUpload(file) {
       if (fbProgressPct) fbProgressPct.textContent = '100%';
       if (fbProgressFill) fbProgressFill.style.width = '100%';
 
-      state.fbStudioPages = uploadedPages;
+      const hadExisting = state.fbStudioPages.length > 0;
+      const importMode = hadExisting
+        ? (document.getElementById('fb-pdf-mode-select')?.value || 'append')
+        : 'replace';
+      const prevPagesSnapshot = state.fbStudioPages.map(pg => ({ ...pg }));
+
+      if (importMode === 'append' && hadExisting) {
+        const hasFront = state.fbStudioPages.some(pg => pg.role === 'front');
+        const hasBack = state.fbStudioPages.some(pg => pg.role === 'back');
+        const appendedPages = uploadedPages.map((pg, idx) => {
+          let role = 'inside';
+          if (!hasFront && idx === 0) role = 'front';
+          else if (!hasBack && idx === uploadedPages.length - 1 && (hasFront || uploadedPages.length > 1)) role = 'back';
+          return { ...pg, role };
+        });
+        state.fbStudioPages = [...state.fbStudioPages, ...appendedPages];
+      } else {
+        state.fbStudioPages = uploadedPages;
+      }
+
       const autoExcluded = autoBalanceFlipbookParity();
       state.fbStudioDirty = true;
       renderFlipbookStoryboard();
       if (autoExcluded > 0) {
         showToast(
-          `Imported ${total} pages — last unpaired page was auto-excluded to keep 2-page spreads uniform. Add 1 more page to pair it.`,
+          `${importMode === 'append' ? 'Appended' : 'Imported'} ${total} pages — last unpaired page was auto-excluded to keep 2-page spreads uniform.`,
           'info'
         );
       } else {
-        showToast(`Imported ${total} pages from PDF! Review roles and click "Save & Publish Pages".`, 'success');
+        showToast(
+          `${importMode === 'append' ? 'Appended' : 'Imported'} ${total} pages from PDF! Review order and click "Save & Publish Pages".`,
+          'success'
+        );
+      }
+
+      if (hadExisting) {
+        const bookIdSnapshot = state.fbStudioBookId;
+        showUndoBar({
+          type: 'flipbook-pdf-import',
+          title: `${total} PDF pages`,
+          message: importMode === 'append'
+            ? `Appended ${total} PDF page${total === 1 ? '' : 's'} to storyboard`
+            : `Replaced storyboard with ${total} PDF page${total === 1 ? '' : 's'}`,
+          restoreFn: () => {
+            if (state.fbStudioBookId === bookIdSnapshot) {
+              state.fbStudioPages = prevPagesSnapshot;
+              state.fbStudioDirty = true;
+              renderFlipbookStoryboard();
+              showToast('Restored previous Flipbook storyboard.', 'success');
+            }
+          },
+        });
       }
       loadMedia().catch(() => {});
     });

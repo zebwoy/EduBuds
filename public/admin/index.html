@@ -701,6 +701,15 @@
                   </div>
                 </div>
 
+                <!-- PDF Import Mode (shown when storyboard already has pages) -->
+                <div id="fb-pdf-mode-wrap" class="fb-pdf-mode-wrap hidden" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:9px 14px;border-radius:10px;background:rgba(8,120,201,0.08);border:1px solid rgba(56,189,248,0.25);">
+                  <span style="font-size:0.8rem;color:var(--text-main);font-weight:600;">When dropping another PDF:</span>
+                  <select id="fb-pdf-mode-select" class="fb-series-select" style="width:auto;min-width:220px;" aria-label="PDF import mode">
+                    <option value="append">Append to existing pages</option>
+                    <option value="replace">Replace all existing pages</option>
+                  </select>
+                </div>
+
                 <!-- PDF Smart Importer Dropzone -->
                 <div class="fb-importer-row">
                   <div id="fb-pdf-dropzone" class="fb-pdf-dropzone" tabindex="0" role="button" aria-label="Upload Book Sample PDF">
@@ -1786,6 +1795,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.21"></script>
+  <script src="/admin/admin.js?v=2.22"></script>
 </body>
 </html>
