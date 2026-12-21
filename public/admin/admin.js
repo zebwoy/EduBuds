@@ -118,6 +118,8 @@ const clearCoverBtn = document.getElementById('clear-cover-btn');
 const uploadCoverDirectBtn = document.getElementById('upload-cover-direct-btn');
 const bookFieldTags = document.getElementById('book-field-tags');
 const bookFieldOrder = document.getElementById('book-field-order');
+const bookFieldDimensions = document.getElementById('book-field-dimensions');
+const bookFieldPages = document.getElementById('book-field-pages');
 const bookFieldDesc = document.getElementById('book-field-desc');
 const bookFieldWa = document.getElementById('book-field-wa');
 const bookFieldPublished = document.getElementById('book-field-published');
@@ -1613,6 +1615,12 @@ function duplicateFromBook(sourceBookId) {
   if (bookFieldDesc) {
     bookFieldDesc.value = sourceBook.description || '';
   }
+  if (bookFieldDimensions) {
+    bookFieldDimensions.value = sourceBook.dimensions || '';
+  }
+  if (bookFieldPages) {
+    bookFieldPages.value = sourceBook.pageCount || sourceBook.page_count || '';
+  }
 
   // Cover image: retain source cover as visual starter
   const sourceImage = sourceBook.image || '/assets/placeholder-cover.svg';
@@ -1694,6 +1702,8 @@ function openBookModal(mode = 'create', bookId = null) {
     updateCoverPreview(book.image || '');
     bookFieldTags.value = Array.isArray(book.tags) ? book.tags.join(', ') : (book.tags || '');
     bookFieldOrder.value = book.orderIndex ?? book.order_index ?? 0;
+    if (bookFieldDimensions) bookFieldDimensions.value = book.dimensions || '';
+    if (bookFieldPages) bookFieldPages.value = book.pageCount || book.page_count || '';
     bookFieldDesc.value = book.description || '';
     bookFieldWa.value = book.whatsappMessage || book.whatsapp_message || '';
     bookFieldPublished.checked = Boolean(book.isPublished);
@@ -1721,6 +1731,8 @@ function openBookModal(mode = 'create', bookId = null) {
     const currentTargetSeries = bookFieldSeries.value || 'islamic-studies';
     const sBooks = state.books.filter(b => (b.seriesId || b.series_id) === currentTargetSeries);
     bookFieldOrder.value = sBooks.length;
+    if (bookFieldDimensions) bookFieldDimensions.value = '';
+    if (bookFieldPages) bookFieldPages.value = '';
     bookFieldImage.value = '/assets/placeholder-cover.svg';
     updateCoverPreview('/assets/placeholder-cover.svg');
 
@@ -1888,6 +1900,8 @@ if (bookModalForm) {
       image: bookFieldImage.value.trim() || '/assets/placeholder-cover.svg',
       tags: bookFieldTags.value.split(',').map(t => t.trim()).filter(Boolean),
       orderIndex: parseInt(bookFieldOrder.value, 10) || 0,
+      dimensions: bookFieldDimensions ? bookFieldDimensions.value.trim() : '',
+      pageCount: bookFieldPages ? bookFieldPages.value.trim() : '',
       description: bookFieldDesc.value.trim(),
       whatsappMessage: bookFieldWa.value.trim(),
       isPublished: bookFieldPublished.checked,

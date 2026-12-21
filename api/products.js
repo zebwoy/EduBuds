@@ -35,6 +35,8 @@ export default async function handler(req, res) {
     if (seriesRows && seriesRows.length > 0) {
       const booksRows = await sql`
         SELECT id, series_id, title, subtitle, image, tags, description,
+               COALESCE(dimensions, '') AS "dimensions",
+               COALESCE(page_count, '') AS "pageCount",
                COALESCE(sample_pages, '[]'::jsonb) AS "samplePages",
                whatsapp_message as "whatsappMessage", is_published, order_index
         FROM books

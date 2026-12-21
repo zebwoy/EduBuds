@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://mg57l9mdmzsnv8rl.public.blob.vercel-storage.com">
   <link rel="preload" href="/api/products" as="fetch" crossorigin>
-  <link rel="preload" href="/theme.css?v=2.8" as="style">
+  <link rel="preload" href="/theme.css?v=2.9" as="style">
   <link rel="preload" href="/assets/edubuds-logo.webp" as="image">
   <!-- Inline theme bootstrap: must run before CSS paints to avoid FOUC on dark-mode reload -->
   <script>
@@ -86,7 +86,7 @@
       document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="/theme.css?v=2.8">
+  <link rel="stylesheet" href="/theme.css?v=2.9">
 </head>
 
 <body>
@@ -293,6 +293,7 @@
             <p id="fb-modal-subtitle" class="fb-modal-subtitle"></p>
           </div>
         </div>
+        <div id="fb-modal-specs" class="fb-modal-specs" aria-label="Book specifications" hidden></div>
         <div class="fb-modal-header-actions">
           <a id="fb-modal-wa" class="btn btn-whatsapp fb-modal-wa" href="https://wa.me/919222315006" target="_blank" rel="noopener noreferrer">
             Order on WhatsApp ↗
@@ -325,7 +326,7 @@
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/MorphSVGPlugin.min.js" defer></script>
   <script src="/vendor/page-flip.browser.js" defer></script>
-  <script src="/flipbook.js?v=1.4" defer></script>
+  <script src="/flipbook.js?v=1.5" defer></script>
   <script src="/script.js?v=2.8" defer></script>
 
   <!-- ── Dynamic Curve Swipe Transition Overlay (GSAP MorphSVG) ── -->
