@@ -1101,15 +1101,27 @@ em { font-style: normal; color: var(--green); }
 .book-card-specs {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  gap: 8px 18px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  box-shadow:
+    inset 2px 2px 5px rgba(18, 59, 112, 0.08),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
   font-size: 11px;
   font-weight: 600;
   color: var(--ink-mid);
   user-select: text;
+}
+
+[data-theme="dark"] .book-card-specs {
+  background: rgba(11, 19, 34, 0.55);
+  box-shadow:
+    inset 2px 2px 6px rgba(0, 0, 0, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.04);
 }
 
 .book-spec-item {
@@ -1123,11 +1135,6 @@ em { font-style: normal; color: var(--green); }
   height: 12px;
   color: var(--muted);
   flex-shrink: 0;
-}
-
-.book-spec-sep {
-  color: var(--muted);
-  font-weight: 700;
 }
 
 .book-card-footer {
