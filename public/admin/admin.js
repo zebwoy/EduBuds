@@ -1731,7 +1731,8 @@ function openBookModal(mode = 'create', bookId = null) {
     const currentTargetSeries = bookFieldSeries.value || 'islamic-studies';
     const sBooks = state.books.filter(b => (b.seriesId || b.series_id) === currentTargetSeries);
     bookFieldOrder.value = sBooks.length;
-    if (bookFieldDimensions) bookFieldDimensions.value = '';
+    const seriesDefaultDim = sBooks.find(b => (b.dimensions || '').trim())?.dimensions || '';
+    if (bookFieldDimensions) bookFieldDimensions.value = seriesDefaultDim;
     if (bookFieldPages) bookFieldPages.value = '';
     bookFieldImage.value = '/assets/placeholder-cover.svg';
     updateCoverPreview('/assets/placeholder-cover.svg');
@@ -1827,6 +1828,10 @@ if (bookFieldSeries) {
     if (bookFieldMode && bookFieldMode.value === 'create') {
       const sBooks = state.books.filter(b => (b.seriesId || b.series_id) === bookFieldSeries.value);
       if (bookFieldOrder) bookFieldOrder.value = sBooks.length;
+      if (bookFieldDimensions && !bookFieldDimensions.value.trim()) {
+        const seriesDefaultDim = sBooks.find(b => (b.dimensions || '').trim())?.dimensions || '';
+        if (seriesDefaultDim) bookFieldDimensions.value = seriesDefaultDim;
+      }
       if (!bookFieldId.dataset.dirty) {
         const seriesSlug = bookFieldSeries.value || 'book';
         const titleSlug = (bookFieldTitle ? bookFieldTitle.value : '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -5343,6 +5348,247 @@ function initMediaPass2() {
   }
 }
 
+/* ── Bulk Specs Editor (Dimensions & Pages) ────────────────── */
+let bulkSpecsDraft = new Map(); // bookId -> { dimensions, pageCount }
+
+function getBulkSpecsChangedUpdates() {
+  const updates = [];
+  state.books.forEach(b => {
+    const draft = bulkSpecsDraft.get(b.id);
+    if (!draft) return;
+    const origDim = (b.dimensions || '').trim();
+    const origPages = String(b.pageCount ?? b.page_count ?? '').trim();
+    const nextDim = draft.dimensions.trim();
+    const nextPages = draft.pageCount.trim();
+    if (nextDim !== origDim || nextPages !== origPages) {
+      updates.push({ id: b.id, dimensions: nextDim, pageCount: nextPages });
+    }
+  });
+  return updates;
+}
+
+function updateBulkSpecsFooter() {
+  const updates = getBulkSpecsChangedUpdates();
+  const noteEl = document.getElementById('bulk-specs-dirty-note');
+  const saveBtn = document.getElementById('save-bulk-specs-btn');
+  if (noteEl) {
+    noteEl.classList.toggle('has-changes', updates.length > 0);
+    noteEl.textContent = updates.length > 0
+      ? `${updates.length} book${updates.length === 1 ? '' : 's'} modified`
+      : 'No unsaved changes';
+  }
+  if (saveBtn) {
+    saveBtn.disabled = updates.length === 0;
+    const btnText = saveBtn.querySelector('.btn-text');
+    if (btnText) {
+      btnText.textContent = updates.length > 0
+        ? `Save All Changes (${updates.length})`
+        : 'Save All Changes';
+    }
+  }
+}
+
+function renderBulkSpecsTable() {
+  const tbody = document.getElementById('bulk-specs-tbody');
+  const filterSelect = document.getElementById('bulk-specs-series-filter');
+  if (!tbody) return;
+
+  const seriesFilter = filterSelect ? filterSelect.value : 'all';
+  const filtered = state.books.filter(b =>
+    seriesFilter === 'all' || (b.seriesId || b.series_id) === seriesFilter
+  );
+
+  tbody.innerHTML = '';
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:28px;color:var(--text-muted);">No books in this series.</td></tr>';
+    updateBulkSpecsFooter();
+    return;
+  }
+
+  filtered.forEach(book => {
+    const draft = bulkSpecsDraft.get(book.id) || {
+      dimensions: book.dimensions || '',
+      pageCount: String(book.pageCount ?? book.page_count ?? ''),
+    };
+    const origDim = (book.dimensions || '').trim();
+    const origPages = String(book.pageCount ?? book.page_count ?? '').trim();
+    const isDirty = draft.dimensions.trim() !== origDim || draft.pageCount.trim() !== origPages;
+
+    const seriesObj = state.series.find(s => s.id === (book.seriesId || book.series_id));
+    const tr = document.createElement('tr');
+    if (isDirty) tr.classList.add('is-dirty');
+    tr.innerHTML = `
+      <td>
+        <div class="bulk-spec-book-cell">
+          <img src="${escapeHtml(book.image || '/assets/placeholder-cover.svg')}" alt="" onerror="this.onerror=null;this.src='/assets/placeholder-cover.svg';">
+          <div>
+            <div class="bulk-spec-book-title">${escapeHtml(book.title || 'Untitled')}${book.subtitle ? ` · ${escapeHtml(book.subtitle)}` : ''}</div>
+            <div class="bulk-spec-book-sub">${escapeHtml((seriesObj && seriesObj.label) || book.seriesLabel || '')}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <input type="text" class="bulk-spec-input" data-field="dimensions" value="${escapeHtml(draft.dimensions)}" placeholder="e.g. 17 x 24 cm">
+      </td>
+      <td>
+        <input type="text" class="bulk-spec-input" data-field="pageCount" value="${escapeHtml(draft.pageCount)}" placeholder="e.g. 64">
+      </td>
+    `;
+
+    const dimInput = tr.querySelector('[data-field="dimensions"]');
+    const pagesInput = tr.querySelector('[data-field="pageCount"]');
+
+    const syncRow = () => {
+      const next = {
+        dimensions: dimInput.value,
+        pageCount: pagesInput.value,
+      };
+      bulkSpecsDraft.set(book.id, next);
+      const rowDirty = next.dimensions.trim() !== origDim || next.pageCount.trim() !== origPages;
+      tr.classList.toggle('is-dirty', rowDirty);
+      updateBulkSpecsFooter();
+    };
+
+    dimInput.addEventListener('input', syncRow);
+    pagesInput.addEventListener('input', syncRow);
+    tbody.appendChild(tr);
+  });
+
+  updateBulkSpecsFooter();
+}
+
+function openBulkSpecsModal() {
+  bulkSpecsDraft = new Map();
+  state.books.forEach(b => {
+    bulkSpecsDraft.set(b.id, {
+      dimensions: b.dimensions || '',
+      pageCount: String(b.pageCount ?? b.page_count ?? ''),
+    });
+  });
+
+  const filterSelect = document.getElementById('bulk-specs-series-filter');
+  const dimFillInput = document.getElementById('bulk-specs-dim-fill');
+  if (filterSelect) {
+    filterSelect.innerHTML = '<option value="all">All Series (Apply to all)</option>';
+    state.series.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.label;
+      filterSelect.appendChild(opt);
+    });
+    if (state.activeSeriesFilter && state.activeSeriesFilter !== 'all') {
+      filterSelect.value = state.activeSeriesFilter;
+    }
+  }
+  if (dimFillInput) dimFillInput.value = '';
+
+  renderBulkSpecsTable();
+  openModal('bulk-specs-modal');
+}
+
+function initBulkSpecsEditor() {
+  const openBtn = document.getElementById('open-bulk-specs-btn');
+  const filterSelect = document.getElementById('bulk-specs-series-filter');
+  const applyDimBtn = document.getElementById('bulk-specs-apply-dim-btn');
+  const dimFillInput = document.getElementById('bulk-specs-dim-fill');
+  const saveBtn = document.getElementById('save-bulk-specs-btn');
+
+  if (openBtn) openBtn.addEventListener('click', openBulkSpecsModal);
+  if (filterSelect) filterSelect.addEventListener('change', renderBulkSpecsTable);
+
+  if (applyDimBtn) {
+    applyDimBtn.addEventListener('click', () => {
+      const dimVal = (dimFillInput ? dimFillInput.value : '').trim();
+      if (!dimVal) {
+        showToast('Enter dimensions (e.g. 17 x 24 cm) to apply.', 'warning');
+        if (dimFillInput) dimFillInput.focus();
+        return;
+      }
+      const targetSeries = filterSelect ? filterSelect.value : 'all';
+      let count = 0;
+      state.books.forEach(b => {
+        if (targetSeries === 'all' || (b.seriesId || b.series_id) === targetSeries) {
+          const cur = bulkSpecsDraft.get(b.id) || {
+            dimensions: b.dimensions || '',
+            pageCount: String(b.pageCount ?? b.page_count ?? ''),
+          };
+          bulkSpecsDraft.set(b.id, { ...cur, dimensions: dimVal });
+          count++;
+        }
+      });
+      renderBulkSpecsTable();
+      showToast(`Applied "${dimVal}" to ${count} book${count === 1 ? '' : 's'} (page counts preserved).`, 'success');
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const updates = getBulkSpecsChangedUpdates();
+      if (updates.length === 0) return;
+
+      const snapshots = updates.map(u => {
+        const b = state.books.find(x => x.id === u.id);
+        return {
+          id: u.id,
+          dimensions: (b && b.dimensions) || '',
+          pageCount: (b && (b.pageCount ?? b.page_count)) || '',
+        };
+      });
+
+      const btnText = saveBtn.querySelector('.btn-text');
+      const btnSpinner = saveBtn.querySelector('.btn-spinner');
+      if (btnText) btnText.classList.add('hidden');
+      if (btnSpinner) btnSpinner.classList.remove('hidden');
+      saveBtn.disabled = true;
+
+      try {
+        await apiRequest('/api/cms/books', {
+          method: 'PUT',
+          body: JSON.stringify({ action: 'batch_specs', updates }),
+        });
+
+        updates.forEach(u => {
+          const b = state.books.find(x => x.id === u.id);
+          if (b) {
+            b.dimensions = u.dimensions;
+            b.pageCount = u.pageCount;
+          }
+        });
+
+        closeModal('bulk-specs-modal');
+        renderBooksGrid();
+
+        showUndoBar({
+          type: 'batch-book-specs',
+          title: `${updates.length} books`,
+          message: `Updated specs for ${updates.length} book${updates.length === 1 ? '' : 's'}`,
+          restoreFn: async () => {
+            await apiRequest('/api/cms/books', {
+              method: 'PUT',
+              body: JSON.stringify({ action: 'batch_specs', updates: snapshots }),
+            });
+            snapshots.forEach(s => {
+              const b = state.books.find(x => x.id === s.id);
+              if (b) {
+                b.dimensions = s.dimensions;
+                b.pageCount = s.pageCount;
+              }
+            });
+            renderBooksGrid();
+            showToast(`Restored previous specs for ${snapshots.length} books.`, 'success');
+          },
+        });
+      } catch (err) {
+        showToast(err.message || 'Failed to save book specs.', 'error');
+      } finally {
+        if (btnText) btnText.classList.remove('hidden');
+        if (btnSpinner) btnSpinner.classList.add('hidden');
+        saveBtn.disabled = false;
+      }
+    });
+  }
+}
+
 /* ── Boot ──────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   initAuth();
@@ -5351,4 +5597,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initSubscribersHub();
   initFlipbookStudio();
   initMediaPass2();
+  initBulkSpecsEditor();
 });

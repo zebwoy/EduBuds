@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=2.14">
+  <link rel="stylesheet" href="/admin/admin.css?v=2.15">
 </head>
 <body class="cms-body">
 
@@ -458,6 +458,10 @@
               <button id="reconcile-media-btn" class="btn btn-secondary" title="Scan Media Library and link matching cloud assets to books">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>⚡ Link Cloud Covers</span>
+              </button>
+              <button id="open-bulk-specs-btn" class="btn btn-secondary" title="Bulk edit dimensions &amp; page counts across all books">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M6 6v4M10 6v2M14 6v4M18 6v2"/></svg>
+                <span>Bulk Specs</span>
               </button>
               <button id="manage-series-btn" class="btn btn-secondary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
@@ -1784,6 +1788,63 @@
     </div>
   </div>
 
+  <!-- ── MODAL: BULK SPECS EDITOR (DIMENSIONS & PAGES) ───────── -->
+  <div id="bulk-specs-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-specs-title">
+    <div class="cms-modal-box modal-xl bulk-specs-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="bulk-specs-title">Bulk Edit Dimensions &amp; Pages</h3>
+          <p class="modal-subtitle">Apply shared dimensions to an entire series in 1 click, then Tab through individual page counts.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="bulk-specs-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="bulk-specs-body">
+        <!-- Series Quick-Fill Dimensions Bar -->
+        <div class="bulk-specs-quickfill">
+          <div class="bulk-specs-quickfill-label">
+            <strong>Series Dimensions Quick-Fill</strong>
+            <span>Books in the same series usually share dimensions — apply once, keep page counts untouched.</span>
+          </div>
+          <div class="bulk-specs-quickfill-controls">
+            <select id="bulk-specs-series-filter" aria-label="Filter and target series">
+              <option value="all">All Series</option>
+            </select>
+            <input type="text" id="bulk-specs-dim-fill" placeholder="e.g. 17 x 24 cm">
+            <button type="button" id="bulk-specs-apply-dim-btn" class="btn btn-secondary btn-sm">Apply Dimensions</button>
+          </div>
+        </div>
+
+        <!-- Inline Tab-Through Table -->
+        <div class="bulk-specs-table-wrap">
+          <table class="bulk-specs-table">
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th style="width:210px;">Dimensions</th>
+                <th style="width:160px;">Pages</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-specs-tbody">
+              <!-- Populated by admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="bulk-specs-dirty-note" class="bulk-specs-dirty-note">No unsaved changes</span>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn btn-secondary" data-close-modal="bulk-specs-modal">Cancel</button>
+          <button type="button" id="save-bulk-specs-btn" class="btn btn-primary" disabled>
+            <span class="btn-spinner hidden"></span>
+            <span class="btn-text">Save All Changes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ── MODAL: ADMIN FLIPBOOK PREVIEW ─────────────────────────── -->
   <div id="admin-flipbook-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-fb-title">
     <div class="cms-modal-box modal-xl fb-admin-preview-box">
@@ -1807,6 +1868,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.23"></script>
+  <script src="/admin/admin.js?v=2.24"></script>
 </body>
 </html>
