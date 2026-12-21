@@ -553,6 +553,20 @@ async function fetchCatalogue(url, timeoutMs) {
     card.setAttribute('role', 'listitem');
     card.dataset.series = series.id;
 
+    const dimsText = (book.dimensions || '').trim();
+    const rawPages = String(book.pageCount ?? book.page_count ?? '').trim();
+    const pagesText = /^\d+$/.test(rawPages) ? `${rawPages} Pages` : rawPages;
+    const specParts = [];
+    if (dimsText) {
+      specParts.push(`<span class="book-spec-item" title="Book Dimensions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M6 6v4M10 6v2M14 6v4M18 6v2"/></svg>${escapeHTML(dimsText)}</span>`);
+    }
+    if (pagesText) {
+      specParts.push(`<span class="book-spec-item" title="Number of Pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>${escapeHTML(pagesText)}</span>`);
+    }
+    const specsHtml = specParts.length
+      ? `<div class="book-card-specs">${specParts.join('<span class="book-spec-sep" aria-hidden="true">·</span>')}</div>`
+      : '';
+
     card.innerHTML = `
       <div class="book-card-cover" role="button" tabindex="0" aria-label="Look inside ${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}">
         <img alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} ${coverImgAttrs(book.image, [480, 320, 640, 960], '(max-width: 480px) 92vw, (max-width: 900px) 46vw, 320px')}>
@@ -563,6 +577,7 @@ async function fetchCatalogue(url, timeoutMs) {
         <div class="book-card-title">${book.title}</div>
         ${book.subtitle ? `<div class="book-card-subtitle">${book.subtitle}</div>` : ''}
         <p class="book-card-desc">${book.description}</p>
+        ${specsHtml}
       </div>
       <div class="book-card-footer">
         <button type="button" class="btn btn-preview" aria-label="Preview ${book.title}${book.subtitle ? ' ' + book.subtitle : ''} pages">

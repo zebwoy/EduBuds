@@ -1098,6 +1098,38 @@ em { font-style: normal; color: var(--green); }
   flex: 1;
 }
 
+.book-card-specs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-mid);
+  user-select: text;
+}
+
+.book-spec-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.book-spec-item svg {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.book-spec-sep {
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .book-card-footer {
   padding: 0 18px 18px;
 }
