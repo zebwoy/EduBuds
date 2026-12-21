@@ -535,6 +535,7 @@
         subEl.hidden = !book.subtitle;
       }
       if (specsEl) {
+        specsEl.style.setProperty('--fb-accent', color);
         const dims = (book.dimensions || '').trim();
         const rawPages = String(book.pageCount ?? book.page_count ?? '').trim();
         const pagesText = /^\d+$/.test(rawPages) ? `${rawPages} Pages` : rawPages;
