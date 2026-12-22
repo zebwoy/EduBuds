@@ -335,7 +335,10 @@
     let activeWaUrl = buildWhatsAppURL('');
     let isAtLastSpread = false;
     let copyResetTimer = null;
+    const ZOOM_STEPS = [1, 1.45, 2.05];
+    let zoomStepIdx = 0;
     let zoomLevel = 1;
+    let zoomToastTimer = null;
     let panX = 0;
     let panY = 0;
     let panPointerId = null;
@@ -343,6 +346,55 @@
     let panStartY = 0;
     let panOriginX = 0;
     let panOriginY = 0;
+
+    let zoomToastEl = modalBody ? modalBody.querySelector('.fb-zoom-toast') : null;
+    if (modalBody && !zoomToastEl) {
+      zoomToastEl = document.createElement('div');
+      zoomToastEl.className = 'fb-zoom-toast';
+      zoomToastEl.setAttribute('aria-live', 'polite');
+      modalBody.appendChild(zoomToastEl);
+    }
+
+    function showZoomToast(text) {
+      if (!zoomToastEl) return;
+      zoomToastEl.textContent = text;
+      zoomToastEl.classList.add('is-visible');
+      clearTimeout(zoomToastTimer);
+      zoomToastTimer = setTimeout(() => {
+        zoomToastEl.classList.remove('is-visible');
+      }, 1200);
+    }
+
+    function updateZoomButtonUI() {
+      if (!zoomBtn) return;
+      const zoomed = zoomLevel > 1;
+      const isMax = zoomStepIdx >= ZOOM_STEPS.length - 1;
+      zoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      zoomBtn.classList.toggle('is-active', zoomed);
+
+      const svg = zoomBtn.querySelector('svg');
+      if (svg) {
+        svg.innerHTML = isMax
+          ? '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line>'
+          : '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line>';
+      }
+
+      let badge = zoomBtn.querySelector('.fb-zoom-badge');
+      if (zoomed) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'fb-zoom-badge';
+          zoomBtn.appendChild(badge);
+        }
+        badge.textContent = `${zoomLevel}×`;
+      } else if (badge) {
+        badge.remove();
+      }
+
+      const lbl = zoomBtn.querySelector('.fb-tool-label');
+      if (lbl) lbl.textContent = isMax ? 'Reset' : 'Zoom';
+      if (!zoomed) zoomBtn.blur();
+    }
 
     function applyZoomTransform() {
       const zoomed = zoomLevel > 1;
@@ -359,22 +411,37 @@
         panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
         stage.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${zoomLevel})`;
       }
-      if (zoomBtn) {
-        zoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
-        zoomBtn.classList.toggle('is-active', zoomed);
-        const lbl = zoomBtn.querySelector('.fb-tool-label');
-        if (lbl) lbl.textContent = zoomed ? '1× Reset' : 'Zoom';
-        if (!zoomed) zoomBtn.blur();
-      }
+      updateZoomButtonUI();
     }
 
-    function setZoom(nextZoom) {
-      zoomLevel = nextZoom > 1 ? 1.65 : 1;
+    function setZoom(nextZoom, announce = false) {
+      const idx = ZOOM_STEPS.indexOf(nextZoom);
+      if (idx !== -1) {
+        zoomStepIdx = idx;
+        zoomLevel = ZOOM_STEPS[idx];
+      } else {
+        zoomStepIdx = nextZoom > 1 ? 1 : 0;
+        zoomLevel = ZOOM_STEPS[zoomStepIdx];
+      }
       if (zoomLevel === 1) {
         panX = 0;
         panY = 0;
       }
       applyZoomTransform();
+      if (announce) {
+        if (zoomBtn) {
+          zoomBtn.classList.remove('is-popping');
+          void zoomBtn.offsetWidth;
+          zoomBtn.classList.add('is-popping');
+          setTimeout(() => zoomBtn.classList.remove('is-popping'), 260);
+        }
+        showZoomToast(zoomLevel > 1 ? `${zoomLevel}× · Drag to pan` : '1× Fit');
+      }
+    }
+
+    function cycleZoom() {
+      const nextIdx = (zoomStepIdx + 1) % ZOOM_STEPS.length;
+      setZoom(ZOOM_STEPS[nextIdx], true);
     }
 
     function syncFullscreenUI(isFs) {
@@ -739,7 +806,7 @@
         if (pageFlip) pageFlip.flipNext('top');
       });
     }
-    if (zoomBtn) zoomBtn.addEventListener('click', () => setZoom(zoomLevel > 1 ? 1 : 1.65));
+    if (zoomBtn) zoomBtn.addEventListener('click', cycleZoom);
     if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
 
     document.addEventListener('fullscreenchange', () => {
@@ -824,7 +891,7 @@
       } else if (e.key === 'ArrowRight' && pageFlip) {
         pageFlip.flipNext('top');
       } else if ((e.key === 'z' || e.key === 'Z') && !e.ctrlKey && !e.metaKey) {
-        setZoom(zoomLevel > 1 ? 1 : 1.65);
+        cycleZoom();
       }
     });
   }
