@@ -3576,11 +3576,12 @@ footer.site-footer {
     padding: 8px;
   }
   .fb-modal-header {
-    padding: 12px 54px 12px 14px;
+    padding: 12px 14px;
     gap: 10px 10px;
   }
   .fb-modal-title-group {
     width: 100%;
+    padding-right: 44px;
   }
   .fb-close-btn {
     position: absolute;
