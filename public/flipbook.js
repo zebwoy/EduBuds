@@ -333,6 +333,8 @@
     let lastFocusedEl = null;
     let mountGeneration = 0;
     let activeBookId = '';
+    let activeWaUrl = buildWhatsAppURL('');
+    let isAtLastSpread = false;
     let copyResetTimer = null;
     let zoomLevel = 1;
     let panX = 0;
@@ -547,7 +549,21 @@
       const showCover = window.__edubudsFlipbookShowCover !== false;
 
       if (prevBtn) prevBtn.disabled = idx <= 0;
-      if (nextBtn) nextBtn.disabled = idx >= total - 1;
+
+      isAtLastSpread =
+        orientation === 'landscape'
+          ? (showCover ? idx >= total - 1 : idx + 2 >= total)
+          : idx >= total - 1;
+
+      if (nextBtn) {
+        nextBtn.disabled = false;
+        nextBtn.classList.toggle('is-order-cta', isAtLastSpread);
+        nextBtn.textContent = isAtLastSpread ? 'Order Full Book →' : 'Next →';
+        nextBtn.setAttribute(
+          'aria-label',
+          isAtLastSpread ? 'Order the full book on WhatsApp' : 'Next page'
+        );
+      }
 
       if (stage) {
         const isLandscape = orientation === 'landscape';
@@ -559,13 +575,19 @@
 
       if (statusEl) {
         if (showCover && idx === 0) {
-          statusEl.textContent = `Cover · 1 of ${total}`;
+          statusEl.textContent = `Cover · Sample Preview`;
         } else if (showCover && idx >= total - 1) {
-          statusEl.textContent = `Back Cover · ${total} of ${total}`;
+          statusEl.textContent = `Back Cover · Sample Preview`;
         } else if (orientation === 'landscape' && idx + 1 < total) {
-          statusEl.textContent = `Pages ${idx + 1}–${idx + 2} of ${total}`;
+          const totalSpreads = showCover
+            ? Math.max(1, Math.ceil((total - 2) / 2))
+            : Math.max(1, Math.ceil(total / 2));
+          const currentSpread = showCover
+            ? Math.max(1, Math.floor((idx - 1) / 2) + 1)
+            : Math.max(1, Math.floor(idx / 2) + 1);
+          statusEl.textContent = `Sample Spread ${currentSpread} of ${totalSpreads}`;
         } else {
-          statusEl.textContent = `Page ${idx + 1} of ${total}`;
+          statusEl.textContent = `Sample Page ${idx + 1} of ${total}`;
         }
       }
     }
@@ -642,10 +664,10 @@
 
     function computeStagePageSize(ratio) {
       const availW = Math.max(220, stage.clientWidth || 320);
-      const availH = Math.max(220, stage.clientHeight || 420);
+      const availH = Math.max(220, stage.clientHeight || 460);
       const isPortrait = availW < 640;
       const maxPageWByStage = isPortrait ? availW : Math.floor(availW / 2);
-      const fitH = Math.max(200, Math.floor(Math.min(availH, maxPageWByStage / ratio, 680)));
+      const fitH = Math.max(200, Math.floor(Math.min(availH, maxPageWByStage / ratio, 780)));
       const fitW = Math.max(150, Math.floor(fitH * ratio));
       return { fitW, fitH };
     }
@@ -761,8 +783,9 @@
         subEl.textContent = book.subtitle || '';
         subEl.hidden = !book.subtitle;
       }
+      activeWaUrl = buildWhatsAppURL(book.whatsappMessage);
       if (waBtn) {
-        waBtn.href = buildWhatsAppURL(book.whatsappMessage);
+        waBtn.href = activeWaUrl;
         waBtn.setAttribute('aria-label', `Enquire about ${book.title || 'this book'} on WhatsApp`);
       }
 
@@ -780,7 +803,15 @@
     };
 
     if (prevBtn) prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev('top'));
-    if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (isAtLastSpread) {
+          window.open(activeWaUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (pageFlip) pageFlip.flipNext('top');
+      });
+    }
     if (zoomBtn) zoomBtn.addEventListener('click', () => setZoom(zoomLevel > 1 ? 1 : 1.65));
     if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
     if (thumbsBtn && thumbStrip) {

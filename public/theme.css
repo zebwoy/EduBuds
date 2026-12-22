@@ -2789,11 +2789,11 @@ footer.site-footer {
 .fb-modal-dialog {
   position: relative;
   z-index: 1;
-  width: min(1040px, 100%);
-  height: min(92vh, 840px);
-  height: min(92dvh, 840px);
-  max-height: 94vh;
-  max-height: 94dvh;
+  width: min(1160px, 100%);
+  height: min(94vh, 920px);
+  height: min(94dvh, 920px);
+  max-height: 95vh;
+  max-height: 95dvh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -2909,6 +2909,14 @@ footer.site-footer {
 .fb-modal-wa {
   padding: 9px 14px;
   font-size: 11px;
+  background: #1ea952;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.fb-modal-wa:hover {
+  background: #189245;
+  color: #ffffff;
 }
 
 .fb-copy-btn {
@@ -3027,14 +3035,14 @@ footer.site-footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 18px;
+  padding: 14px 16px;
   background: var(--bg-subtle);
   overflow: hidden;
 }
 
 .fb-stage {
   width: 100%;
-  max-width: 960px;
+  max-width: 1120px;
   height: 100%;
   display: flex;
   align-items: center;
@@ -3084,12 +3092,13 @@ footer.site-footer {
   padding: 8px 16px;
   border-radius: var(--r-pill);
   border: 1px solid var(--border-mid);
-  background: var(--bg-subtle);
+  background: var(--surface);
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .fb-nav-btn:hover:not(:disabled) {
@@ -3098,8 +3107,22 @@ footer.site-footer {
 }
 
 .fb-nav-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
+  background: var(--bg-subtle);
+  box-shadow: none;
   cursor: not-allowed;
+}
+
+.fb-nav-btn.is-order-cta {
+  background: #1ea952;
+  border-color: #1ea952;
+  color: #ffffff;
+}
+
+.fb-nav-btn.is-order-cta:hover {
+  background: #189245;
+  border-color: #189245;
+  color: #ffffff;
 }
 
 .fb-page-status {
@@ -3156,15 +3179,15 @@ footer.site-footer {
   pointer-events: none;
 }
 
-/* Realistic subtle center gutter shadow between facing pages */
+/* Realistic center spine shadow between facing pages */
 .fb-stage .stf__item.--left .fb-img-frame::after {
   content: '';
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 24px;
-  background: linear-gradient(to left, rgba(14, 36, 71, 0.14), rgba(14, 36, 71, 0.04) 45%, transparent);
+  width: 32px;
+  background: linear-gradient(to left, rgba(14, 36, 71, 0.22), rgba(14, 36, 71, 0.08) 40%, transparent);
   pointer-events: none;
 }
 
@@ -3174,8 +3197,8 @@ footer.site-footer {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 24px;
-  background: linear-gradient(to right, rgba(14, 36, 71, 0.12), rgba(14, 36, 71, 0.03) 45%, transparent);
+  width: 32px;
+  background: linear-gradient(to right, rgba(14, 36, 71, 0.20), rgba(14, 36, 71, 0.07) 40%, transparent);
   pointer-events: none;
 }
 

@@ -16,7 +16,13 @@
       }
     ]
   },
+  "functions": {
+    "api/books.js": {
+      "includeFiles": "public/{books.html,products.json}"
+    }
+  },
   "rewrites": [
+    { "source": "/books", "destination": "/api/books" },
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
     { "source": "/api/newsletter", "destination": "/api/subscribe" },
