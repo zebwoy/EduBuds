@@ -2937,6 +2937,70 @@ footer.site-footer {
   background: var(--green-light);
 }
 
+.fb-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-mid);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.fb-tool-btn:hover,
+.fb-tool-btn.is-active {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-light);
+}
+
+/* Fullscreen reading mode */
+.fb-modal.is-fullscreen {
+  padding: 0;
+}
+
+.fb-modal.is-fullscreen .fb-modal-dialog,
+.fb-modal-dialog:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: none;
+}
+
+.fb-modal.is-fullscreen .fb-stage,
+.fb-modal-dialog:fullscreen .fb-stage {
+  max-width: 1320px;
+}
+
+/* Zoom & drag-pan inside stage */
+.fb-stage {
+  transition: transform 0.24s var(--ease-out);
+  transform-origin: center center;
+}
+
+.fb-modal-body.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.fb-modal-body.is-zoomed.is-panning {
+  cursor: grabbing;
+}
+
+.fb-modal-body.is-zoomed .fb-stage {
+  transition: none;
+}
+
+.fb-modal-body.is-zoomed .flipbook-mount {
+  pointer-events: none;
+}
+
 .fb-close-btn {
   width: 36px;
   height: 36px;
@@ -3396,8 +3460,12 @@ footer.site-footer {
     padding: 3.5px 9px;
   }
   .fb-modal-badge,
-  .fb-modal-wa {
+  .fb-modal-wa,
+  .fb-tool-label {
     display: none;
+  }
+  .fb-tool-btn {
+    padding: 8px 10px;
   }
   .fb-modal-body {
     padding: 12px 10px;

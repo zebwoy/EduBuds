@@ -306,6 +306,8 @@
 
   function initFlipbookModal() {
     const modal = document.getElementById('book-preview-modal');
+    const dialog = modal ? modal.querySelector('.fb-modal-dialog') : null;
+    const modalBody = modal ? modal.querySelector('.fb-modal-body') : null;
     const stage = document.getElementById('flipbook-stage');
     const titleEl = document.getElementById('fb-modal-title');
     const subEl = document.getElementById('fb-modal-subtitle');
@@ -315,6 +317,8 @@
     const prevBtn = document.getElementById('fb-prev-btn');
     const nextBtn = document.getElementById('fb-next-btn');
     const waBtn = document.getElementById('fb-modal-wa');
+    const zoomBtn = document.getElementById('fb-zoom-btn');
+    const fullscreenBtn = document.getElementById('fb-fullscreen-btn');
     const copyLinkBtn = document.getElementById('fb-copy-link-btn');
     const closeBtn = document.getElementById('fb-close-btn');
     const backdrop = modal ? modal.querySelector('.fb-modal-backdrop') : null;
@@ -328,6 +332,78 @@
     let mountGeneration = 0;
     let activeBookId = '';
     let copyResetTimer = null;
+    let zoomLevel = 1;
+    let panX = 0;
+    let panY = 0;
+    let panPointerId = null;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+
+    function applyZoomTransform() {
+      const zoomed = zoomLevel > 1;
+      if (modalBody) modalBody.classList.toggle('is-zoomed', zoomed);
+      stage.classList.toggle('is-zoomed', zoomed);
+      if (!zoomed) {
+        panX = 0;
+        panY = 0;
+        stage.style.transform = '';
+      } else {
+        const maxPanX = Math.max(120, Math.round((stage.clientWidth * (zoomLevel - 1)) / 2 + 40));
+        const maxPanY = Math.max(100, Math.round((stage.clientHeight * (zoomLevel - 1)) / 2 + 40));
+        panX = Math.min(maxPanX, Math.max(-maxPanX, panX));
+        panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
+        stage.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${zoomLevel})`;
+      }
+      if (zoomBtn) {
+        zoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+        zoomBtn.classList.toggle('is-active', zoomed);
+        const lbl = zoomBtn.querySelector('.fb-tool-label');
+        if (lbl) lbl.textContent = zoomed ? '1× Reset' : 'Zoom';
+      }
+    }
+
+    function setZoom(nextZoom) {
+      zoomLevel = nextZoom > 1 ? 1.65 : 1;
+      if (zoomLevel === 1) {
+        panX = 0;
+        panY = 0;
+      }
+      applyZoomTransform();
+    }
+
+    function syncFullscreenUI(isFs) {
+      modal.classList.toggle('is-fullscreen', isFs);
+      if (fullscreenBtn) {
+        fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+        fullscreenBtn.classList.toggle('is-active', isFs);
+        const lbl = fullscreenBtn.querySelector('.fb-tool-label');
+        if (lbl) lbl.textContent = isFs ? 'Exit Full' : 'Fullscreen';
+      }
+    }
+
+    async function toggleFullscreen() {
+      const isNativeFs = Boolean(document.fullscreenElement);
+      const isCssFs = modal.classList.contains('is-fullscreen');
+      if (isNativeFs) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        syncFullscreenUI(false);
+        return;
+      }
+      if (isCssFs) {
+        syncFullscreenUI(false);
+        return;
+      }
+      if (dialog && dialog.requestFullscreen) {
+        try {
+          await dialog.requestFullscreen();
+          syncFullscreenUI(true);
+          return;
+        } catch (_) {}
+      }
+      syncFullscreenUI(true);
+    }
 
     function syncPreviewUrlParam(bookId) {
       if (!window.history || typeof window.history.replaceState !== 'function') return;
@@ -409,6 +485,11 @@
 
     function closeModal() {
       if (modal.hidden) return;
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (_) {}
+      }
+      syncFullscreenUI(false);
+      setZoom(1);
       modal.classList.remove('is-open');
       document.body.style.overflow = '';
       destroyInstance();
@@ -547,6 +628,7 @@
       activeBookId = book.id || '';
       syncPreviewUrlParam(activeBookId);
       setCopyButtonState(false);
+      setZoom(1);
       if (copyLinkBtn) copyLinkBtn.hidden = !activeBookId;
 
       const label = (series && series.label) || 'EduBuds';
@@ -612,6 +694,42 @@
 
     if (prevBtn) prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev('top'));
     if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
+    if (zoomBtn) zoomBtn.addEventListener('click', () => setZoom(zoomLevel > 1 ? 1 : 1.65));
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!modal.hidden) {
+        syncFullscreenUI(Boolean(document.fullscreenElement));
+      }
+    });
+
+    if (modalBody) {
+      modalBody.addEventListener('pointerdown', (e) => {
+        if (zoomLevel <= 1) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        panPointerId = e.pointerId;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        panOriginX = panX;
+        panOriginY = panY;
+        modalBody.classList.add('is-panning');
+        try { modalBody.setPointerCapture(panPointerId); } catch (_) {}
+      });
+      modalBody.addEventListener('pointermove', (e) => {
+        if (panPointerId !== e.pointerId || zoomLevel <= 1) return;
+        panX = panOriginX + (e.clientX - panStartX);
+        panY = panOriginY + (e.clientY - panStartY);
+        applyZoomTransform();
+      });
+      const endPan = (e) => {
+        if (panPointerId !== e.pointerId) return;
+        try { modalBody.releasePointerCapture(panPointerId); } catch (_) {}
+        panPointerId = null;
+        modalBody.classList.remove('is-panning');
+      };
+      modalBody.addEventListener('pointerup', endPan);
+      modalBody.addEventListener('pointercancel', endPan);
+    }
     if (copyLinkBtn) {
       copyLinkBtn.addEventListener('click', async () => {
         if (!activeBookId) return;
@@ -649,12 +767,19 @@
     document.addEventListener('keydown', (e) => {
       if (modal.hidden) return;
       if (e.key === 'Escape') {
+        if (modal.classList.contains('is-fullscreen') && !document.fullscreenElement) {
+          e.preventDefault();
+          syncFullscreenUI(false);
+          return;
+        }
         e.preventDefault();
         closeModal();
       } else if (e.key === 'ArrowLeft' && pageFlip) {
         pageFlip.flipPrev('top');
       } else if (e.key === 'ArrowRight' && pageFlip) {
         pageFlip.flipNext('top');
+      } else if ((e.key === 'z' || e.key === 'Z') && !e.ctrlKey && !e.metaKey) {
+        setZoom(zoomLevel > 1 ? 1 : 1.65);
       }
     });
   }
