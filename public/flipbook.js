@@ -364,6 +364,7 @@
         zoomBtn.classList.toggle('is-active', zoomed);
         const lbl = zoomBtn.querySelector('.fb-tool-label');
         if (lbl) lbl.textContent = zoomed ? '1× Reset' : 'Zoom';
+        if (!zoomed) zoomBtn.blur();
       }
     }
 
@@ -493,7 +494,9 @@
       if (nextBtn) {
         nextBtn.disabled = false;
         nextBtn.classList.toggle('is-order-cta', isAtLastSpread);
-        nextBtn.textContent = isAtLastSpread ? 'Order Full Book →' : 'Next →';
+        const nextLbl = nextBtn.querySelector('.fb-nav-label');
+        if (nextLbl) nextLbl.textContent = isAtLastSpread ? 'Order Book' : 'Next';
+        else nextBtn.textContent = isAtLastSpread ? 'Order Book →' : 'Next →';
         nextBtn.setAttribute(
           'aria-label',
           isAtLastSpread ? 'Order the full book on WhatsApp' : 'Next page'
