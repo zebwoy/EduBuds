@@ -1267,98 +1267,270 @@ function updatePageFromSeries(seriesData) {
 
 function renderHeroFloatCards(seriesData) {
   const container = document.getElementById('hero-float-cards');
-  if (!container) return;
+  const heroVisual = container ? container.closest('.hero-visual') : null;
+  const previewCard = document.getElementById('planet-preview-card');
+  if (!container || !Array.isArray(seriesData) || seriesData.length === 0) return;
 
   if (floatRotateTimer) {
     clearInterval(floatRotateTimer);
     floatRotateTimer = null;
   }
-
-  const positions = ['float-card-1', 'float-card-2', 'float-card-3', 'float-card-4'];
-
-  function cleanSub(s) {
-    if (s.id === 'islamic-studies' || /islamic\s*studies/i.test(s.label || '')) {
-      const gInfo = window.__edubudsGradeInfo || extractGradeInfo(seriesData);
-      const bCount = (s.books && s.books.length > 0) ? (s.books.length === 1 ? '1 book' : `${s.books.length} books`) : `${gInfo ? gInfo.gradeCount : 10} books`;
-      const rLabel = gInfo ? gInfo.rangeLabel : 'Pre-Primer – Grade 8';
-      return `${rLabel} · ${bCount}`;
-    }
-    if (s.books && s.books.length > 0) {
-      const bCount = s.books.length === 1 ? '1 book' : `${s.books.length} books`;
-      if (s.tagline) {
-        const shortTag = s.tagline.split('—')[0].trim();
-        return shortTag.length < 24 ? `${shortTag} · ${bCount}` : bCount;
-      }
-      return bCount;
-    }
-    if (s.tagline) {
-      return s.tagline.split('—')[0].trim();
-    }
-    return 'Curriculum Series';
+  if (window.__edubudsOrbitTween) {
+    if (typeof gsap !== 'undefined') gsap.killTweensOf(window.__edubudsOrbitTween);
+    window.__edubudsOrbitTween.kill();
+    window.__edubudsOrbitTween = null;
   }
 
-  function createCard(s, slotIdx) {
-    const card = document.createElement('div');
-    card.className = `float-card ${positions[slotIdx] || 'float-card-1'}`;
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('title', `Explore ${s.label}`);
-    card.setAttribute('aria-label', `Explore ${s.label}`);
-    card.dataset.series = s.id;
+  const ppcCover = document.getElementById('ppc-cover');
+  const ppcDot = document.getElementById('ppc-dot');
+  const ppcSeries = document.getElementById('ppc-series');
+  const ppcTitle = document.getElementById('ppc-book-title');
+  const ppcSub = document.getElementById('ppc-book-sub');
 
-    const subText = cleanSub(s);
-    const accentColor = s.color || 'var(--blue)';
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchMode = () => window.matchMedia('(hover: none)').matches || window.innerWidth <= 760;
 
-    card.innerHTML = `
-      <span class="fc-dot" style="background:${accentColor};color:${accentColor}"></span>
-      <div class="fc-content">
-        <div class="fc-title">${escapeHTML(s.label)}</div>
-        <div class="fc-sub">${escapeHTML(subText)}</div>
-      </div>
+  let hideTimer = null;
+  let activePlanet = null;
+  let orbitTween = null;
+
+  function pickFeaturedBook(s) {
+    const books = Array.isArray(s.books) ? s.books : [];
+    if (books.length === 0) {
+      return {
+        title: s.label || 'EduBuds Series',
+        subtitle: s.tagline || 'Curriculum Series',
+        image: '/assets/placeholder-cover.svg',
+      };
+    }
+    return books.find(b => b.image && !b.image.includes('placeholder')) || books[0];
+  }
+
+  function pauseOrbit() {
+    container.classList.add('is-paused');
+    if (orbitTween && typeof gsap !== 'undefined') {
+      gsap.to(orbitTween, { timeScale: 0, duration: 0.35, ease: 'power2.out', overwrite: true });
+    }
+  }
+
+  function resumeOrbit() {
+    container.classList.remove('is-paused');
+    if (orbitTween && typeof gsap !== 'undefined') {
+      gsap.to(orbitTween, { timeScale: 1, duration: 0.5, ease: 'power2.inOut', overwrite: true });
+    }
+  }
+
+  function positionPreviewCard(planetEl) {
+    if (!previewCard || !heroVisual || !planetEl) return;
+    const hvRect = heroVisual.getBoundingClientRect();
+    const plRect = planetEl.getBoundingClientRect();
+    const cardW = previewCard.offsetWidth || 252;
+    const cardH = previewCard.offsetHeight || 110;
+
+    const planetCenterX = plRect.left - hvRect.left + plRect.width / 2;
+    const planetCenterY = plRect.top - hvRect.top + plRect.height / 2;
+    const planetRadius = plRect.height / 2;
+
+    // Place card cleanly above the planet with a small 14px gap; flip below if near top
+    let left = planetCenterX - cardW / 2;
+    let top = planetCenterY - planetRadius - cardH - 14;
+    if (top < 8) {
+      top = planetCenterY + planetRadius + 14;
+    }
+
+    // Clamp cleanly within heroVisual bounds
+    const maxLeft = Math.max(8, hvRect.width - cardW - 8);
+    const maxTop = Math.max(8, hvRect.height - cardH - 8);
+    left = Math.min(maxLeft, Math.max(8, left));
+    top = Math.min(maxTop, Math.max(8, top));
+
+    previewCard.style.left = `${Math.round(left)}px`;
+    previewCard.style.top = `${Math.round(top)}px`;
+  }
+
+  function showPreview(s, planetEl) {
+    if (!previewCard) return;
+    clearTimeout(hideTimer);
+
+    if (activePlanet === planetEl && !previewCard.hidden && previewCard.classList.contains('is-visible')) {
+      pauseOrbit();
+      return;
+    }
+
+    if (activePlanet && activePlanet !== planetEl) {
+      activePlanet.classList.remove('is-active');
+    }
+    activePlanet = planetEl;
+    planetEl.classList.add('is-active');
+    pauseOrbit();
+
+    const book = pickFeaturedBook(s);
+    const accent = s.color || '#0878c9';
+    const bCount = Array.isArray(s.books) ? s.books.length : 0;
+    const countText = bCount > 0 ? (bCount === 1 ? '1 book' : `${bCount} books`) : '';
+    const subParts = [book.subtitle, countText].filter(Boolean);
+
+    if (ppcCover) {
+      ppcCover.src = book.image || '/assets/placeholder-cover.svg';
+      ppcCover.alt = book.title || s.label || 'EduBuds book';
+      ppcCover.onerror = () => {
+        ppcCover.onerror = null;
+        ppcCover.src = '/assets/placeholder-cover.svg';
+      };
+    }
+    if (ppcDot) ppcDot.style.background = accent;
+    if (ppcSeries) ppcSeries.textContent = s.label || 'Series';
+    if (ppcTitle) ppcTitle.textContent = book.title || s.label || 'EduBuds';
+    if (ppcSub) ppcSub.textContent = subParts.join(' · ');
+
+    previewCard.href = `/books?series=${encodeURIComponent(s.id)}`;
+    previewCard.style.setProperty('--ppc-accent', accent);
+    previewCard.hidden = false;
+    positionPreviewCard(planetEl);
+    requestAnimationFrame(() => previewCard.classList.add('is-visible'));
+  }
+
+  function hidePreview(immediate = false) {
+    if (!previewCard) return;
+    clearTimeout(hideTimer);
+    const runHide = () => {
+      previewCard.classList.remove('is-visible');
+      if (activePlanet) {
+        activePlanet.classList.remove('is-active');
+        activePlanet = null;
+      }
+      resumeOrbit();
+      setTimeout(() => {
+        if (!previewCard.classList.contains('is-visible')) {
+          previewCard.hidden = true;
+        }
+      }, 180);
+    };
+    if (immediate) runHide();
+    else hideTimer = setTimeout(runHide, 280);
+  }
+
+  window.__edubudsOrbitCtrl = {
+    pauseOrbit,
+    resumeOrbit,
+    hidePreview,
+    cancelHide: () => clearTimeout(hideTimer),
+  };
+
+  // Build orbit DOM
+  container.innerHTML = '';
+  const track = document.createElement('div');
+  track.className = 'orbit-track';
+  track.setAttribute('aria-hidden', 'true');
+  container.appendChild(track);
+
+  const rotator = document.createElement('div');
+  rotator.className = 'orbit-rotator';
+  container.appendChild(rotator);
+
+  const hint = document.createElement('div');
+  hint.className = 'orbit-hint';
+  hint.setAttribute('aria-hidden', 'true');
+  hint.textContent = isTouchMode() ? 'Tap an orb to preview books' : 'Hover an orb to preview books';
+  container.appendChild(hint);
+
+  const dismissHint = () => hint.classList.add('is-dismissed');
+
+  const total = seriesData.length;
+  seriesData.forEach((s, idx) => {
+    const angle = (360 / total) * idx - 35;
+    const accent = s.color || '#0878c9';
+
+    const arm = document.createElement('div');
+    arm.className = 'orbit-arm';
+    arm.style.setProperty('--arm-angle', `${angle}deg`);
+
+    const planet = document.createElement('button');
+    planet.type = 'button';
+    planet.className = 'orbit-planet';
+    planet.style.setProperty('--planet-color', accent);
+    planet.style.setProperty('--ping-delay', `${(idx * 0.85).toFixed(2)}s`);
+    planet.setAttribute('aria-label', `Explore ${s.label}`);
+    planet.dataset.series = s.id;
+    planet.innerHTML = `
+      <span class="orbit-planet-pulse" aria-hidden="true"></span>
+      <span class="orbit-planet-core" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </span>
     `;
 
-    // Click & keyboard activation: filter catalog on /books or navigate there with series selected
-    const handleActivate = () => {
-      if (typeof window.selectSeries === 'function') {
-        window.selectSeries(s.id);
+    planet.addEventListener('mouseenter', () => {
+      if (!isTouchMode()) {
+        dismissHint();
+        showPreview(s, planet);
+      }
+    });
+    planet.addEventListener('mouseleave', (e) => {
+      if (isTouchMode()) return;
+      if (previewCard && (e.relatedTarget === previewCard || previewCard.contains(e.relatedTarget))) return;
+      hidePreview(false);
+    });
+    planet.addEventListener('focus', () => {
+      dismissHint();
+      showPreview(s, planet);
+    });
+    planet.addEventListener('blur', (e) => {
+      if (previewCard && e.relatedTarget === previewCard) return;
+      hidePreview(false);
+    });
+    planet.addEventListener('click', (e) => {
+      dismissHint();
+      if (isTouchMode()) {
+        if (activePlanet === planet && previewCard && !previewCard.hidden) {
+          window.location.href = `/books?series=${encodeURIComponent(s.id)}`;
+        } else {
+          e.preventDefault();
+          showPreview(s, planet);
+        }
       } else {
         window.location.href = `/books?series=${encodeURIComponent(s.id)}`;
       }
-    };
+    });
 
-    card.addEventListener('click', handleActivate);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleActivate();
+    arm.appendChild(planet);
+    rotator.appendChild(arm);
+  });
+
+  if (previewCard && !previewCard.dataset.bound) {
+    previewCard.dataset.bound = 'true';
+    previewCard.addEventListener('mouseenter', () => {
+      window.__edubudsOrbitCtrl?.cancelHide();
+      window.__edubudsOrbitCtrl?.pauseOrbit();
+    });
+    previewCard.addEventListener('mousemove', () => {
+      window.__edubudsOrbitCtrl?.cancelHide();
+    });
+    previewCard.addEventListener('mouseleave', (e) => {
+      if (isTouchMode()) return;
+      if (container.contains(e.relatedTarget)) return;
+      window.__edubudsOrbitCtrl?.hidePreview(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!previewCard.hidden && !container.contains(e.target) && !previewCard.contains(e.target)) {
+        window.__edubudsOrbitCtrl?.hidePreview(true);
       }
     });
-
-    return card;
   }
 
-  // If 4 or fewer series: show all of them simultaneously in orbital positions
-  if (seriesData.length <= 4) {
-    container.innerHTML = '';
-    seriesData.forEach((s, idx) => {
-      container.appendChild(createCard(s, idx));
+  if (!prefersReduced && typeof gsap !== 'undefined') {
+    orbitTween = gsap.to(rotator, {
+      rotation: 360,
+      duration: 34,
+      ease: 'none',
+      repeat: -1,
     });
-    return;
+    window.__edubudsOrbitTween = orbitTween;
+  } else if (!prefersReduced) {
+    rotator.classList.add('is-css-orbit');
   }
-
-  // If > 4 series: display 3 active slots and smoothly rotate through the series list every 5s
-  let offset = 0;
-  function updateSlots() {
-    container.innerHTML = '';
-    for (let slot = 0; slot < 3; slot++) {
-      const sIdx = (offset + slot) % seriesData.length;
-      container.appendChild(createCard(seriesData[sIdx], slot));
-    }
-    offset = (offset + 1) % seriesData.length;
-  }
-
-  updateSlots();
-  floatRotateTimer = setInterval(updateSlots, 5000);
 }
 
 function escapeHTML(str) {
