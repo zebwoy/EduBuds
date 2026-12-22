@@ -332,9 +332,22 @@
           <div class="aura-ring" aria-hidden="true"></div>
           <div class="aura-ring" aria-hidden="true"></div>
           <div class="aura-ring" aria-hidden="true"></div>
-          <img class="hero-illustration" src="/assets/illustrations/hero-family.webp" width="900" height="900"
-            fetchpriority="high" decoding="async"
-            alt="Illustration of a mother reading a glowing EduBuds book with her son and daughter at home">
+          <div class="hero-carousel-stage" id="hero-carousel" role="region" aria-roledescription="carousel" aria-label="EduBuds reading moments">
+            <img class="hero-illustration hero-carousel-slide is-active" src="/assets/illustrations/hero-family.webp" width="900" height="900"
+              fetchpriority="high" decoding="async"
+              alt="Illustration of a mother reading a glowing EduBuds book with her son and daughter at home">
+            <img class="hero-illustration hero-carousel-slide" src="/assets/illustrations/hero-classroom.jpg" width="900" height="900"
+              loading="lazy" decoding="async"
+              alt="Illustration of an educator guiding children around an open EduBuds book at a study table">
+            <img class="hero-illustration hero-carousel-slide" src="/assets/illustrations/hero-lantern.jpg" width="900" height="900"
+              loading="lazy" decoding="async"
+              alt="Illustration of children reading a glowing EduBuds storybook together beneath a crescent lantern">
+            <div class="hero-carousel-dots" role="tablist" aria-label="Choose illustration">
+              <button type="button" class="hero-carousel-dot is-active" data-slide="0" role="tab" aria-selected="true" aria-label="Family reading at home"></button>
+              <button type="button" class="hero-carousel-dot" data-slide="1" role="tab" aria-selected="false" aria-label="Educator guiding students"></button>
+              <button type="button" class="hero-carousel-dot" data-slide="2" role="tab" aria-selected="false" aria-label="Children reading under lantern"></button>
+            </div>
+          </div>
           <div class="hero-sticker" aria-hidden="true">
             <span class="hero-sticker-word hs-learn">Learn</span>
             <span class="hero-sticker-word hs-grow">Grow</span>

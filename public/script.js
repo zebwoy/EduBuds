@@ -2088,3 +2088,69 @@ function renderBooksMegaPopover(seriesData) {
     triggerScrollTop();
   });
 })();
+
+/* ----------------------------------------------------------
+   Hero Circular Illustration Carousel
+   ---------------------------------------------------------- */
+(function initHeroCarousel() {
+  const stage = document.getElementById('hero-carousel');
+  if (!stage) return;
+
+  const slides = Array.from(stage.querySelectorAll('.hero-carousel-slide'));
+  const dots = Array.from(stage.querySelectorAll('.hero-carousel-dot'));
+  if (slides.length < 2) return;
+
+  let current = 0;
+  let timerId = null;
+  let isHovered = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const visualWrap = stage.closest('.hero-visual');
+  const orbitEl = document.getElementById('hero-float-cards');
+
+  const goTo = (index) => {
+    const next = (index + slides.length) % slides.length;
+    if (next === current) return;
+    slides[current].classList.remove('is-active');
+    if (dots[current]) {
+      dots[current].classList.remove('is-active');
+      dots[current].setAttribute('aria-selected', 'false');
+    }
+    current = next;
+    slides[current].classList.add('is-active');
+    if (dots[current]) {
+      dots[current].classList.add('is-active');
+      dots[current].setAttribute('aria-selected', 'true');
+    }
+  };
+
+  const stopAuto = () => {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const startAuto = () => {
+    if (reducedMotion || timerId !== null) return;
+    timerId = setInterval(() => {
+      if (isHovered || document.hidden) return;
+      if (orbitEl && orbitEl.classList.contains('is-paused')) return;
+      goTo(current + 1);
+    }, 5500);
+  };
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      goTo(idx);
+      stopAuto();
+      startAuto();
+    });
+  });
+
+  if (visualWrap) {
+    visualWrap.addEventListener('mouseenter', () => { isHovered = true; });
+    visualWrap.addEventListener('mouseleave', () => { isHovered = false; });
+  }
+
+  startAuto();
+})();
