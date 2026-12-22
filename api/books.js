@@ -129,3 +129,4 @@ export default async function handler(req, res) {
     return res.status(500).send('Unable to load books catalogue.');
   }
 }
+
