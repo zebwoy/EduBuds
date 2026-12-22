@@ -4246,7 +4246,7 @@ footer.site-footer {
 .eb-scroll-top {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: 64px;
   z-index: 900;
   width: 50px;
   height: 50px;
@@ -4386,7 +4386,7 @@ footer.site-footer {
 @media (max-width: 760px) {
   .eb-scroll-top {
     right: 16px;
-    bottom: 18px;
+    bottom: 56px;
     width: 44px;
     height: 44px;
   }
