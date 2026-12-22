@@ -1885,7 +1885,7 @@ function renderBooksMegaPopover(seriesData) {
   btn.type = 'button';
   btn.className = 'eb-scroll-top';
   btn.setAttribute('aria-label', 'Scroll back to top');
-  btn.title = 'Back to top (tap or pull)';
+  btn.title = 'Back to top (tap or pull down)';
   btn.innerHTML = `
     <span class="eb-scroll-anchor" aria-hidden="true"></span>
     <svg class="eb-scroll-tether" viewBox="-40 -40 130 130" aria-hidden="true">
@@ -2018,24 +2018,24 @@ function renderBooksMegaPopover(seriesData) {
 
     btn.addEventListener('pointermove', (e) => {
       if (pointerId !== e.pointerId) return;
-      const rawDx = (e.clientX - startX) * 0.55;
-      const rawDy = (e.clientY - startY) * 0.55;
+      const deltaY = e.clientY - startY;
+      const rawDy = deltaY * 0.55;
 
-      if (!didDrag && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+      if (!didDrag && deltaY > 5) {
         didDrag = true;
         btn.classList.add('is-pulling');
       }
       if (!didDrag) return;
 
-      // Allow pulling downward like a slingshot as well as upward/inward
-      pullDx = Math.max(-26, Math.min(12, rawDx));
-      pullDy = Math.max(-24, Math.min(34, rawDy));
+      // Clamp strictly to downward slingshot pull
+      pullDx = 0;
+      pullDy = Math.max(0, Math.min(36, rawDy));
 
       if (knob) {
-        knob.style.transform = `translate3d(${pullDx.toFixed(1)}px, ${pullDy.toFixed(1)}px, 0)`;
+        knob.style.transform = `translate3d(0px, ${pullDy.toFixed(1)}px, 0)`;
       }
       if (tetherLine) {
-        tetherLine.setAttribute('x2', (25 + pullDx).toFixed(1));
+        tetherLine.setAttribute('x2', '25');
         tetherLine.setAttribute('y2', (25 + pullDy).toFixed(1));
       }
     });
