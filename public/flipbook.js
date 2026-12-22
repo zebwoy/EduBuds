@@ -692,7 +692,8 @@
 
       if (badgeEl) {
         badgeEl.textContent = label;
-        badgeEl.style.color = color;
+        const isYellowAccent = /^#?ff(c|d|e)/i.test(color) || /yellow/i.test(color);
+        badgeEl.style.color = isYellowAccent ? '#92400E' : color;
         badgeEl.style.background = '';
       }
       if (titleEl) titleEl.textContent = book.title || 'Book Preview';
