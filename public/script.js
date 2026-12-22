@@ -1885,7 +1885,7 @@ function renderBooksMegaPopover(seriesData) {
   btn.type = 'button';
   btn.className = 'eb-scroll-top';
   btn.setAttribute('aria-label', 'Scroll back to top');
-  btn.title = 'Back to top (tap or pull up)';
+  btn.title = 'Back to top (tap or pull)';
   btn.innerHTML = `
     <span class="eb-scroll-anchor" aria-hidden="true"></span>
     <svg class="eb-scroll-tether" viewBox="-40 -40 130 130" aria-hidden="true">
@@ -2027,9 +2027,9 @@ function renderBooksMegaPopover(seriesData) {
       }
       if (!didDrag) return;
 
-      // Clamp pull upward & inward so it never hits the bottom-right screen edge
-      pullDx = Math.max(-26, Math.min(6, rawDx));
-      pullDy = Math.max(-32, Math.min(4, rawDy));
+      // Allow pulling downward like a slingshot as well as upward/inward
+      pullDx = Math.max(-26, Math.min(12, rawDx));
+      pullDy = Math.max(-24, Math.min(34, rawDy));
 
       if (knob) {
         knob.style.transform = `translate3d(${pullDx.toFixed(1)}px, ${pullDy.toFixed(1)}px, 0)`;
