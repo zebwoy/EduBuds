@@ -312,7 +312,6 @@
     const titleEl = document.getElementById('fb-modal-title');
     const subEl = document.getElementById('fb-modal-subtitle');
     const badgeEl = document.getElementById('fb-modal-badge');
-    const specsEl = document.getElementById('fb-modal-specs');
     const statusEl = document.getElementById('fb-page-status');
     const prevBtn = document.getElementById('fb-prev-btn');
     const nextBtn = document.getElementById('fb-next-btn');
@@ -761,37 +760,6 @@
       if (subEl) {
         subEl.textContent = book.subtitle || '';
         subEl.hidden = !book.subtitle;
-      }
-      if (specsEl) {
-        specsEl.style.setProperty('--fb-accent', color);
-        const dims = (book.dimensions || '').trim();
-        const rawPages = String(book.pageCount ?? book.page_count ?? '').trim();
-        const pagesText = /^\d+$/.test(rawPages) ? `${rawPages} Pages` : rawPages;
-        const pills = [];
-        if (dims) {
-          pills.push(`
-            <span class="fb-spec-pill" title="Book Dimensions">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
-                <path d="M6 6v4M10 6v2M14 6v4M18 6v2"/>
-              </svg>
-              <span>${escapeHTML(dims)}</span>
-            </span>
-          `);
-        }
-        if (pagesText) {
-          pills.push(`
-            <span class="fb-spec-pill" title="Number of Pages">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
-              <span>${escapeHTML(pagesText)}</span>
-            </span>
-          `);
-        }
-        specsEl.innerHTML = pills.join('');
-        specsEl.hidden = pills.length === 0;
       }
       if (waBtn) {
         waBtn.href = buildWhatsAppURL(book.whatsappMessage);
