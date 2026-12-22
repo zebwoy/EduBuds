@@ -2823,20 +2823,34 @@ footer.site-footer {
 
 .fb-modal-title-group {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
 }
 
 .fb-modal-badge {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 800 9.5px/1 var(--display);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--fb-series-color, var(--blue));
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.fb-modal-badge::before {
+  content: '';
+  width: 14px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+[data-theme="dark"] .fb-modal-badge {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  filter: brightness(1.18);
 }
 
 .fb-modal-title {

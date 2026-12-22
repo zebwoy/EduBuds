@@ -506,17 +506,11 @@
 
       if (statusEl) {
         if (showCover && idx === 0) {
-          statusEl.textContent = `Cover · Sample Preview`;
+          statusEl.textContent = 'Cover · Sample Preview';
         } else if (showCover && idx >= total - 1) {
-          statusEl.textContent = `Back Cover · Sample Preview`;
+          statusEl.textContent = 'Back Cover · Sample Preview';
         } else if (orientation === 'landscape' && idx + 1 < total) {
-          const totalSpreads = showCover
-            ? Math.max(1, Math.ceil((total - 2) / 2))
-            : Math.max(1, Math.ceil(total / 2));
-          const currentSpread = showCover
-            ? Math.max(1, Math.floor((idx - 1) / 2) + 1)
-            : Math.max(1, Math.floor(idx / 2) + 1);
-          statusEl.textContent = `Sample Spread ${currentSpread} of ${totalSpreads}`;
+          statusEl.textContent = `Sample Pages ${idx + 1}–${idx + 2} of ${total}`;
         } else {
           statusEl.textContent = `Sample Page ${idx + 1} of ${total}`;
         }
@@ -698,7 +692,8 @@
 
       if (badgeEl) {
         badgeEl.textContent = label;
-        badgeEl.style.background = color;
+        badgeEl.style.color = color;
+        badgeEl.style.background = '';
       }
       if (titleEl) titleEl.textContent = book.title || 'Book Preview';
       if (subEl) {
