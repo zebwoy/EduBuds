@@ -424,8 +424,22 @@ async function fetchCatalogue(url, timeoutMs) {
 
   let series = readCachedCatalogue() || [];
   let renderedJson = series.length > 0 ? JSON.stringify(series) : '';
-  const initialSeriesParam = new URLSearchParams(window.location.search).get('series');
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialSeriesParam = urlParams.get('series');
+  let pendingPreviewId = urlParams.get('preview');
   let activeId = resolveInitialId();
+
+  function tryOpenPendingPreview() {
+    if (!pendingPreviewId || !hasCatalogueUI || typeof window.openBookPreview !== 'function') return;
+    for (const s of series) {
+      const match = (s.books || []).find(b => b.id === pendingPreviewId);
+      if (match) {
+        pendingPreviewId = null;
+        window.openBookPreview(match, s);
+        return;
+      }
+    }
+  }
 
   function resolveInitialId() {
     return initialSeriesParam && series.some(s => s.id === initialSeriesParam) ? initialSeriesParam : 'all';
@@ -671,8 +685,12 @@ async function fetchCatalogue(url, timeoutMs) {
 
   /* ── Init ────────────────────────────────────────────── */
   if (hasCatalogueUI) {
-    if (series.length > 0) renderCatalogue();
-    else renderSkeletons();
+    if (series.length > 0) {
+      renderCatalogue();
+      tryOpenPendingPreview();
+    } else {
+      renderSkeletons();
+    }
 
     // Expose global series switcher for navigation on /books
     window.selectSeries = function (id) {
@@ -692,7 +710,9 @@ async function fetchCatalogue(url, timeoutMs) {
   updatePageFromSeries(series);
 
   // Background fetch live series & books from API/DB
-  syncProductsFromApi();
+  syncProductsFromApi().then(() => {
+    tryOpenPendingPreview();
+  });
 })();
 
 /* ── Approach Section: Tree of Growth & Pathway Synergy ──── */

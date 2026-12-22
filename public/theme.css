@@ -2911,6 +2911,32 @@ footer.site-footer {
   font-size: 11px;
 }
 
+.fb-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-mid);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.fb-copy-btn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.fb-copy-btn.is-copied {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-light);
+}
+
 .fb-close-btn {
   width: 36px;
   height: 36px;

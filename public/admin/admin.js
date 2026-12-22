@@ -4078,6 +4078,7 @@ const fbProgressPct = document.getElementById('fb-progress-pct');
 const fbProgressFill = document.getElementById('fb-progress-fill');
 const fbStoryboardGrid = document.getElementById('fb-storyboard-grid');
 const fbClearPagesBtn = document.getElementById('fb-clear-pages-btn');
+const fbCopyUrlBtn = document.getElementById('fb-copy-sample-url-btn');
 const fbTestBtn = document.getElementById('fb-test-btn');
 const fbResetBtn = document.getElementById('fb-reset-btn');
 const fbSaveBtn = document.getElementById('fb-save-btn');
@@ -4197,6 +4198,7 @@ function updateFlipbookParityUI() {
   const total = ordered.length;
   const showCover = isFlipbookShowCoverEnabled();
 
+  if (fbCopyUrlBtn) fbCopyUrlBtn.disabled = !state.fbStudioBookId;
   if (fbTestBtn) fbTestBtn.disabled = !state.fbStudioBookId;
   if (fbResetBtn) fbResetBtn.disabled = !state.fbStudioBookId || total === 0;
   if (fbSaveBtn) fbSaveBtn.disabled = !state.fbStudioBookId;
@@ -4930,6 +4932,19 @@ function initFlipbookStudio() {
 
   if (fbSaveBtn) {
     fbSaveBtn.addEventListener('click', () => saveFlipbookPages());
+  }
+
+  if (fbCopyUrlBtn) {
+    fbCopyUrlBtn.addEventListener('click', async () => {
+      if (!state.fbStudioBookId) return;
+      const shareUrl = `${window.location.origin}/books?preview=${encodeURIComponent(state.fbStudioBookId)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Sample link copied! Ready to paste on WhatsApp.', 'success');
+      } catch (_) {
+        showToast(`Sample URL: ${shareUrl}`, 'info');
+      }
+    });
   }
 
   if (fbTestBtn) {

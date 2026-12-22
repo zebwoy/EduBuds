@@ -315,6 +315,7 @@
     const prevBtn = document.getElementById('fb-prev-btn');
     const nextBtn = document.getElementById('fb-next-btn');
     const waBtn = document.getElementById('fb-modal-wa');
+    const copyLinkBtn = document.getElementById('fb-copy-link-btn');
     const closeBtn = document.getElementById('fb-close-btn');
     const backdrop = modal ? modal.querySelector('.fb-modal-backdrop') : null;
 
@@ -325,6 +326,25 @@
     let resizeTimer = null;
     let lastFocusedEl = null;
     let mountGeneration = 0;
+    let activeBookId = '';
+    let copyResetTimer = null;
+
+    function syncPreviewUrlParam(bookId) {
+      if (!window.history || typeof window.history.replaceState !== 'function') return;
+      try {
+        const url = new URL(window.location.href);
+        if (bookId) url.searchParams.set('preview', bookId);
+        else url.searchParams.delete('preview');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) {}
+    }
+
+    function setCopyButtonState(copied) {
+      if (!copyLinkBtn) return;
+      const label = copyLinkBtn.querySelector('.fb-copy-label');
+      copyLinkBtn.classList.toggle('is-copied', copied);
+      if (label) label.textContent = copied ? 'Copied ✓' : 'Copy Link';
+    }
     let pageImages = [];
 
     function loadPagesAround(idx) {
@@ -393,6 +413,9 @@
       document.body.style.overflow = '';
       destroyInstance();
       modal.hidden = true;
+      activeBookId = '';
+      syncPreviewUrlParam('');
+      setCopyButtonState(false);
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         lastFocusedEl.focus();
       }
@@ -521,6 +544,10 @@
     window.openBookPreview = function (book, series) {
       if (!book) return;
       lastFocusedEl = document.activeElement;
+      activeBookId = book.id || '';
+      syncPreviewUrlParam(activeBookId);
+      setCopyButtonState(false);
+      if (copyLinkBtn) copyLinkBtn.hidden = !activeBookId;
 
       const label = (series && series.label) || 'EduBuds';
       const color = (series && series.color) || '#0878c9';
@@ -585,6 +612,37 @@
 
     if (prevBtn) prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev('top'));
     if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', async () => {
+        if (!activeBookId) return;
+        const shareUrl = `${window.location.origin}/books?preview=${encodeURIComponent(activeBookId)}`;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        if (ok) {
+          setCopyButtonState(true);
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => setCopyButtonState(false), 2000);
+        }
+      });
+    }
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (backdrop) backdrop.addEventListener('click', closeModal);
 
