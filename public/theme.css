@@ -4135,6 +4135,30 @@ footer.site-footer {
     transform: none;
   }
 }
+
+/* ── Calligraphic Arabic Honorific Emblem (phone-safe) ─── */
+.eb-honorific {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+  font-weight: 700;
+  font-size: 0.88em;
+  line-height: 1.05;
+  letter-spacing: 0;
+  margin-inline-start: 0.35em;
+  padding: 0.06em 0.5em 0.14em;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.fb-switch-pill .eb-honorific {
+  font-size: 0.86em;
+  margin-inline-start: 0.28em;
+  padding: 0.02em 0.42em 0.1em;
+}
 .hero-sticker {
   position: absolute;
   inset: 0;

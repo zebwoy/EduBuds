@@ -21,6 +21,19 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatTitleHTML(rawTitle) {
+    const normalized = String(rawTitle || '')
+      .replace(/\uFD47/g, 'عليه السلام')
+      .replace(/\uFD49/g, 'عليهما السلام')
+      .replace(/\u0611/g, 'عليه السلام');
+    const escaped = escapeHTML(normalized);
+    return escaped.replace(
+      /(عليهما\s+السلام|عليهم\s+السلام|عليها\s+السلام|عليه\s+السلام|صلى\s+الله\s+عليه\s+وسلم|رضي\s+الله\s+عنها|رضي\s+الله\s+عنه|ﷺ)/g,
+      '<span class="eb-honorific" lang="ar" dir="rtl">$1</span>'
+    );
+  }
+  window.formatEduBudsTitleHTML = formatTitleHTML;
+
   function buildWhatsAppURL(message) {
     return `https://wa.me/${DEFAULT_WA_NUMBER}?text=${encodeURIComponent(
       message || 'Assalamu Alaikum! I would like to enquire about EduBuds books.'
@@ -503,11 +516,13 @@
       });
     }
 
-    function shortBookLabel(b) {
+    function shortBookLabel(b, useSubtitle) {
       const sub = (b.subtitle || '').trim();
-      if (/pre[-_\s]*primer\s*1/i.test(sub)) return 'PP1';
-      if (/pre[-_\s]*primer\s*2/i.test(sub)) return 'PP2';
-      if (sub && sub.length <= 22) return sub;
+      if (useSubtitle) {
+        if (/pre[-_\s]*primer\s*1/i.test(sub)) return 'PP1';
+        if (/pre[-_\s]*primer\s*2/i.test(sub)) return 'PP2';
+        if (sub && sub.length <= 22) return sub;
+      }
       return b.title || sub || 'Book';
     }
 
@@ -519,6 +534,9 @@
         bookSwitcher.hidden = true;
         return;
       }
+      const uniqueTitles = new Set(books.map((x) => (x.title || '').trim().toLowerCase()).filter(Boolean));
+      const uniqueSubs = new Set(books.map((x) => (x.subtitle || '').trim().toLowerCase()).filter(Boolean));
+      const useSubtitle = uniqueTitles.size <= 1 && uniqueSubs.size > 1;
       const accent = (series && series.color) || '#0878c9';
       bookSwitcher.style.setProperty('--fb-accent', accent);
       bookSwitcher.innerHTML = '';
@@ -526,7 +544,7 @@
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = `fb-switch-pill${b.id === book.id ? ' is-active' : ''}`;
-        pill.textContent = shortBookLabel(b);
+        pill.innerHTML = formatTitleHTML(shortBookLabel(b, useSubtitle));
         pill.title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''}`;
         pill.setAttribute('aria-current', b.id === book.id ? 'true' : 'false');
         pill.addEventListener('click', () => {
@@ -772,7 +790,7 @@
         badgeEl.style.color = accentColor;
         badgeEl.style.background = '';
       }
-      if (titleEl) titleEl.textContent = book.title || 'Book Preview';
+      if (titleEl) titleEl.innerHTML = formatTitleHTML(book.title || 'Book Preview');
       if (subEl) {
         subEl.textContent = book.subtitle || '';
         subEl.hidden = !book.subtitle;

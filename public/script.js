@@ -581,6 +581,9 @@ async function fetchCatalogue(url, timeoutMs) {
       ? `<div class="book-card-specs">${specParts.join('<span class="book-spec-divider" aria-hidden="true"></span>')}</div>`
       : '';
 
+    const titleHtml = typeof window.formatEduBudsTitleHTML === 'function'
+      ? window.formatEduBudsTitleHTML(book.title || '')
+      : book.title;
     card.innerHTML = `
       <div class="book-card-cover" role="button" tabindex="0" aria-label="Look inside ${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}">
         <img alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} ${coverImgAttrs(book.image, [480, 320, 640, 960], '(max-width: 480px) 92vw, (max-width: 900px) 46vw, 320px')}>
@@ -588,7 +591,7 @@ async function fetchCatalogue(url, timeoutMs) {
         <span class="book-cover-peek" aria-hidden="true">Look Inside</span>
       </div>
       <div class="book-card-body">
-        <div class="book-card-title">${book.title}</div>
+        <div class="book-card-title">${titleHtml}</div>
         ${book.subtitle ? `<div class="book-card-subtitle">${book.subtitle}</div>` : ''}
         <p class="book-card-desc">${book.description}</p>
         ${specsHtml}
