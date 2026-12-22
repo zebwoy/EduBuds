@@ -309,6 +309,7 @@
     const dialog = modal ? modal.querySelector('.fb-modal-dialog') : null;
     const modalBody = modal ? modal.querySelector('.fb-modal-body') : null;
     const stage = document.getElementById('flipbook-stage');
+    const titleGroup = modal ? modal.querySelector('.fb-modal-title-group') : null;
     const titleEl = document.getElementById('fb-modal-title');
     const subEl = document.getElementById('fb-modal-subtitle');
     const badgeEl = document.getElementById('fb-modal-badge');
@@ -438,7 +439,8 @@
       const sub = (b.subtitle || '').trim();
       if (/pre[-_\s]*primer\s*1/i.test(sub)) return 'PP1';
       if (/pre[-_\s]*primer\s*2/i.test(sub)) return 'PP2';
-      return sub || b.title || 'Book';
+      if (sub && sub.length <= 22) return sub;
+      return b.title || sub || 'Book';
     }
 
     function renderBookSwitcher(book, series) {
@@ -690,10 +692,14 @@
       const label = (series && series.label) || 'EduBuds';
       const color = (series && series.color) || '#0878c9';
 
+      const isYellowAccent = /^#?ff(c|d|e)/i.test(color) || /yellow/i.test(color);
+      const accentColor = isYellowAccent ? '#92400E' : color;
+      if (titleGroup) {
+        titleGroup.style.setProperty('--fb-accent', accentColor);
+      }
       if (badgeEl) {
         badgeEl.textContent = label;
-        const isYellowAccent = /^#?ff(c|d|e)/i.test(color) || /yellow/i.test(color);
-        badgeEl.style.color = isYellowAccent ? '#92400E' : color;
+        badgeEl.style.color = accentColor;
         badgeEl.style.background = '';
       }
       if (titleEl) titleEl.textContent = book.title || 'Book Preview';

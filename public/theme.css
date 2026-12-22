@@ -2828,8 +2828,10 @@ footer.site-footer {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
+  padding-left: 13px;
+  border-left: 3px solid var(--fb-accent, var(--blue));
 }
 
 .fb-modal-badge {
@@ -2852,7 +2854,8 @@ footer.site-footer {
 }
 
 .fb-modal-title {
-  font: 800 17.5px/1.18 var(--display);
+  font: 800 clamp(17.5px, 1.8vw, 20px)/1.16 var(--display);
+  letter-spacing: -0.02em;
   color: #1C1917;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   margin: 0;
@@ -2862,11 +2865,12 @@ footer.site-footer {
 }
 
 .fb-modal-subtitle {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-style: italic;
   color: #57534E;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
-  margin: 3px 0 0;
+  margin: 2px 0 0;
 }
 
 [data-theme="dark"] .fb-modal-header {
