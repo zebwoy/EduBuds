@@ -320,6 +320,9 @@
     const zoomBtn = document.getElementById('fb-zoom-btn');
     const fullscreenBtn = document.getElementById('fb-fullscreen-btn');
     const copyLinkBtn = document.getElementById('fb-copy-link-btn');
+    const bookSwitcher = document.getElementById('fb-book-switcher');
+    const thumbStrip = document.getElementById('fb-thumb-strip');
+    const thumbsBtn = document.getElementById('fb-thumbs-btn');
     const closeBtn = document.getElementById('fb-close-btn');
     const backdrop = modal ? modal.querySelector('.fb-modal-backdrop') : null;
 
@@ -432,6 +435,110 @@
       });
     }
 
+    function shortBookLabel(b) {
+      const sub = (b.subtitle || '').trim();
+      if (/pre[-_\s]*primer\s*1/i.test(sub)) return 'PP1';
+      if (/pre[-_\s]*primer\s*2/i.test(sub)) return 'PP2';
+      return sub || b.title || 'Book';
+    }
+
+    function renderBookSwitcher(book, series) {
+      if (!bookSwitcher) return;
+      const books = series && Array.isArray(series.books) ? series.books : [];
+      if (books.length <= 1) {
+        bookSwitcher.innerHTML = '';
+        bookSwitcher.hidden = true;
+        return;
+      }
+      const accent = (series && series.color) || '#0878c9';
+      bookSwitcher.style.setProperty('--fb-accent', accent);
+      bookSwitcher.innerHTML = '';
+      books.forEach((b) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `fb-switch-pill${b.id === book.id ? ' is-active' : ''}`;
+        pill.textContent = shortBookLabel(b);
+        pill.title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''}`;
+        pill.setAttribute('aria-current', b.id === book.id ? 'true' : 'false');
+        pill.addEventListener('click', () => {
+          if (b.id !== activeBookId) {
+            window.openBookPreview(b, series);
+          }
+        });
+        bookSwitcher.appendChild(pill);
+      });
+      bookSwitcher.hidden = false;
+      const activePill = bookSwitcher.querySelector('.fb-switch-pill.is-active');
+      if (activePill && typeof activePill.scrollIntoView === 'function') {
+        activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function renderThumbStrip(book, showCover) {
+      if (!thumbStrip) return;
+      thumbStrip.innerHTML = '';
+      const hasImages = Array.isArray(book.samplePages) && book.samplePages.length > 0;
+      const labels = hasImages
+        ? book.samplePages.map((url, idx) => ({
+            url,
+            label: showCover && idx === 0
+              ? 'Cover'
+              : showCover && idx === book.samplePages.length - 1
+                ? 'Back'
+                : String(idx + 1),
+          }))
+        : [
+            { label: showCover ? 'Cover' : '1' },
+            { label: '2' },
+            { label: '3' },
+            { label: '4' },
+            { label: '5' },
+            { label: showCover ? 'Back' : '6' },
+          ];
+
+      labels.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = item.url ? 'fb-thumb-item' : 'fb-thumb-item fb-thumb-item--text';
+        btn.dataset.pageIdx = String(idx);
+        btn.title = `Go to page ${idx + 1}`;
+        btn.innerHTML = item.url
+          ? `<img src="${escapeHTML(item.url)}" alt="Page ${idx + 1}" loading="lazy"><span>${escapeHTML(item.label)}</span>`
+          : `<span>${escapeHTML(item.label)}</span>`;
+        btn.addEventListener('click', () => {
+          if (!pageFlip) return;
+          loadPagesAround(idx);
+          try {
+            pageFlip.flip(idx);
+          } catch (_) {
+            try { pageFlip.turnToPage(idx); } catch (_) {}
+          }
+        });
+        thumbStrip.appendChild(btn);
+      });
+    }
+
+    function syncThumbHighlight(idx, total, orientation, showCover) {
+      if (!thumbStrip) return;
+      const isSpread =
+        orientation === 'landscape' &&
+        !(showCover && idx === 0) &&
+        !(showCover && idx >= total - 1);
+      const activeIndices = new Set([idx]);
+      if (isSpread && idx + 1 < total) activeIndices.add(idx + 1);
+
+      let firstActive = null;
+      thumbStrip.querySelectorAll('.fb-thumb-item').forEach((el) => {
+        const pIdx = parseInt(el.dataset.pageIdx, 10);
+        const on = activeIndices.has(pIdx);
+        el.classList.toggle('is-current', on);
+        if (on && !firstActive) firstActive = el;
+      });
+      if (!thumbStrip.hidden && firstActive && typeof firstActive.scrollIntoView === 'function') {
+        firstActive.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
     function updateControls() {
       if (!pageFlip) return;
       const idx = pageFlip.getCurrentPageIndex();
@@ -448,6 +555,8 @@
         stage.classList.toggle('fb-at-cover', showCover && isLandscape && idx === 0);
         stage.classList.toggle('fb-at-back', showCover && isLandscape && total > 1 && idx >= total - 1);
       }
+
+      syncThumbHighlight(idx, total, orientation, showCover);
 
       if (statusEl) {
         if (showCover && idx === 0) {
@@ -497,6 +606,14 @@
       activeBookId = '';
       syncPreviewUrlParam('');
       setCopyButtonState(false);
+      if (thumbStrip) {
+        thumbStrip.hidden = true;
+        thumbStrip.innerHTML = '';
+      }
+      if (thumbsBtn) {
+        thumbsBtn.setAttribute('aria-expanded', 'false');
+        thumbsBtn.classList.remove('is-active');
+      }
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         lastFocusedEl.focus();
       }
@@ -555,6 +672,7 @@
       }
 
       const showCover = window.__edubudsFlipbookShowCover !== false;
+      renderThumbStrip(book, showCover);
       let { fitW, fitH } = computeStagePageSize(ratio);
 
       const mountEl = document.createElement('div');
@@ -629,6 +747,7 @@
       syncPreviewUrlParam(activeBookId);
       setCopyButtonState(false);
       setZoom(1);
+      renderBookSwitcher(book, series);
       if (copyLinkBtn) copyLinkBtn.hidden = !activeBookId;
 
       const label = (series && series.label) || 'EduBuds';
@@ -696,6 +815,20 @@
     if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
     if (zoomBtn) zoomBtn.addEventListener('click', () => setZoom(zoomLevel > 1 ? 1 : 1.65));
     if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+    if (thumbsBtn && thumbStrip) {
+      thumbsBtn.addEventListener('click', () => {
+        const nextOpen = thumbStrip.hidden;
+        thumbStrip.hidden = !nextOpen;
+        thumbsBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        thumbsBtn.classList.toggle('is-active', nextOpen);
+        if (nextOpen) {
+          const current = thumbStrip.querySelector('.fb-thumb-item.is-current');
+          if (current && typeof current.scrollIntoView === 'function') {
+            current.scrollIntoView({ inline: 'center', block: 'nearest' });
+          }
+        }
+      });
+    }
 
     document.addEventListener('fullscreenchange', () => {
       if (!modal.hidden) {
