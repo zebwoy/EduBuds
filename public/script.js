@@ -1307,6 +1307,13 @@ function renderHeroFloatCards(seriesData) {
     window.__edubudsOrbitTween.kill();
     window.__edubudsOrbitTween = null;
   }
+  if (window.__edubudsOrbitCoreTweens && Array.isArray(window.__edubudsOrbitCoreTweens)) {
+    window.__edubudsOrbitCoreTweens.forEach(t => {
+      if (typeof gsap !== 'undefined') gsap.killTweensOf(t);
+      t.kill();
+    });
+    window.__edubudsOrbitCoreTweens = [];
+  }
 
   const ppcCover = document.getElementById('ppc-cover');
   const ppcDot = document.getElementById('ppc-dot');
@@ -1320,6 +1327,7 @@ function renderHeroFloatCards(seriesData) {
   let hideTimer = null;
   let activePlanet = null;
   let orbitTween = null;
+  const orbitCoreTweens = [];
 
   function pickFeaturedBook(s) {
     const books = Array.isArray(s.books) ? s.books : [];
@@ -1335,15 +1343,17 @@ function renderHeroFloatCards(seriesData) {
 
   function pauseOrbit() {
     container.classList.add('is-paused');
-    if (orbitTween && typeof gsap !== 'undefined') {
-      gsap.to(orbitTween, { timeScale: 0, duration: 0.35, ease: 'power2.out', overwrite: true });
+    if (typeof gsap !== 'undefined') {
+      if (orbitTween) gsap.to(orbitTween, { timeScale: 0, duration: 0.35, ease: 'power2.out', overwrite: true });
+      orbitCoreTweens.forEach(t => gsap.to(t, { timeScale: 0, duration: 0.35, ease: 'power2.out', overwrite: true }));
     }
   }
 
   function resumeOrbit() {
     container.classList.remove('is-paused');
-    if (orbitTween && typeof gsap !== 'undefined') {
-      gsap.to(orbitTween, { timeScale: 1, duration: 0.5, ease: 'power2.inOut', overwrite: true });
+    if (typeof gsap !== 'undefined') {
+      if (orbitTween) gsap.to(orbitTween, { timeScale: 1, duration: 0.5, ease: 'power2.inOut', overwrite: true });
+      orbitCoreTweens.forEach(t => gsap.to(t, { timeScale: 1, duration: 0.5, ease: 'power2.inOut', overwrite: true }));
     }
   }
 
@@ -1464,6 +1474,7 @@ function renderHeroFloatCards(seriesData) {
   const dismissHint = () => hint.classList.add('is-dismissed');
 
   const total = seriesData.length;
+  const slots = [];
   seriesData.forEach((s, idx) => {
     const angle = (360 / total) * idx - 35;
     const accent = s.color || '#0878c9';
@@ -1471,6 +1482,11 @@ function renderHeroFloatCards(seriesData) {
     const arm = document.createElement('div');
     arm.className = 'orbit-arm';
     arm.style.setProperty('--arm-angle', `${angle}deg`);
+
+    const slot = document.createElement('div');
+    slot.className = 'orbit-planet-slot';
+    slot.style.setProperty('--counter-start', `${-angle}deg`);
+    slots.push({ slot, angle });
 
     const planet = document.createElement('button');
     planet.type = 'button';
@@ -1522,7 +1538,8 @@ function renderHeroFloatCards(seriesData) {
       }
     });
 
-    arm.appendChild(planet);
+    slot.appendChild(planet);
+    arm.appendChild(slot);
     rotator.appendChild(arm);
   });
 
@@ -1555,8 +1572,38 @@ function renderHeroFloatCards(seriesData) {
       repeat: -1,
     });
     window.__edubudsOrbitTween = orbitTween;
+    slots.forEach(({ slot, angle }) => {
+      gsap.set(slot, { xPercent: -50, yPercent: -50, rotation: -angle });
+      const ct = gsap.to(slot, {
+        rotation: `-=${360}`,
+        duration: 34,
+        ease: 'none',
+        repeat: -1,
+      });
+      orbitCoreTweens.push(ct);
+    });
+    window.__edubudsOrbitCoreTweens = orbitCoreTweens;
   } else if (!prefersReduced) {
     rotator.classList.add('is-css-orbit');
+    slots.forEach(({ slot }) => slot.classList.add('is-css-counter'));
+  }
+
+  // Cohesive 3D parallax tilt for center medallion & orbiting orbs
+  if (heroVisual && !prefersReduced && !isTouchMode() && !heroVisual.dataset.tiltBound) {
+    heroVisual.dataset.tiltBound = 'true';
+    heroVisual.addEventListener('pointermove', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const rect = heroVisual.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      heroVisual.style.setProperty('--tilt-x', `${(-ny * 9).toFixed(2)}deg`);
+      heroVisual.style.setProperty('--tilt-y', `${(nx * 9).toFixed(2)}deg`);
+    });
+    heroVisual.addEventListener('pointerleave', () => {
+      heroVisual.style.setProperty('--tilt-x', '0deg');
+      heroVisual.style.setProperty('--tilt-y', '0deg');
+    });
   }
 }
 

@@ -173,7 +173,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap">
   <link rel="preload" href="/api/products" as="fetch" crossorigin>
-  <link rel="preload" href="/theme.css?v=2.8" as="style">
+  <link rel="preload" href="/theme.css?v=2.14" as="style">
   <link rel="preload" href="/assets/edubuds-logo.webp" as="image">
   <link rel="preload" href="/assets/illustrations/hero-family.webp" as="image" type="image/webp">
   <!-- Inline theme bootstrap: must run before CSS paints to avoid FOUC on dark-mode reload -->
@@ -184,7 +184,7 @@
       document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="/theme.css?v=2.8">
+  <link rel="stylesheet" href="/theme.css?v=2.14">
 </head>
 
 <body>
@@ -348,11 +348,6 @@
               <button type="button" class="hero-carousel-dot" data-slide="1" role="tab" aria-selected="false" aria-label="Islamic classroom learning"></button>
               <button type="button" class="hero-carousel-dot" data-slide="2" role="tab" aria-selected="false" aria-label="Father homeschooling his children"></button>
             </div>
-          </div>
-          <div class="hero-sticker" aria-hidden="true">
-            <span class="hero-sticker-word hs-learn">Learn</span>
-            <span class="hero-sticker-word hs-grow">Grow</span>
-            <span class="hero-sticker-word hs-shine">Shine</span>
           </div>
         </div>
 
@@ -1146,7 +1141,7 @@
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/MorphSVGPlugin.min.js" defer></script>
   <script src="/faq.js" defer></script>
-  <script src="/script.js?v=2.8" defer></script>
+  <script src="/script.js?v=2.12" defer></script>
 
   <!-- ── Dynamic Curve Swipe Transition Overlay (GSAP MorphSVG) ── -->
   <svg id="theme-curve-overlay" class="theme-curve-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"
