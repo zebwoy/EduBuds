@@ -4184,6 +4184,22 @@ html[data-theme="dark"] .eb-honorific-text,
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
 }
 
+.eb-honorific-glyph {
+  display: block;
+  width: 1.44em;
+  height: 0.9em;
+  background-color: color-mix(in srgb, currentColor 86%, transparent);
+  -webkit-mask: url('/assets/honorific-as.png') center / contain no-repeat;
+  mask: url('/assets/honorific-as.png') center / contain no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65));
+}
+
+html[data-theme="dark"] .eb-honorific-glyph,
+.fb-modal .eb-honorific-glyph {
+  background-color: rgba(255, 255, 255, 0.88);
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.55));
+}
+
 .fb-switch-pill .eb-honorific {
   width: 1.75em;
   height: 1.75em;
@@ -4193,6 +4209,11 @@ html[data-theme="dark"] .eb-honorific-text,
 
 .fb-switch-pill .eb-honorific-text {
   font-size: 0.44em;
+}
+
+.fb-switch-pill .eb-honorific-glyph {
+  width: 1.28em;
+  height: 0.8em;
 }
 .hero-sticker {
   position: absolute;
