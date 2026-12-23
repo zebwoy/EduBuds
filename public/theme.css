@@ -4077,13 +4077,13 @@ footer.site-footer {
   background:
     radial-gradient(
       circle at 28% 22%,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0.08) 28%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.06) 28%,
       transparent 58%
     );
   box-shadow:
-    inset 0 3px 8px rgba(255, 255, 255, 0.72),
-    inset 0 -10px 22px rgba(14, 36, 71, 0.12);
+    inset 0 3px 8px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 14px rgba(18, 59, 112, 0.06);
 }
 
 [data-theme="dark"] .hero-carousel-stage {
@@ -4096,7 +4096,7 @@ footer.site-footer {
 [data-theme="dark"] .hero-carousel-stage::after {
   box-shadow:
     inset 0 2px 6px rgba(255, 255, 255, 0.22),
-    inset 0 -12px 24px rgba(0, 0, 0, 0.35);
+    inset 0 -6px 14px rgba(18, 59, 112, 0.1);
 }
 
 @keyframes logo-float-3d {
@@ -5029,20 +5029,19 @@ html[data-theme="dark"] .eb-honorific-glyph,
   height: 100%;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.92);
   background:
     radial-gradient(
-      circle at 30% 24%,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(255, 255, 255, 0.28) 20%,
-      var(--planet-color, #0878c9) 56%,
-      color-mix(in srgb, var(--planet-color, #0878c9) 62%, #071426) 100%
+      circle at 34% 28%,
+      color-mix(in srgb, var(--planet-color, #0878c9) 45%, #ffffff) 0%,
+      var(--planet-color, #0878c9) 58%,
+      color-mix(in srgb, var(--planet-color, #0878c9) 86%, #123b70) 100%
     );
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--planet-color, #0878c9) 18%, transparent),
-    0 12px 22px -4px color-mix(in srgb, var(--planet-color, #0878c9) 42%, rgba(14, 36, 71, 0.36)),
-    inset 0 -4px 7px rgba(0, 0, 0, 0.26),
-    inset 0 2px 4px rgba(255, 255, 255, 0.65);
+    0 10px 20px -4px color-mix(in srgb, var(--planet-color, #0878c9) 42%, rgba(18, 59, 112, 0.28)),
+    inset 0 -3px 6px rgba(18, 59, 112, 0.14),
+    inset 0 2px 4px rgba(255, 255, 255, 0.55);
   color: #ffffff;
   cursor: pointer;
   pointer-events: auto;
@@ -5052,12 +5051,16 @@ html[data-theme="dark"] .eb-honorific-glyph,
 .orbit-planet::before {
   content: '';
   position: absolute;
-  top: 4px;
-  left: 7px;
-  width: 10px;
-  height: 6px;
+  top: 3px;
+  left: 5px;
+  width: 14px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.62);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0) 72%
+  );
   transform: rotate(-28deg);
   pointer-events: none;
 }
@@ -5133,9 +5136,9 @@ html[data-theme="dark"] .eb-honorific-glyph,
   transform: scale(1.24);
   box-shadow:
     0 0 0 6px color-mix(in srgb, var(--planet-color, #0878c9) 30%, transparent),
-    0 16px 28px -4px color-mix(in srgb, var(--planet-color, #0878c9) 50%, rgba(14, 36, 71, 0.44)),
-    inset 0 -4px 7px rgba(0, 0, 0, 0.26),
-    inset 0 2px 5px rgba(255, 255, 255, 0.72);
+    0 14px 26px -4px color-mix(in srgb, var(--planet-color, #0878c9) 50%, rgba(18, 59, 112, 0.34)),
+    inset 0 -3px 6px rgba(18, 59, 112, 0.14),
+    inset 0 2px 5px rgba(255, 255, 255, 0.65);
   outline: none;
 }
 
