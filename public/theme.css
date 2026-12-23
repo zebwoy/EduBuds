@@ -4136,28 +4136,63 @@ footer.site-footer {
   }
 }
 
-/* ── Calligraphic Arabic Honorific Emblem (phone-safe) ─── */
+/* ── Calligraphic Arabic Honorific Circular Debossed Stamp ─── */
 .eb-honorific {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 1.95em;
+  height: 1.95em;
+  margin-inline-start: 0.4em;
+  border-radius: 50%;
+  vertical-align: middle;
+  position: relative;
+  top: -0.06em;
+  flex-shrink: 0;
+  background: rgba(16, 46, 86, 0.045);
+  border: 1px solid rgba(16, 46, 86, 0.14);
+  box-shadow:
+    inset 0 1.5px 3px rgba(16, 46, 86, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.75);
+  text-align: center;
+  user-select: none;
+}
+
+.eb-honorific-text {
   font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
   font-weight: 700;
-  font-size: 0.88em;
-  line-height: 1.05;
+  font-size: 0.45em;
+  line-height: 0.92;
   letter-spacing: 0;
-  margin-inline-start: 0.35em;
-  padding: 0.06em 0.5em 0.14em;
-  border-radius: 999px;
-  background: color-mix(in srgb, currentColor 9%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  vertical-align: baseline;
-  white-space: nowrap;
+  color: color-mix(in srgb, currentColor 82%, transparent);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  display: block;
+}
+
+html[data-theme="dark"] .eb-honorific,
+.fb-modal .eb-honorific {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1.5px 3.5px rgba(0, 0, 0, 0.58),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme="dark"] .eb-honorific-text,
+.fb-modal .eb-honorific-text {
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
 }
 
 .fb-switch-pill .eb-honorific {
-  font-size: 0.86em;
-  margin-inline-start: 0.28em;
-  padding: 0.02em 0.42em 0.1em;
+  width: 1.75em;
+  height: 1.75em;
+  margin-inline-start: 0.35em;
+  top: -0.04em;
+}
+
+.fb-switch-pill .eb-honorific-text {
+  font-size: 0.44em;
 }
 .hero-sticker {
   position: absolute;

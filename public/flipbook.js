@@ -28,8 +28,13 @@
       .replace(/\u0611/g, 'عليه السلام');
     const escaped = escapeHTML(normalized);
     return escaped.replace(
-      /(عليهما\s+السلام|عليهم\s+السلام|عليها\s+السلام|عليه\s+السلام|صلى\s+الله\s+عليه\s+وسلم|رضي\s+الله\s+عنها|رضي\s+الله\s+عنه|ﷺ)/g,
-      '<span class="eb-honorific" lang="ar" dir="rtl">$1</span>'
+      /(عليهما|عليهم|عليها|عليه)\s+(السلام)|(صلى\s+الله\s+عليه\s+وسلم|ﷺ)|(رضي\s+الله\s+(?:عنها|عنه))/g,
+      (match, p1, p2, saw, ra) => {
+        if (p1 && p2) {
+          return `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${match}"><span class="eb-honorific-text">${p1}<br>${p2}</span></span>`;
+        }
+        return `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${match}"><span class="eb-honorific-text">${match}</span></span>`;
+      }
     );
   }
   window.formatEduBudsTitleHTML = formatTitleHTML;
