@@ -21,6 +21,22 @@
       .replace(/'/g, '&#39;');
   }
 
+  const HONORIFIC_ONLY_RE = /^(عليهما\s+السلام|عليهم\s+السلام|عليها\s+السلام|عليه\s+السلام|صلى\s+الله\s+عليه\s+وسلم|ﷺ|رضي\s+الله\s+(?:عنها|عنه))$/;
+  const HAS_HONORIFIC_RE = /(عليهما\s+السلام|عليهم\s+السلام|عليها\s+السلام|عليه\s+السلام|صلى\s+الله\s+عليه\s+وسلم|ﷺ|رضي\s+الله\s+(?:عنها|عنه)|\uFD47|\uFD49|\u0611)/;
+
+  function getBookDisplay(book) {
+    const rawTitle = String((book && book.title) || '').trim();
+    const rawSub = String((book && book.subtitle) || '').trim();
+    if (HONORIFIC_ONLY_RE.test(rawSub) && !HAS_HONORIFIC_RE.test(rawTitle)) {
+      return {
+        title: `${rawTitle} ${rawSub}`.trim(),
+        subtitle: ''
+      };
+    }
+    return { title: rawTitle, subtitle: rawSub };
+  }
+  window.getEduBudsBookDisplay = getBookDisplay;
+
   function formatTitleHTML(rawTitle) {
     const normalized = String(rawTitle || '')
       .replace(/\uFD47/g, 'عليه السلام')
@@ -525,13 +541,14 @@
     }
 
     function shortBookLabel(b, useSubtitle) {
-      const sub = (b.subtitle || '').trim();
+      const disp = getBookDisplay(b);
+      const sub = disp.subtitle;
       if (useSubtitle) {
         if (/pre[-_\s]*primer\s*1/i.test(sub)) return 'PP1';
         if (/pre[-_\s]*primer\s*2/i.test(sub)) return 'PP2';
         if (sub && sub.length <= 22) return sub;
       }
-      return b.title || sub || 'Book';
+      return disp.title || sub || 'Book';
     }
 
     function renderBookSwitcher(book, series) {
@@ -798,10 +815,11 @@
         badgeEl.style.color = accentColor;
         badgeEl.style.background = '';
       }
-      if (titleEl) titleEl.innerHTML = formatTitleHTML(book.title || 'Book Preview');
+      const disp = getBookDisplay(book);
+      if (titleEl) titleEl.innerHTML = formatTitleHTML(disp.title || 'Book Preview');
       if (subEl) {
-        subEl.textContent = book.subtitle || '';
-        subEl.hidden = !book.subtitle;
+        subEl.textContent = disp.subtitle || '';
+        subEl.hidden = !disp.subtitle;
       }
       activeWaUrl = buildWhatsAppURL(book.whatsappMessage);
       if (waBtn) {
