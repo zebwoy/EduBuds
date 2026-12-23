@@ -3232,18 +3232,6 @@ footer.site-footer {
   cursor: not-allowed;
 }
 
-.fb-nav-btn.is-order-cta {
-  background: #1ea952;
-  border-color: #1ea952;
-  color: #ffffff;
-}
-
-.fb-nav-btn.is-order-cta:hover {
-  background: #189245;
-  border-color: #189245;
-  color: #ffffff;
-}
-
 .fb-page-status {
   font-size: 12px;
   font-weight: 700;
@@ -5144,6 +5132,13 @@ html[data-theme="dark"] .eb-honorific-glyph,
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.fb-book-switcher.is-dragging,
+.fb-book-switcher.is-dragging .fb-switch-pill {
+  cursor: grabbing;
 }
 
 .fb-book-switcher::-webkit-scrollbar {

@@ -376,7 +376,6 @@
     let mountGeneration = 0;
     let activeBookId = '';
     let activeWaUrl = buildWhatsAppURL('');
-    let isAtLastSpread = false;
     let copyResetTimer = null;
     const ZOOM_STEPS = [1, 1.45, 2.05];
     let zoomStepIdx = 0;
@@ -602,21 +601,13 @@
 
       if (prevBtn) prevBtn.disabled = idx <= 0;
 
-      isAtLastSpread =
+      const isAtLastSpread =
         orientation === 'landscape'
           ? (showCover ? idx >= total - 1 : idx + 2 >= total)
           : idx >= total - 1;
 
       if (nextBtn) {
-        nextBtn.disabled = false;
-        nextBtn.classList.toggle('is-order-cta', isAtLastSpread);
-        const nextLbl = nextBtn.querySelector('.fb-nav-label');
-        if (nextLbl) nextLbl.textContent = isAtLastSpread ? 'Order Book' : 'Next';
-        else nextBtn.textContent = isAtLastSpread ? 'Order Book →' : 'Next →';
-        nextBtn.setAttribute(
-          'aria-label',
-          isAtLastSpread ? 'Order the full book on WhatsApp' : 'Next page'
-        );
+        nextBtn.disabled = isAtLastSpread;
       }
 
       if (stage) {
@@ -847,14 +838,48 @@
     };
 
     if (prevBtn) prevBtn.addEventListener('click', () => pageFlip && pageFlip.flipPrev('top'));
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (isAtLastSpread) {
-          window.open(activeWaUrl, '_blank', 'noopener,noreferrer');
-          return;
-        }
-        if (pageFlip) pageFlip.flipNext('top');
+    if (nextBtn) nextBtn.addEventListener('click', () => pageFlip && pageFlip.flipNext('top'));
+
+    if (bookSwitcher) {
+      let isDragging = false;
+      let hasDragged = false;
+      let dragStartX = 0;
+      let dragStartScrollLeft = 0;
+
+      bookSwitcher.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        hasDragged = false;
+        dragStartX = e.clientX;
+        dragStartScrollLeft = bookSwitcher.scrollLeft;
+        bookSwitcher.classList.add('is-dragging');
       });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - dragStartX;
+        if (Math.abs(deltaX) > 5) hasDragged = true;
+        if (hasDragged) {
+          bookSwitcher.scrollLeft = dragStartScrollLeft - deltaX;
+        }
+      });
+
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        bookSwitcher.classList.remove('is-dragging');
+      };
+
+      window.addEventListener('mouseup', stopDrag);
+      window.addEventListener('blur', stopDrag);
+
+      bookSwitcher.addEventListener('click', (e) => {
+        if (hasDragged) {
+          e.preventDefault();
+          e.stopPropagation();
+          hasDragged = false;
+        }
+      }, true);
     }
     if (zoomBtn) zoomBtn.addEventListener('click', cycleZoom);
     if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
