@@ -4194,6 +4194,13 @@ html[data-theme="dark"] .eb-honorific-text,
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65));
 }
 
+.eb-honorific-glyph--asma {
+  width: 1.48em;
+  height: 0.92em;
+  -webkit-mask-image: url('/assets/honorific-asma.png');
+  mask-image: url('/assets/honorific-asma.png');
+}
+
 html[data-theme="dark"] .eb-honorific-glyph,
 .fb-modal .eb-honorific-glyph {
   background-color: rgba(255, 255, 255, 0.88);

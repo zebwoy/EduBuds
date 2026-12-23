@@ -49,6 +49,9 @@
         if (p1 === 'عليه' && p2 === 'السلام') {
           return `<span class="eb-honorific eb-honorific--as" role="img" aria-label="${match}"><span class="eb-honorific-glyph" aria-hidden="true"></span></span>`;
         }
+        if (p1 === 'عليهما' && p2 === 'السلام') {
+          return `<span class="eb-honorific eb-honorific--asma" role="img" aria-label="${match}"><span class="eb-honorific-glyph eb-honorific-glyph--asma" aria-hidden="true"></span></span>`;
+        }
         if (p1 && p2) {
           return `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${match}"><span class="eb-honorific-text">${p1}<br>${p2}</span></span>`;
         }
