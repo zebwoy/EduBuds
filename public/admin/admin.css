@@ -5053,10 +5053,48 @@ body.drawer-locked {
 .bulk-fb-mini-card.role-front .bulk-fb-mini-role { color: #38bdf8; }
 .bulk-fb-mini-card.role-back .bulk-fb-mini-role { color: #4ade80; }
 
-/* ── Bulk Specs Editor Modal ── */
+/* ── Bulk Entry Editor Modal ── */
 .bulk-specs-box {
-  max-width: 920px;
-  width: 94vw;
+  max-width: 1080px;
+  width: 95vw;
+}
+
+.bulk-entry-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bulk-entry-series-select {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-mid);
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  min-width: 180px;
+}
+
+.bulk-spec-textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-mid);
+  background: var(--bg-surface-elevated);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.81rem;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.bulk-spec-textarea:focus {
+  outline: none;
+  border-color: var(--brand-blue-light);
 }
 
 .bulk-specs-body {
@@ -5109,8 +5147,8 @@ body.drawer-locked {
 }
 
 .bulk-specs-table-wrap {
-  max-height: 52vh;
-  overflow-y: auto;
+  max-height: 50vh;
+  overflow: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-base);

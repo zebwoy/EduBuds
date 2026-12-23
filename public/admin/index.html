@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=2.15">
+  <link rel="stylesheet" href="/admin/admin.css?v=2.16">
 </head>
 <body class="cms-body">
 
@@ -459,9 +459,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>⚡ Link Cloud Covers</span>
               </button>
-              <button id="open-bulk-specs-btn" class="btn btn-secondary" title="Bulk edit dimensions &amp; page counts across all books">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M6 6v4M10 6v2M14 6v4M18 6v2"/></svg>
-                <span>Bulk Specs</span>
+              <button id="open-bulk-specs-btn" class="btn btn-secondary" title="Bulk edit titles, descriptions, dimensions, pages, tags, and more across all books">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                <span>Bulk Entry</span>
               </button>
               <button id="manage-series-btn" class="btn btn-secondary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
@@ -1792,37 +1792,60 @@
     </div>
   </div>
 
-  <!-- ── MODAL: BULK SPECS EDITOR (DIMENSIONS & PAGES) ───────── -->
+  <!-- ── MODAL: BULK ENTRY EDITOR (ALL BOOK FIELDS) ───────────── -->
   <div id="bulk-specs-modal" class="cms-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-specs-title">
     <div class="cms-modal-box modal-xl bulk-specs-box">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h3 id="bulk-specs-title">Bulk Edit Dimensions &amp; Pages</h3>
-          <p class="modal-subtitle">Apply shared dimensions to an entire series in 1 click, then Tab through individual page counts.</p>
+          <h3 id="bulk-specs-title">Bulk Entry Editor</h3>
+          <p class="modal-subtitle">Edit any field across all books in one place — switch views freely and save everything in a single batch.</p>
         </div>
         <button type="button" class="modal-close-btn" data-close-modal="bulk-specs-modal" aria-label="Close modal">&times;</button>
       </div>
 
       <div class="bulk-specs-body">
-        <!-- Series Quick-Fill Dimensions Bar -->
+        <!-- View Mode Tabs + Series Filter -->
+        <div class="bulk-entry-toolbar">
+          <div id="bulk-entry-view-pills" class="filter-pills">
+            <button type="button" class="filter-pill active" data-bulk-view="specs">Dimensions &amp; Pages</button>
+            <button type="button" class="filter-pill" data-bulk-view="titles">Titles &amp; Subtitles</button>
+            <button type="button" class="filter-pill" data-bulk-view="descriptions">Descriptions</button>
+            <button type="button" class="filter-pill" data-bulk-view="tags">Tags</button>
+            <button type="button" class="filter-pill" data-bulk-view="whatsapp">WhatsApp</button>
+            <button type="button" class="filter-pill" data-bulk-view="status">Status</button>
+            <button type="button" class="filter-pill" data-bulk-view="all">All Fields</button>
+          </div>
+          <select id="bulk-specs-series-filter" class="bulk-entry-series-select" aria-label="Filter by series">
+            <option value="all">All Series</option>
+          </select>
+        </div>
+
+        <!-- Series Quick-Fill Bar (Any Field) -->
         <div class="bulk-specs-quickfill">
           <div class="bulk-specs-quickfill-label">
-            <strong>Series Dimensions Quick-Fill</strong>
-            <span>Books in the same series usually share dimensions — apply once, keep page counts untouched.</span>
+            <strong>Quick-Fill to Filtered Series</strong>
+            <span>Apply a shared value to all currently filtered books without touching other fields.</span>
           </div>
           <div class="bulk-specs-quickfill-controls">
-            <select id="bulk-specs-series-filter" aria-label="Filter and target series">
-              <option value="all">All Series</option>
+            <select id="bulk-entry-quickfill-field" aria-label="Field to quick-fill">
+              <option value="dimensions">Dimensions</option>
+              <option value="pageCount">Pages</option>
+              <option value="title">Title</option>
+              <option value="subtitle">Subtitle</option>
+              <option value="description">Description</option>
+              <option value="tags">Tags (comma-separated)</option>
+              <option value="whatsappMessage">WhatsApp Message</option>
+              <option value="isPublished">Publish Status (true / false)</option>
             </select>
-            <input type="text" id="bulk-specs-dim-fill" placeholder="e.g. 17 x 24 cm">
-            <button type="button" id="bulk-specs-apply-dim-btn" class="btn btn-secondary btn-sm">Apply Dimensions</button>
+            <input type="text" id="bulk-specs-dim-fill" placeholder="Enter value to apply...">
+            <button type="button" id="bulk-specs-apply-dim-btn" class="btn btn-secondary btn-sm">Apply to Series</button>
           </div>
         </div>
 
         <!-- Inline Tab-Through Table -->
         <div class="bulk-specs-table-wrap">
           <table class="bulk-specs-table">
-            <thead>
+            <thead id="bulk-specs-thead">
               <tr>
                 <th>Book</th>
                 <th style="width:210px;">Dimensions</th>
@@ -1872,6 +1895,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/vendor/page-flip.browser.js"></script>
-  <script src="/admin/admin.js?v=2.24"></script>
+  <script src="/admin/admin.js?v=2.25"></script>
 </body>
 </html>
