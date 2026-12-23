@@ -4137,17 +4137,21 @@ footer.site-footer {
 }
 
 /* ── Calligraphic Arabic Honorific Circular Debossed Stamp ─── */
+.eb-honorific-keep {
+  white-space: nowrap;
+}
+
 .eb-honorific {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.95em;
-  height: 1.95em;
-  margin-inline-start: 0.4em;
+  width: 1.82em;
+  height: 1.82em;
+  margin-inline-start: 0.36em;
   border-radius: 50%;
   vertical-align: middle;
   position: relative;
-  top: -0.06em;
+  top: -0.05em;
   flex-shrink: 0;
   background: rgba(16, 46, 86, 0.045);
   border: 1px solid rgba(16, 46, 86, 0.14);

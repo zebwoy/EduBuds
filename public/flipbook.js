@@ -44,18 +44,21 @@
       .replace(/\u0611/g, 'عليه السلام');
     const escaped = escapeHTML(normalized);
     return escaped.replace(
-      /(عليهما|عليهم|عليها|عليه)\s+(السلام)|(صلى\s+الله\s+عليه\s+وسلم|ﷺ)|(رضي\s+الله\s+(?:عنها|عنه))/g,
-      (match, p1, p2) => {
+      /(\S+\s+)?(?:(عليهما|عليهم|عليها|عليه)\s+(السلام)|(صلى\s+الله\s+عليه\s+وسلم|ﷺ)|(رضي\s+الله\s+(?:عنها|عنه)))/g,
+      (match, prevWord, p1, p2) => {
+        const prefix = prevWord ? prevWord.trimEnd() : '';
+        let badge = '';
         if (p1 === 'عليه' && p2 === 'السلام') {
-          return `<span class="eb-honorific eb-honorific--as" role="img" aria-label="${match}"><span class="eb-honorific-glyph" aria-hidden="true"></span></span>`;
+          badge = `<span class="eb-honorific eb-honorific--as" role="img" aria-label="عليه السلام"><span class="eb-honorific-glyph" aria-hidden="true"></span></span>`;
+        } else if (p1 === 'عليهما' && p2 === 'السلام') {
+          badge = `<span class="eb-honorific eb-honorific--asma" role="img" aria-label="عليهما السلام"><span class="eb-honorific-glyph eb-honorific-glyph--asma" aria-hidden="true"></span></span>`;
+        } else if (p1 && p2) {
+          badge = `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${p1} ${p2}"><span class="eb-honorific-text">${p1}<br>${p2}</span></span>`;
+        } else {
+          const textOnly = prevWord ? match.slice(prevWord.length) : match;
+          badge = `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${textOnly}"><span class="eb-honorific-text">${textOnly}</span></span>`;
         }
-        if (p1 === 'عليهما' && p2 === 'السلام') {
-          return `<span class="eb-honorific eb-honorific--asma" role="img" aria-label="${match}"><span class="eb-honorific-glyph eb-honorific-glyph--asma" aria-hidden="true"></span></span>`;
-        }
-        if (p1 && p2) {
-          return `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${match}"><span class="eb-honorific-text">${p1}<br>${p2}</span></span>`;
-        }
-        return `<span class="eb-honorific" lang="ar" dir="rtl" aria-label="${match}"><span class="eb-honorific-text">${match}</span></span>`;
+        return prefix ? `<span class="eb-honorific-keep">${prefix}${badge}</span>` : badge;
       }
     );
   }
