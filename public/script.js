@@ -587,6 +587,7 @@ async function fetchCatalogue(url, timeoutMs) {
     const titleHtml = typeof window.formatEduBudsTitleHTML === 'function'
       ? window.formatEduBudsTitleHTML(disp.title)
       : disp.title;
+    const isCompactTitle = disp.title.length >= 28;
     card.innerHTML = `
       <div class="book-card-cover" role="button" tabindex="0" aria-label="Look inside ${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}">
         <img alt="${book.title}${book.subtitle ? ' — ' + book.subtitle : ''}" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} ${coverImgAttrs(book.image, [480, 320, 640, 960], '(max-width: 480px) 92vw, (max-width: 900px) 46vw, 320px')}>
@@ -594,7 +595,7 @@ async function fetchCatalogue(url, timeoutMs) {
         <span class="book-cover-peek" aria-hidden="true">Look Inside</span>
       </div>
       <div class="book-card-body">
-        <div class="book-card-title">${titleHtml}</div>
+        <div class="book-card-title${isCompactTitle ? ' is-compact' : ''}">${titleHtml}</div>
         ${disp.subtitle ? `<div class="book-card-subtitle">${disp.subtitle}</div>` : ''}
         <p class="book-card-desc">${book.description}</p>
         ${specsHtml}
