@@ -4377,17 +4377,65 @@ html[data-theme="dark"] .eb-honorific-glyph,
   gap: 6%;
   align-items: center;
 }
-.story-art { margin: 0; position: relative; }
-.story-art img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-xl);
+.story-art {
+  margin: 0;
+  position: relative;
+  perspective: 1100px;
 }
+
+.story-carousel-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 747;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: #0d2a52;
+  border: 5px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 28px 58px -16px rgba(4, 16, 36, 0.52),
+    0 12px 24px -10px rgba(4, 16, 36, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  transform:
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    translateZ(14px);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  will-change: transform;
+}
+
+.story-carousel-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 22% 18%,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.05) 32%,
+      transparent 60%
+    );
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.35),
+    inset 0 -10px 22px rgba(4, 16, 36, 0.22);
+}
+
+.story-carousel-stage .hero-carousel-slide {
+  object-fit: cover;
+}
+
+.story-carousel-dots {
+  bottom: 14px;
+}
+
 .story-caption {
   position: absolute;
-  left: 18px; bottom: 18px; right: 18px;
+  left: 18px;
+  top: 18px;
+  z-index: 4;
   width: fit-content;
   max-width: calc(100% - 36px);
   background: rgba(255,255,255,0.94);
@@ -4396,6 +4444,23 @@ html[data-theme="dark"] .eb-honorific-glyph,
   padding: 10px 16px;
   border-radius: var(--r-md);
   box-shadow: var(--shadow-md);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.story-caption.is-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .story-caption {
+    left: 12px;
+    top: 12px;
+    max-width: calc(100% - 24px);
+    font-size: 12.5px;
+    padding: 8px 12px;
+  }
 }
 .story-copy .eyebrow { color: rgba(255,255,255,0.55); }
 [data-theme="dark"] .story-copy .eyebrow { color: var(--muted); }

@@ -2144,67 +2144,108 @@ function renderBooksMegaPopover(seriesData) {
 })();
 
 /* ----------------------------------------------------------
-   Hero Circular Illustration Carousel
+   Circular & Editorial Illustration Carousels (Hero + Story)
    ---------------------------------------------------------- */
-(function initHeroCarousel() {
-  const stage = document.getElementById('hero-carousel');
-  if (!stage) return;
-
-  const slides = Array.from(stage.querySelectorAll('.hero-carousel-slide'));
-  const dots = Array.from(stage.querySelectorAll('.hero-carousel-dot'));
-  if (slides.length < 2) return;
-
-  let current = 0;
-  let timerId = null;
-  let isHovered = false;
+(function initIllustrationCarousels() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const visualWrap = stage.closest('.hero-visual');
-  const orbitEl = document.getElementById('hero-float-cards');
+  const isTouchDevice = () => window.matchMedia('(hover: none)').matches || window.innerWidth <= 760;
 
-  const goTo = (index) => {
-    const next = (index + slides.length) % slides.length;
-    if (next === current) return;
-    slides[current].classList.remove('is-active');
-    if (dots[current]) {
-      dots[current].classList.remove('is-active');
-      dots[current].setAttribute('aria-selected', 'false');
-    }
-    current = next;
-    slides[current].classList.add('is-active');
-    if (dots[current]) {
-      dots[current].classList.add('is-active');
-      dots[current].setAttribute('aria-selected', 'true');
-    }
-  };
+  function setupCarousel(stageId, options = {}) {
+    const stage = document.getElementById(stageId);
+    if (!stage) return;
 
-  const stopAuto = () => {
-    if (timerId !== null) {
-      clearInterval(timerId);
-      timerId = null;
-    }
-  };
+    const slides = Array.from(stage.querySelectorAll('.hero-carousel-slide'));
+    const dots = Array.from(stage.querySelectorAll('.hero-carousel-dot'));
+    if (slides.length < 2) return;
 
-  const startAuto = () => {
-    if (reducedMotion || timerId !== null) return;
-    timerId = setInterval(() => {
-      if (isHovered || document.hidden) return;
-      if (orbitEl && orbitEl.classList.contains('is-paused')) return;
-      goTo(current + 1);
-    }, 5500);
-  };
+    let current = 0;
+    let timerId = null;
+    let isHovered = false;
+    const hoverTarget = options.hoverSelector ? stage.closest(options.hoverSelector) : stage;
+    const orbitEl = options.orbitEl || null;
 
-  dots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => {
-      goTo(idx);
-      stopAuto();
-      startAuto();
+    const goTo = (index) => {
+      const next = (index + slides.length) % slides.length;
+      if (next === current) return;
+      slides[current].classList.remove('is-active');
+      if (dots[current]) {
+        dots[current].classList.remove('is-active');
+        dots[current].setAttribute('aria-selected', 'false');
+      }
+      current = next;
+      slides[current].classList.add('is-active');
+      if (dots[current]) {
+        dots[current].classList.add('is-active');
+        dots[current].setAttribute('aria-selected', 'true');
+      }
+      if (typeof options.onSlideChange === 'function') {
+        options.onSlideChange(current);
+      }
+    };
+
+    const stopAuto = () => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const startAuto = () => {
+      if (reducedMotion || timerId !== null) return;
+      timerId = setInterval(() => {
+        if (isHovered || document.hidden) return;
+        if (orbitEl && orbitEl.classList.contains('is-paused')) return;
+        goTo(current + 1);
+      }, options.intervalMs || 5500);
+    };
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        goTo(idx);
+        stopAuto();
+        startAuto();
+      });
     });
-  });
 
-  if (visualWrap) {
-    visualWrap.addEventListener('mouseenter', () => { isHovered = true; });
-    visualWrap.addEventListener('mouseleave', () => { isHovered = false; });
+    if (hoverTarget) {
+      hoverTarget.addEventListener('mouseenter', () => { isHovered = true; });
+      hoverTarget.addEventListener('mouseleave', () => { isHovered = false; });
+    }
+
+    if (options.enableTilt && !reducedMotion && !isTouchDevice() && !stage.dataset.tiltBound) {
+      stage.dataset.tiltBound = 'true';
+      const tiltTarget = hoverTarget || stage;
+      tiltTarget.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const rect = tiltTarget.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        stage.style.setProperty('--tilt-x', `${(-ny * 6.5).toFixed(2)}deg`);
+        stage.style.setProperty('--tilt-y', `${(nx * 6.5).toFixed(2)}deg`);
+      });
+      tiltTarget.addEventListener('pointerleave', () => {
+        stage.style.setProperty('--tilt-x', '0deg');
+        stage.style.setProperty('--tilt-y', '0deg');
+      });
+    }
+
+    startAuto();
   }
 
-  startAuto();
+  setupCarousel('hero-carousel', {
+    hoverSelector: '.hero-visual',
+    orbitEl: document.getElementById('hero-float-cards'),
+    intervalMs: 5500,
+  });
+
+  const storyCaption = document.getElementById('story-carousel-caption');
+  setupCarousel('story-carousel', {
+    hoverSelector: '.story-art',
+    intervalMs: 6000,
+    enableTilt: true,
+    onSlideChange: (idx) => {
+      if (storyCaption) storyCaption.classList.toggle('is-hidden', idx !== 0);
+    },
+  });
 })();
