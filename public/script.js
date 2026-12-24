@@ -2263,8 +2263,15 @@ function renderBooksMegaPopover(seriesData) {
     }
   };
 
-  if (window.location.hash === '#top') {
-    cleanUrl();
+  if (window.location.hash) {
+    const initialHash = decodeURIComponent(window.location.hash.slice(1));
+    window.addEventListener('load', () => {
+      if (initialHash && initialHash !== 'top') {
+        const target = document.getElementById(initialHash);
+        if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+      cleanUrl();
+    }, { once: true });
   }
 
   document.addEventListener('click', (e) => {
