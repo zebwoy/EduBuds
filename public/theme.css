@@ -956,9 +956,17 @@ em { font-style: normal; color: var(--green); }
   box-shadow: 0 4px 14px rgba(18,59,112,0.25);
 }
 
-[data-theme="dark"] .filter-tab.active {
+[data-theme="dark"] .filter-tab:hover {
+  border-color: var(--blue);
+  color: #fff;
+  background: rgba(8, 120, 201, 0.14);
+}
+
+[data-theme="dark"] .filter-tab.active,
+[data-theme="dark"] .filter-tab.active:hover {
   background: var(--blue);
   border-color: var(--blue);
+  color: #fff;
 }
 
 /* Series label */
