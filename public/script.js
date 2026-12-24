@@ -2249,3 +2249,57 @@ function renderBooksMegaPopover(seriesData) {
     },
   });
 })();
+
+/* ----------------------------------------------------------
+   Clean-URL Smooth Anchor Navigation (hides #hash in address bar)
+   ---------------------------------------------------------- */
+(function initCleanAnchorNavigation() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior = reducedMotion ? 'auto' : 'smooth';
+
+  const cleanUrl = () => {
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
+  if (window.location.hash === '#top') {
+    cleanUrl();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref.includes('#')) return;
+
+    let url;
+    try {
+      url = new URL(link.href, window.location.href);
+    } catch (_) {
+      return;
+    }
+
+    const sameOrigin = url.origin === window.location.origin;
+    const normPath = (p) => (p.replace(/\/+$/, '') || '/');
+    const samePage = normPath(url.pathname) === normPath(window.location.pathname) && url.search === window.location.search;
+    if (!sameOrigin || !samePage) return;
+
+    const hashId = decodeURIComponent(url.hash.slice(1));
+    if (!hashId || hashId === 'top') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: scrollBehavior });
+      cleanUrl();
+      return;
+    }
+
+    const target = document.getElementById(hashId);
+    if (!target) return;
+
+    e.preventDefault();
+    target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    cleanUrl();
+  });
+})();
