@@ -33,7 +33,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 1)\". Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 0
+          "order_index": 0,
+          "price": "120"
         },
         {
           "id": "is-grade-pp2",
@@ -59,7 +60,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Pre-Primer 2)\". Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 1
+          "order_index": 1,
+          "price": "120"
         },
         {
           "id": "is-grade-1",
@@ -95,7 +97,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 1 book. Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 2
+          "order_index": 2,
+          "price": "240"
         },
         {
           "id": "is-grade-2",
@@ -135,7 +138,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 2 book. Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 3
+          "order_index": 3,
+          "price": "240"
         },
         {
           "id": "is-grade-3",
@@ -182,7 +186,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 3 book. Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 4
+          "order_index": 4,
+          "price": "240"
         },
         {
           "id": "is-grade-4",
@@ -210,7 +215,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds Islamic Studies Grade 4 book. Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 5
+          "order_index": 5,
+          "price": "260"
         },
         {
           "id": "is-grade-5",
@@ -250,7 +256,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 5)\". Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 6
+          "order_index": 6,
+          "price": "300"
         },
         {
           "id": "is-grade-6",
@@ -294,7 +301,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 6)\". Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 7
+          "order_index": 7,
+          "price": "300"
         },
         {
           "id": "is-grade-7",
@@ -340,7 +348,8 @@
           ],
           "whatsappMessage": "Assalamu Alaikum! I am interested in ordering the EduBuds \"Islamic Studies (Grade 7)\". Could you please share details on pricing, availability, and how to place an order?",
           "is_published": true,
-          "order_index": 8
+          "order_index": 8,
+          "price": "300"
         }
       ]
     },
