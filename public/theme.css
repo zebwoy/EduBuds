@@ -1115,12 +1115,12 @@ em { font-style: normal; color: var(--green); }
 .book-card-specs {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-evenly;
   flex-wrap: nowrap;
-  gap: 7px;
+  gap: 6px;
   margin-top: 14px;
   margin-bottom: 8px;
-  padding: 8px 8px;
+  padding: 8px 10px;
   border-radius: 12px;
   background: rgba(8, 120, 201, 0.045);
   border: 1px solid rgba(18, 59, 112, 0.09);
