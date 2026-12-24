@@ -120,6 +120,7 @@ const bookFieldTags = document.getElementById('book-field-tags');
 const bookFieldOrder = document.getElementById('book-field-order');
 const bookFieldDimensions = document.getElementById('book-field-dimensions');
 const bookFieldPages = document.getElementById('book-field-pages');
+const bookFieldPrice = document.getElementById('book-field-price');
 const bookFieldDesc = document.getElementById('book-field-desc');
 const bookFieldWa = document.getElementById('book-field-wa');
 const bookFieldPublished = document.getElementById('book-field-published');
@@ -1621,6 +1622,9 @@ function duplicateFromBook(sourceBookId) {
   if (bookFieldPages) {
     bookFieldPages.value = sourceBook.pageCount || sourceBook.page_count || '';
   }
+  if (bookFieldPrice) {
+    bookFieldPrice.value = sourceBook.price || '';
+  }
 
   // Cover image: retain source cover as visual starter
   const sourceImage = sourceBook.image || '/assets/placeholder-cover.svg';
@@ -1704,6 +1708,7 @@ function openBookModal(mode = 'create', bookId = null) {
     bookFieldOrder.value = book.orderIndex ?? book.order_index ?? 0;
     if (bookFieldDimensions) bookFieldDimensions.value = book.dimensions || '';
     if (bookFieldPages) bookFieldPages.value = book.pageCount || book.page_count || '';
+    if (bookFieldPrice) bookFieldPrice.value = book.price || '';
     bookFieldDesc.value = book.description || '';
     bookFieldWa.value = book.whatsappMessage || book.whatsapp_message || '';
     bookFieldPublished.checked = Boolean(book.isPublished);
@@ -1734,6 +1739,7 @@ function openBookModal(mode = 'create', bookId = null) {
     const seriesDefaultDim = sBooks.find(b => (b.dimensions || '').trim())?.dimensions || '';
     if (bookFieldDimensions) bookFieldDimensions.value = seriesDefaultDim;
     if (bookFieldPages) bookFieldPages.value = '';
+    if (bookFieldPrice) bookFieldPrice.value = '';
     bookFieldImage.value = '/assets/placeholder-cover.svg';
     updateCoverPreview('/assets/placeholder-cover.svg');
 
@@ -1907,6 +1913,7 @@ if (bookModalForm) {
       orderIndex: parseInt(bookFieldOrder.value, 10) || 0,
       dimensions: bookFieldDimensions ? bookFieldDimensions.value.trim() : '',
       pageCount: bookFieldPages ? bookFieldPages.value.trim() : '',
+      price: bookFieldPrice ? bookFieldPrice.value.trim() : '',
       description: bookFieldDesc.value.trim(),
       whatsappMessage: bookFieldWa.value.trim(),
       isPublished: bookFieldPublished.checked,
@@ -5373,6 +5380,7 @@ function bookToDraft(b) {
     subtitle: b.subtitle || '',
     dimensions: b.dimensions || '',
     pageCount: String(b.pageCount ?? b.page_count ?? ''),
+    price: String(b.price ?? ''),
     description: b.description || '',
     tags: Array.isArray(b.tags) ? b.tags.join(', ') : (b.tags || ''),
     whatsappMessage: b.whatsappMessage || b.whatsapp_message || '',
@@ -5388,6 +5396,7 @@ function isDraftRowDirty(book, draft) {
     draft.subtitle.trim() !== orig.subtitle.trim() ||
     draft.dimensions.trim() !== orig.dimensions.trim() ||
     draft.pageCount.trim() !== orig.pageCount.trim() ||
+    draft.price.trim() !== orig.price.trim() ||
     draft.description.trim() !== orig.description.trim() ||
     draft.tags.trim() !== orig.tags.trim() ||
     draft.whatsappMessage.trim() !== orig.whatsappMessage.trim() ||
@@ -5406,6 +5415,7 @@ function getBulkSpecsChangedUpdates() {
       subtitle: draft.subtitle.trim(),
       dimensions: draft.dimensions.trim(),
       pageCount: draft.pageCount.trim(),
+      price: draft.price.trim(),
       description: draft.description.trim(),
       tags: draft.tags.split(',').map(t => t.trim()).filter(Boolean),
       whatsappMessage: draft.whatsappMessage.trim(),
@@ -5438,8 +5448,9 @@ function updateBulkSpecsFooter() {
 
 const BULK_VIEW_COLUMNS = {
   specs: [
-    { key: 'dimensions', label: 'Dimensions', width: '210px', type: 'text', placeholder: 'e.g. 17 x 24 cm' },
-    { key: 'pageCount', label: 'Pages', width: '150px', type: 'text', placeholder: 'e.g. 64' },
+    { key: 'dimensions', label: 'Dimensions', width: '190px', type: 'text', placeholder: 'e.g. 17 x 24 cm' },
+    { key: 'pageCount', label: 'Pages', width: '130px', type: 'text', placeholder: 'e.g. 64' },
+    { key: 'price', label: 'Price', width: '120px', type: 'text', placeholder: 'e.g. ₹250' },
   ],
   titles: [
     { key: 'title', label: 'Book Title', width: '240px', type: 'text', placeholder: 'Book title' },
@@ -5462,6 +5473,7 @@ const BULK_VIEW_COLUMNS = {
     { key: 'subtitle', label: 'Subtitle', width: '160px', type: 'text', placeholder: 'Subtitle' },
     { key: 'dimensions', label: 'Dimensions', width: '140px', type: 'text', placeholder: '17 x 24 cm' },
     { key: 'pageCount', label: 'Pages', width: '100px', type: 'text', placeholder: '64' },
+    { key: 'price', label: 'Price', width: '100px', type: 'text', placeholder: '₹250' },
     { key: 'description', label: 'Description', width: '260px', type: 'textarea', placeholder: 'Synopsis...' },
     { key: 'tags', label: 'Tags', width: '180px', type: 'text', placeholder: 'Tags' },
     { key: 'whatsappMessage', label: 'WhatsApp Message', width: '240px', type: 'textarea', placeholder: 'WhatsApp...' },
@@ -5672,6 +5684,7 @@ function initBulkSpecsEditor() {
             b.subtitle = saved.subtitle;
             b.dimensions = saved.dimensions;
             b.pageCount = saved.pageCount;
+            b.price = saved.price;
             b.description = saved.description;
             b.tags = saved.tags;
             b.whatsappMessage = saved.whatsappMessage;
@@ -5703,6 +5716,7 @@ function initBulkSpecsEditor() {
                 b.subtitle = s.subtitle;
                 b.dimensions = s.dimensions;
                 b.pageCount = s.pageCount;
+                b.price = s.price;
                 b.description = s.description;
                 b.tags = s.tags;
                 b.whatsappMessage = s.whatsappMessage;

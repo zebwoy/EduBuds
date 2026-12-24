@@ -37,6 +37,7 @@ export default async function handler(req, res) {
         SELECT id, series_id, title, subtitle, image, tags, description,
                COALESCE(dimensions, '') AS "dimensions",
                COALESCE(page_count, '') AS "pageCount",
+               COALESCE(price, '') AS "price",
                COALESCE(sample_pages, '[]'::jsonb) AS "samplePages",
                whatsapp_message as "whatsappMessage", is_published, order_index
         FROM books

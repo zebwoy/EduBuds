@@ -570,12 +570,17 @@ async function fetchCatalogue(url, timeoutMs) {
     const dimsText = (book.dimensions || '').trim();
     const rawPages = String(book.pageCount ?? book.page_count ?? '').trim();
     const pagesText = /^\d+$/.test(rawPages) ? `${rawPages} Pages` : rawPages;
+    const rawPrice = String(book.price ?? '').trim();
+    const priceText = /^\d+(?:\.\d{1,2})?$/.test(rawPrice) ? `₹${rawPrice}` : rawPrice;
     const specParts = [];
     if (dimsText) {
       specParts.push(`<span class="book-spec-item" title="Book Dimensions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M6 6v4M10 6v2M14 6v4M18 6v2"/></svg>${escapeHTML(dimsText)}</span>`);
     }
     if (pagesText) {
       specParts.push(`<span class="book-spec-item" title="Number of Pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>${escapeHTML(pagesText)}</span>`);
+    }
+    if (priceText) {
+      specParts.push(`<span class="book-spec-item book-spec-price" title="Price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${escapeHTML(priceText)}</span>`);
     }
     const specsHtml = specParts.length
       ? `<div class="book-card-specs">${specParts.join('<span class="book-spec-divider" aria-hidden="true"></span>')}</div>`

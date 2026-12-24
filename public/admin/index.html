@@ -1231,7 +1231,7 @@
           </div>
         </div>
 
-        <div class="modal-grid-2">
+        <div class="modal-grid-3">
           <div class="form-field">
             <label for="book-field-dimensions">Dimensions <span style="font-weight:500;color:var(--text-dim);font-size:0.78rem;">(Optional)</span></label>
             <input type="text" id="book-field-dimensions" placeholder="e.g. 8.5 × 11 in or 21 × 28 cm">
@@ -1240,6 +1240,11 @@
           <div class="form-field">
             <label for="book-field-pages">Pages <span style="font-weight:500;color:var(--text-dim);font-size:0.78rem;">(Optional)</span></label>
             <input type="text" id="book-field-pages" placeholder="e.g. 64 or 24 pp each">
+          </div>
+
+          <div class="form-field">
+            <label for="book-field-price">Price <span style="font-weight:500;color:var(--text-dim);font-size:0.78rem;">(Optional)</span></label>
+            <input type="text" id="book-field-price" placeholder="e.g. 250 or ₹250">
           </div>
         </div>
 
@@ -1808,7 +1813,7 @@
         <!-- View Mode Tabs + Series Filter -->
         <div class="bulk-entry-toolbar">
           <div id="bulk-entry-view-pills" class="filter-pills">
-            <button type="button" class="filter-pill active" data-bulk-view="specs">Dimensions &amp; Pages</button>
+            <button type="button" class="filter-pill active" data-bulk-view="specs">Specs &amp; Price</button>
             <button type="button" class="filter-pill" data-bulk-view="titles">Titles &amp; Subtitles</button>
             <button type="button" class="filter-pill" data-bulk-view="descriptions">Descriptions</button>
             <button type="button" class="filter-pill" data-bulk-view="tags">Tags</button>
@@ -1831,6 +1836,7 @@
             <select id="bulk-entry-quickfill-field" aria-label="Field to quick-fill">
               <option value="dimensions">Dimensions</option>
               <option value="pageCount">Pages</option>
+              <option value="price">Price</option>
               <option value="title">Title</option>
               <option value="subtitle">Subtitle</option>
               <option value="description">Description</option>
@@ -1850,7 +1856,8 @@
               <tr>
                 <th>Book</th>
                 <th style="width:210px;">Dimensions</th>
-                <th style="width:160px;">Pages</th>
+                <th style="width:140px;">Pages</th>
+                <th style="width:130px;">Price</th>
               </tr>
             </thead>
             <tbody id="bulk-specs-tbody">
