@@ -2165,12 +2165,31 @@ function renderBooksMegaPopover(seriesData) {
 
     const slides = Array.from(stage.querySelectorAll('.hero-carousel-slide'));
     const dots = Array.from(stage.querySelectorAll('.hero-carousel-dot'));
+    const hoverTarget = options.hoverSelector ? stage.closest(options.hoverSelector) : stage;
+
+    if (options.enableTilt && !reducedMotion && !isTouchDevice() && !stage.dataset.tiltBound) {
+      stage.dataset.tiltBound = 'true';
+      const tiltTarget = hoverTarget || stage;
+      tiltTarget.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const rect = tiltTarget.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        stage.style.setProperty('--tilt-x', `${(-ny * 6.5).toFixed(2)}deg`);
+        stage.style.setProperty('--tilt-y', `${(nx * 6.5).toFixed(2)}deg`);
+      });
+      tiltTarget.addEventListener('pointerleave', () => {
+        stage.style.setProperty('--tilt-x', '0deg');
+        stage.style.setProperty('--tilt-y', '0deg');
+      });
+    }
+
     if (slides.length < 2) return;
 
     let current = 0;
     let timerId = null;
     let isHovered = false;
-    const hoverTarget = options.hoverSelector ? stage.closest(options.hoverSelector) : stage;
     const orbitEl = options.orbitEl || null;
 
     const goTo = (index) => {
@@ -2219,24 +2238,6 @@ function renderBooksMegaPopover(seriesData) {
     if (hoverTarget) {
       hoverTarget.addEventListener('mouseenter', () => { isHovered = true; });
       hoverTarget.addEventListener('mouseleave', () => { isHovered = false; });
-    }
-
-    if (options.enableTilt && !reducedMotion && !isTouchDevice() && !stage.dataset.tiltBound) {
-      stage.dataset.tiltBound = 'true';
-      const tiltTarget = hoverTarget || stage;
-      tiltTarget.addEventListener('pointermove', (e) => {
-        if (e.pointerType && e.pointerType !== 'mouse') return;
-        const rect = tiltTarget.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        stage.style.setProperty('--tilt-x', `${(-ny * 6.5).toFixed(2)}deg`);
-        stage.style.setProperty('--tilt-y', `${(nx * 6.5).toFixed(2)}deg`);
-      });
-      tiltTarget.addEventListener('pointerleave', () => {
-        stage.style.setProperty('--tilt-x', '0deg');
-        stage.style.setProperty('--tilt-y', '0deg');
-      });
     }
 
     startAuto();
