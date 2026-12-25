@@ -175,7 +175,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap">
   <link rel="preload" href="/api/products" as="fetch" crossorigin>
-  <link rel="preload" href="/theme.css?v=2.21" as="style">
+  <link rel="preload" href="/theme.css?v=2.22" as="style">
   <link rel="preload" href="/assets/edubuds-logo.webp" as="image">
   <link rel="preload" href="/assets/illustrations/hero-family.webp" as="image" type="image/webp">
   <!-- Inline theme bootstrap: must run before CSS paints to avoid FOUC on dark-mode reload -->
@@ -186,7 +186,7 @@
       document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="/theme.css?v=2.21">
+  <link rel="stylesheet" href="/theme.css?v=2.22">
 </head>
 
 <body>
@@ -233,7 +233,7 @@
   <!-- ── Header ─────────────────────────────────────── -->
   <header class="header" id="top">
     <a class="brand" href="#top" aria-label="EduBuds home">
-      <img class="brand-logo" src="/assets/edubuds-logo.webp" alt="EduBuds logo">
+      <span class="brand-logo-badge"><img class="brand-logo" src="/assets/edubuds-logo.webp" alt="EduBuds logo"></span>
       <div class="brand-text">
         <b>EduBuds</b>
         <small>LEARN · GROW · SHINE</small>
@@ -1083,7 +1083,7 @@
   <footer class="site-footer">
     <div class="footer-brand">
       <a class="brand" href="#top" aria-label="EduBuds home">
-        <img class="brand-logo" src="/assets/edubuds-logo.webp" alt="EduBuds logo" decoding="async">
+        <span class="brand-logo-badge"><img class="brand-logo" src="/assets/edubuds-logo.webp" alt="EduBuds logo" decoding="async"></span>
         <div class="brand-text"><b>EduBuds</b><small>LEARN · GROW · SHINE</small></div>
       </a>
       <p class="footer-tagline">A complete Islamic Studies curriculum for growing minds — Pre-Primer – Grade 8.</p>
