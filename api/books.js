@@ -3,7 +3,7 @@ import path from 'path';
 import { getSql, ensureBooksSchema } from '../lib/db.js';
 
 const SITE_ORIGIN = 'https://www.edubuds.in';
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/og-square.png`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/og-home.jpg`;
 const DEFAULT_OG_DESC =
   'Explore EduBuds Islamic Studies textbooks, illustrated storybooks, and classroom resources for homes, schools, and madrasahs.';
 
@@ -67,7 +67,7 @@ function injectBookOgMeta(html, book) {
   const fullName = book.subtitle ? `${book.title} (${book.subtitle})` : book.title;
   const ogTitle = `${fullName} — EduBuds Books Catalogue`;
   const ogDesc = (book.description || DEFAULT_OG_DESC).trim();
-  const ogImg = toAbsoluteImageUrl(book.image);
+  const ogImg = DEFAULT_OG_IMAGE;
   const ogUrl = `${SITE_ORIGIN}/books?preview=${encodeURIComponent(book.id)}`;
 
   return html
@@ -88,8 +88,6 @@ function injectBookOgMeta(html, book) {
       /<meta\s+property="og:image"\s+content="[^"]*"\s*>/i,
       `<meta property="og:image" content="${escapeAttr(ogImg)}">`
     )
-    .replace(/<meta\s+property="og:image:width"[^>]*>\s*/i, '')
-    .replace(/<meta\s+property="og:image:height"[^>]*>\s*/i, '')
     .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*>/i,
       `<meta name="twitter:title" content="${escapeAttr(ogTitle)}">`
