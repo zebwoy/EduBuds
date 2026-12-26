@@ -3,7 +3,7 @@ import path from 'path';
 import { getSql, ensureBooksSchema } from '../lib/db.js';
 
 const SITE_ORIGIN = 'https://www.edubuds.in';
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/og-home.jpg`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/og-books.png`;
 const DEFAULT_OG_DESC =
   'Explore EduBuds Islamic Studies textbooks, illustrated storybooks, and classroom resources for homes, schools, and madrasahs.';
 
