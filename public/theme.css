@@ -2919,11 +2919,12 @@ footer.site-footer {
 }
 
 .fb-modal-title {
-  font: 800 clamp(17.5px, 1.8vw, 20px)/1.16 var(--display);
+  font: 800 clamp(17.5px, 1.8vw, 20px)/1.35 var(--display);
   letter-spacing: -0.02em;
   color: #1C1917;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   margin: 0;
+  padding-block: 3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4263,16 +4264,14 @@ footer.site-footer {
 }
 
 html[data-theme="dark"] .eb-honorific {
-  background: rgba(255, 214, 102, 0.14);
-  border-color: rgba(255, 214, 102, 0.38);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 248, 220, 0.16),
-    0 2px 6px rgba(0, 0, 0, 0.28);
+  background: #000000;
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 html[data-theme="dark"] .eb-honorific-text {
-  color: #fff3c4;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  text-shadow: none;
 }
 
 .eb-honorific-glyph {
@@ -4292,8 +4291,8 @@ html[data-theme="dark"] .eb-honorific-text {
 }
 
 html[data-theme="dark"] .eb-honorific-glyph {
-  background-color: #fff3c4;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  background-color: #ffffff;
+  filter: none;
 }
 
 .fb-switch-pill .eb-honorific {
@@ -4313,18 +4312,18 @@ html[data-theme="dark"] .eb-honorific-glyph {
 }
 
 .fb-switch-pill.is-active .eb-honorific {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.44);
+  background: #ffffff;
+  border-color: #ffffff;
   box-shadow: none;
 }
 
 .fb-switch-pill.is-active .eb-honorific-text {
-  color: #ffffff;
+  color: #000000;
   text-shadow: none;
 }
 
 .fb-switch-pill.is-active .eb-honorific-glyph {
-  background-color: #ffffff;
+  background-color: #000000;
   filter: none;
 }
 /* Strand SVG icons */
