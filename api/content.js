@@ -83,8 +83,8 @@ export const DEFAULT_CONTENT = {
     note: "From Grade 1 upwards, our Islamic Studies textbooks are adapted from the works of Maulvi Abdul Aziz and others.",
     points: [
       {
-        title: "Sources you can look up",
-        body: "Our books name the Surah and ayah, or the hadith collection, so you can read further together."
+        title: "Close to the Qur'an and Hadith",
+        body: "This is one of our founding principles. We explain ideas by staying near the Qur'an and Hadith, and citing sources is our general practice."
       },
       {
         title: "Prophets shown with respect",
