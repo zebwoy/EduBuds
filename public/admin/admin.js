@@ -602,7 +602,7 @@ async function loadSettings() {
       whatsapp_number: '919222315006',
       contact_email: 'support@edubuds.in',
       site_title: 'EduBuds — Learn. Grow. Shine.',
-      site_description: 'EduBuds — a complete Islamic Studies curriculum for Grades 1–9. Three carefully crafted series: Islamic Studies, Prophet Stories, and the 20 Hadith Collection. Learn. Grow. Shine.',
+      site_description: 'EduBuds — Islamic learning for ages 4–14, through stories, lessons and everyday practice. Learn. Grow. Shine.',
       og_image: '/assets/logos/logo 3D.png',
     };
     populateSettingsForm(state.settings);

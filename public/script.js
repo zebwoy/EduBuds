@@ -80,7 +80,9 @@ async function loadRemoteSettings() {
         if (a.textContent.includes('@')) a.textContent = CONTACT_EMAIL;
       });
     }
-    if (data.site_title && !document.title.includes('404')) {
+    // The CMS title names the homepage; other pages keep their own. The old generic default
+    // is ignored so it doesn't replace the descriptive one in the HTML.
+    if (data.site_title && location.pathname === '/' && data.site_title !== 'EduBuds — Learn. Grow. Shine.') {
       document.title = data.site_title;
     }
     if (typeof data.flipbook_show_cover === 'boolean') {
@@ -852,6 +854,7 @@ async function syncContentFromApi() {
 
     // 1. Marquee
     if (c.marquee && Array.isArray(c.marquee.items) && c.marquee.items.length > 0) {
+      window.__edubudsMarqueeLead = c.marquee.items[0];
       const track = document.querySelector('.topline-track');
       if (track) {
         // Double for seamless infinite css scroll
@@ -973,7 +976,10 @@ async function syncContentFromApi() {
       }
     }
 
-    if (window.__edubudsGradeInfo) {
+    // Stored counts can lag behind the catalogue, so live numbers go on last
+    if (window.__edubudsSeriesData) {
+      applyCatalogueCounts(window.__edubudsSeriesData);
+    } else if (window.__edubudsGradeInfo) {
       applyDynamicGradesToDOM(window.__edubudsGradeInfo);
     }
   } catch {
@@ -987,14 +993,14 @@ function extractGradeInfo(seriesData) {
   if (!seriesData || !Array.isArray(seriesData)) {
     return {
       minGrade: 1,
-      maxGrade: 8,
-      gradeCount: 10,
-      gradeCountWord: 'ten',
+      maxGrade: 7,
+      gradeCount: 9,
+      gradeCountWord: 'nine',
       hasPrePrimer: true,
       prePrimerCount: 2,
-      rangeLabel: 'Pre-Primer – Grade 8',
-      rangeText: 'Pre-Primer to Grade 8',
-      rangeThrough: 'Pre-Primer through Grade 8',
+      rangeLabel: 'Pre-Primer – Grade 7',
+      rangeText: 'Pre-Primer to Grade 7',
+      rangeThrough: 'Pre-Primer through Grade 7',
       statsLabel: 'Learning + Grade Levels',
       islamicSeries: null,
       orderedBooks: [],
@@ -1229,7 +1235,20 @@ applyDynamicGradesToDOM(window.__edubudsGradeInfo);
    ─────────────────────────────────────────────────────────────────── */
 function updatePageFromSeries(seriesData) {
   if (!seriesData || !Array.isArray(seriesData) || seriesData.length === 0) return;
+  window.__edubudsSeriesData = seriesData;
 
+  applyCatalogueCounts(seriesData);
+
+  /* Hero float cards: dynamically render ALL series around hero logo */
+  renderHeroFloatCards(seriesData);
+
+  /* Homepage Series Showcase & Nav Mega-Popover ---------------- */
+  renderSeriesShowcase(seriesData);
+  renderBooksMegaPopover(seriesData);
+}
+
+/* Every number and series name on the page that comes from the catalogue */
+function applyCatalogueCounts(seriesData) {
   const totalSeries = seriesData.length;
   const totalBooks = seriesData.reduce((sum, s) => sum + (s.books ? s.books.length : 0), 0);
 
@@ -1255,6 +1274,9 @@ function updatePageFromSeries(seriesData) {
     }
     if (labEl) labEl.textContent = 'Book series';
   }
+  if (statItems[2] && /titles/i.test(statItems[2].textContent)) {
+    setStatCounterValue(statItems[2].querySelector('.stat-num'), totalBooks);
+  }
 
   /* 2 — Trust pills: update series count and grade range ----------- */
   const trustPills = $$('.hero-trust .trust-pill');
@@ -1278,8 +1300,8 @@ function updatePageFromSeries(seriesData) {
   if (track) {
     const seriesNames = seriesData.map(s => s.label).join(' \u00b7 ');
     const items = [
-      '\u2736 \u00a0 A complete Islamic Studies programme for growing minds',
-      `${gradeInfo.rangeLabel} \u00a0\u2022\u00a0 ${totalSeries} Series \u00a0\u2022\u00a0 One connected journey`,
+      window.__edubudsMarqueeLead || '\u2726 \u00a0 Stories, lessons and everyday practice for young Muslims',
+      `${gradeInfo.rangeLabel} \u00a0\u2022\u00a0 ${totalSeries} Series \u00a0\u2022\u00a0 Ages 4\u201314`,
       seriesNames,
       'Knowledge \u00b7 Practice \u00b7 Character',
     ];
@@ -1292,13 +1314,6 @@ function updatePageFromSeries(seriesData) {
 
   /* 4 — Comprehensive dynamic DOM grade hydration ----------------- */
   applyDynamicGradesToDOM(gradeInfo);
-
-  /* 5 — Hero float cards: dynamically render ALL series around hero logo */
-  renderHeroFloatCards(seriesData);
-
-  /* 6 — Homepage Series Showcase & Nav Mega-Popover ---------------- */
-  renderSeriesShowcase(seriesData);
-  renderBooksMegaPopover(seriesData);
 }
 
 function renderHeroFloatCards(seriesData) {
@@ -1343,7 +1358,7 @@ function renderHeroFloatCards(seriesData) {
     if (books.length === 0) {
       return {
         title: s.label || 'EduBuds Series',
-        subtitle: s.tagline || 'Curriculum Series',
+        subtitle: s.tagline || 'Book series',
         image: '/assets/placeholder-cover.svg',
       };
     }
@@ -1786,7 +1801,7 @@ function renderBooksMegaPopover(seriesData) {
   setMode('after');
 })();
 
-/* ── Grade Finder (Pre-Primer – Grade 8) ───────────────── */
+/* ── Grade Finder ───────────────── */
 (function initGradeFinder() {
   const finder = document.getElementById('grade-finder');
   if (!finder) return;

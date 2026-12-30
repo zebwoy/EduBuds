@@ -5,7 +5,7 @@ import { getSql, ensureBooksSchema } from '../lib/db.js';
 const SITE_ORIGIN = 'https://www.edubuds.in';
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/og-books.png`;
 const DEFAULT_OG_DESC =
-  'Explore EduBuds Islamic Studies textbooks, illustrated storybooks, and classroom resources for homes, schools, and madrasahs.';
+  'Illustrated Prophet Stories, Quranic Stories, Islamic Studies textbooks and hadith posters for homes, schools and madrasahs.';
 
 let cachedHtml = null;
 

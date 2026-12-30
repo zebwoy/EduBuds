@@ -84,6 +84,18 @@
         ]
       };
     }
+    if (/quran/i.test(id)) {
+      return {
+        heading: 'Stories to Think About',
+        intro: 'Stories from the Qur’an, retold for children, each with a lesson they can carry into daily life.',
+        items: [
+          ['Rooted in the Qur’an', 'Stories Allah has told us, retold in language children understand.'],
+          ['Illustrated Scenes', 'Rich artwork that helps children picture each moment.'],
+          ['A Lesson to Keep', 'Patience, gratitude, honesty and trust in Allah, seen through a story.'],
+          ['Made to Discuss', 'Read together, then ask: what would you have done?']
+        ]
+      };
+    }
     if (/hadith/i.test(id)) {
       return {
         heading: 'Inside Every Hadith Lesson',
@@ -240,7 +252,7 @@
             <span>WHAT’S INSIDE</span>
             <span>02</span>
           </div>
-          <div class="fb-kicker" style="color:${escapeHTML(accent)}">CURRICULUM STRUCTURE</div>
+          <div class="fb-kicker" style="color:${escapeHTML(accent)}">A CLOSER LOOK</div>
           <h3 class="fb-heading">${escapeHTML(highlights.heading)}</h3>
           <p class="fb-body">${escapeHTML(highlights.intro)}</p>
           <ul class="fb-list">
@@ -257,7 +269,7 @@
               )
               .join('')}
           </ul>
-          <div class="fb-page-foot">Pre-Primer – Grade 8 Continuum</div>
+          <div class="fb-page-foot">EduBuds · Maktabah As-Sunnah</div>
         </div>
       `,
       false
@@ -333,7 +345,7 @@
           <img class="fb-back-logo" src="/assets/edubuds-logo.webp" alt="EduBuds">
           <div class="fb-back-brand">EduBuds</div>
           <div class="fb-back-tagline">LEARN · GROW · SHINE</div>
-          <p class="fb-back-copy">Published by <strong>Maktabah As-Sunnah</strong>, India.<br>A complete Islamic Studies programme for growing minds.</p>
+          <p class="fb-back-copy">Published by <strong>Maktabah As-Sunnah</strong>, India.<br>Stories, lessons and everyday practice for young Muslims.</p>
           <div class="fb-back-contact">
             <span>edubuds.in</span>
             <span>·</span>

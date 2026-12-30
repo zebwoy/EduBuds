@@ -1,34 +1,35 @@
 import { getAllContent, getAllBooks } from '../lib/db.js';
+import { mergeContent } from '../lib/retired-copy.js';
 
 export const DEFAULT_CONTENT = {
   hero: {
     eyebrow: 'FOR MUSLIM FAMILIES · AGES 4–14',
     heading: 'Faith that<br><em>grows with them.</em>',
-    lead: "EduBuds is a joyful, beautifully illustrated Islamic Studies programme from Pre-Primer all the way to Grade 8. It helps your child understand what they believe, live it every day, and grow into someone who shines with good character — one story, one du'a, one lesson at a time.",
+    lead: 'Some children learn through a story, others through a lesson or a question at dinner. EduBuds brings them together in beautifully illustrated books that help your child understand Islam, love it and live it every day.',
     ctaPrimaryText: 'Find books for my child ↗',
     ctaPrimaryLink: '#grade-finder',
     ctaSecondaryText: 'See why parents choose us →',
     ctaSecondaryLink: '#why',
-    trustPills: ['PRE-PRIMER – GRADE 8', '3 SERIES', 'HOME & SCHOOL']
+    trustPills: ['PRE-PRIMER – GRADE 7', '4 SERIES', 'HOME & SCHOOL']
   },
   stats: {
-    stat1Num: '10', stat1Label: 'Learning + Grade Levels',
-    stat2Num: '3', stat2Label: 'Book series',
-    stat3Num: '6', stat3Label: 'Learning strands',
-    stat4Num: '1', stat4Label: 'Connected programme'
+    stat1Num: '9', stat1Label: 'Learning + Grade Levels',
+    stat2Num: '4', stat2Label: 'Book series',
+    stat3Num: '30', stat3Label: 'Titles to explore',
+    stat4Num: '1', stat4Label: 'Shared purpose'
   },
   marquee: {
     items: [
-      '✦ &nbsp; A complete Islamic Studies programme for growing minds',
-      'Pre-Primer – Grade 8 &nbsp; • &nbsp; 3 Series &nbsp; • &nbsp; One connected journey',
-      'Islamic Studies &nbsp; · &nbsp; Prophet Stories &nbsp; · &nbsp; 20 Hadith Collection',
+      '✦ &nbsp; Stories, lessons and everyday practice for young Muslims',
+      'Pre-Primer – Grade 7 &nbsp; • &nbsp; 4 Series &nbsp; • &nbsp; Ages 4–14',
+      'Islamic Studies &nbsp; · &nbsp; Prophet Stories &nbsp; · &nbsp; Quranic Stories &nbsp; · &nbsp; 20 Hadith Collection',
       'Knowledge · Practice · Character'
     ]
   },
   curriculum: {
-    eyebrow: 'THE EDUBUDS CURRICULUM',
+    eyebrow: 'INSIDE OUR ISLAMIC STUDIES SERIES',
     heading: 'A complete journey,<br><em>thoughtfully woven.</em>',
-    lead: 'Across all ten learning levels, six essential strands of Islamic learning are carefully balanced throughout every module — creating variety, depth, and continuity in a single connected programme.',
+    lead: 'Our step-by-step textbooks weave six strands of Islamic learning into every module. Across all nine learning levels, each year builds gently on the last.',
     strands: [
       { num: '01', icon: '☼', name: 'Belief', desc: 'Build a meaningful foundation in what children believe and why it truly matters.', color: 'strand-blue' },
       { num: '02', icon: '❋', name: 'Action', desc: 'Connect knowledge to worship, choices, and everyday practice — seamlessly.', color: 'strand-green' },
@@ -41,22 +42,22 @@ export const DEFAULT_CONTENT = {
   approach: {
     eyebrow: 'OUR EDUCATIONAL PURPOSE',
     heading: 'Not just what they know.<br><em>Who they become.</em>',
-    lead: 'We believe Islamic Studies should be more than isolated lessons. EduBuds is designed to bring beliefs, actions, supplications, manners, stories, and Qur\'anic understanding into a connected learning experience — one that shapes the whole child, not just their answers.',
+    lead: "Learning about Islam should reach the heart as well as the memory. Our lessons, stories and activities bring belief, worship, manners and Qur'anic understanding together, so children learn to live what they know.",
     pillars: [
-      { icon: '📖', title: 'Meaningful Knowledge', desc: 'Structured learning across seven grades — every concept building on the last.' },
-      { icon: '🌱', title: 'Everyday Practice', desc: 'Six strands woven through every module, connecting belief to daily life.' },
-      { icon: '✨', title: 'Lasting Character', desc: 'Learning that shapes who children are — not just what they can recall.' }
+      { icon: '📖', title: 'Rooted in Understanding', desc: 'Children learn the reasons behind what they believe, through clear lessons and stories they can picture, so it means more than words to memorise.' },
+      { icon: '🌱', title: 'Habit, Worship & Daily Life', desc: "Du'as, prayer and good manners move off the page and into everyday routines, one small step at a time." },
+      { icon: '✨', title: 'Character That Endures', desc: 'The goal of Islamic education is good character. We help children grow in kindness, honesty and quiet confidence in their faith.' }
     ]
   },
   parents: {
     eyebrow: 'FOR PARENTS & EDUCATORS',
     heading: 'Make space for<br><em>meaningful learning.</em>',
-    lead: 'You already think carefully about your child\'s education. EduBuds brings that same intentionality to Islamic Studies — a clear curriculum framework that supports teaching, conversation, and growth far beyond the page.',
+    lead: 'Read one story at bedtime, follow a full year of lessons, or teach a whole class. EduBuds gives you books that are easy to open and worth talking about, at home and at school.',
     cards: [
-      { num: '01', title: 'Clear progression', body: 'Understand the full journey from Pre-Primer through Grade 8 — no guesswork.' },
-      { num: '02', title: 'Balanced learning', body: 'Six strands woven through every grade — belief, action, du\'as, etiquettes, history, and Qur\'an.' },
-      { num: '03', title: 'Learning that lasts', body: 'Books designed to connect understanding with practice — and practice with character.' },
-      { num: '04', title: 'Beautiful by design', body: 'Carefully illustrated, clearly laid out — because how something looks shapes how it\'s received.' }
+      { num: '01', title: 'Start anywhere', body: 'Begin with a single story or a full year of lessons. You can always add more as your child grows.' },
+      { num: '02', title: 'Many ways to learn', body: 'Lessons, Prophet stories, Quranic stories, and hadith posters with activities, for children who learn differently.' },
+      { num: '03', title: 'Support for teachers', body: "A teacher's manual for each grade guides every chapter: how to open the class, what to ask, and how to help children picture the lesson." },
+      { num: '04', title: 'Beautiful by design', body: 'Fonts, spacing, colour and artwork are chosen with care for the way children read and think.' }
     ]
   }
 };
@@ -82,13 +83,7 @@ export default async function handler(req, res) {
 
   try {
     const dbContent = await getAllContent();
-    const merged = { ...DEFAULT_CONTENT };
-
-    for (const [key, val] of Object.entries(dbContent)) {
-      if (val && typeof val === 'object') {
-        merged[key] = { ...merged[key], ...val };
-      }
-    }
+    const merged = mergeContent(DEFAULT_CONTENT, dbContent);
 
     // Dynamically harmonize grade mentions based on actual published Islamic Studies books
     try {

@@ -11,7 +11,7 @@
   const DEFAULT_WA_NUMBER = '919222315006';
   const DEFAULT_EMAIL = 'support@edubuds.in';
   const DEFAULT_WA_MESSAGE =
-    'Assalamu Alaikum! I have a question regarding the EduBuds curriculum and book orders.';
+    'Assalamu Alaikum! I have a question about EduBuds books.';
 
   function escapeHTML(str) {
     if (str == null) return '';
