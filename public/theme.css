@@ -131,11 +131,37 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 116px;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   /* Theme transition: applied only on <html> so every element that uses a
      CSS variable inherits the crossfade without individual transition rules.
      Avoids the "flash of wrong theme" on page load because the attribute is
      set synchronously in a <script> in <head> before paint. */
   transition: color 0.4s var(--ease-smooth);
+}
+
+/* Prevent accidental blue tap-highlight flashes and long-press text selection
+   popups on interactive buttons, pills, links, and switches on touch devices */
+button,
+[role="button"],
+.btn,
+a.brand,
+.nav a,
+.filter-pill,
+.why-switch-btn,
+.grade-orb,
+.fb-switch-pill,
+.fb-nav-btn,
+.fb-tool-btn,
+.fb-copy-btn,
+.fb-modal-wa,
+.eb-scroll-top,
+.social-btn,
+.faq-q,
+.hero-carousel-dot {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Token layer: colour-producing custom properties live on :root / [data-theme].
