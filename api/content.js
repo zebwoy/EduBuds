@@ -10,7 +10,7 @@ export const DEFAULT_CONTENT = {
     ctaPrimaryLink: '#grade-finder',
     ctaSecondaryText: 'See why parents choose us →',
     ctaSecondaryLink: '#why',
-    trustPills: ['PRE-PRIMER – GRADE 7', '4 SERIES', 'HOME & SCHOOL']
+    trustPills: ['PRE-PRIMER – GRADE 7', '4 SERIES', 'NEP-ALIGNED TEXTBOOKS', 'HOME & SCHOOL']
   },
   stats: {
     stat1Num: '9', stat1Label: 'Learning + Grade Levels',
@@ -59,6 +59,50 @@ export const DEFAULT_CONTENT = {
       { num: '03', title: 'Support for teachers', body: "A teacher's manual for each grade guides every chapter: how to open the class, what to ask, and how to help children picture the lesson." },
       { num: '04', title: 'Beautiful by design', body: 'Fonts, spacing, colour and artwork are chosen with care for the way children read and think.' }
     ]
+  },
+  story: {
+    heading: "Every child deserves to<br><em>fall in love with Islam.</em>",
+    lead: "Our children's maths and science books are thoughtfully planned, beautifully designed and built to grow with them. We believe their Islamic education deserves the very same care. That belief is why EduBuds was born.",
+    visionTitle: "A generation that knows, lives and loves its deen.",
+    visionText: "Young Muslims who carry their faith with understanding, joy and quiet confidence — at home, at school and in the world.",
+    missionTitle: "Give every child a way into Islam that suits how they learn.",
+    missionText: "Stories, lessons and activities that parents and teachers can trust, and children genuinely enjoy.",
+    promiseTitle: "Authentic, age-right and beautifully made.",
+    promiseText: "Content rooted in the Qur'an and Sunnah, written in language children understand and illustrated so they remember."
+  },
+  team: {
+    eyebrow: "THE PEOPLE BEHIND OUR BOOKS",
+    heading: "Many hands,<br><em>one shared trust.</em>",
+    lead: "These are some of the people who have helped bring EduBuds books to life. Each has taken on one or more parts of the work: shaping ideas, writing, directing, checking content or proofreading.",
+    names: [
+      "Safar Khan",
+      "Shaykh Abdul Basit Sanabili Madani",
+      "Hadiqa Yusuf Khan",
+      "Dr. Akbar Shams Madani"
+    ],
+    note: "From Grade 1 upwards, our Islamic Studies textbooks are adapted from the works of Maulvi Abdul Aziz and others.",
+    points: [
+      {
+        title: "Sources you can look up",
+        body: "Our books name the Surah and ayah, or the hadith collection, so you can read further together."
+      },
+      {
+        title: "Prophets shown with respect",
+        body: "Our practice is to represent prophets by light, from head to toe."
+      },
+      {
+        title: "NEP-aligned textbooks",
+        body: "Our Islamic Studies textbooks carry the NEP Aligned mark and put understanding before memorising."
+      }
+    ]
+  },
+  general: {
+    homeHeading: "Open a book.<br><em>Start a conversation.</em>",
+    homeLead: "No teaching degree needed. EduBuds is designed so any parent can turn a few quiet minutes into a moment of connection — and a lesson that lasts far beyond the page.",
+    catalogueHeading: "Multiple series.<br><em>One purpose.</em>",
+    catalogueLead: "Stories of the Prophets, stories from the Qur'an, step-by-step Islamic Studies and hadith to live by. Choose one, or let them work together.",
+    faqLead: "Wondering where to start, how to use the books in class, or how to order in India? Here are clear answers to the most common questions from parents and schools.",
+    footerTagline: "Islamic learning for ages 4–14: stories, lessons and everyday practice."
   }
 };
 
@@ -116,7 +160,6 @@ export default async function handler(req, res) {
 
         if (merged.stats) {
           merged.stats.stat1Num = String(count);
-          merged.stats.stat1Label = 'Learning + Grade Levels';
         }
         if (merged.hero) {
           if (Array.isArray(merged.hero.trustPills)) {

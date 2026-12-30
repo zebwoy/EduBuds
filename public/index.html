@@ -66,6 +66,12 @@
           "contactType": "customer support",
           "availableLanguage": ["English", "Urdu"]
         },
+        "member": [
+          { "@type": "Person", "name": "Safar Khan" },
+          { "@type": "Person", "name": "Shaykh Abdul Basit Sanabili Madani" },
+          { "@type": "Person", "name": "Hadiqa Yusuf Khan" },
+          { "@type": "Person", "name": "Dr. Akbar Shams Madani" }
+        ],
         "sameAs": [
           "https://wa.me/919222315006",
           "https://linktr.ee/edubuds"
@@ -140,10 +146,26 @@
           },
           {
             "@type": "Question",
+            "name": "Are EduBuds books aligned with NEP 2020?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Our Islamic Studies textbooks, from Pre-Primer to the highest grade published, carry the NEP Aligned mark. The National Education Policy 2020 encourages understanding over rote learning, and learning through activity and discussion, and the textbooks are designed in that spirit. This is our own alignment and not a government certification."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who prepares and checks the content?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "EduBuds books are published by Maktabah As-Sunnah. People who have contributed to the work include Safar Khan, Shaykh Abdul Basit Sanabili Madani, Hadiqa Yusuf Khan and Dr. Akbar Shams Madani. Each has helped in one or more ways, such as shaping ideas, writing, directing, checking content or proofreading. From Grade 1 upwards, the Islamic Studies textbooks are adapted from the works of Maulvi Abdul Aziz and others."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How are prophets and people illustrated in the books?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Prophets are represented only by light, from head to toe. When we illustrate other people, we aim to leave out their facial features."
+              "text": "Our practice is to represent prophets by light, from head to toe. For other people, we aim to leave out facial features."
             }
           },
           {
@@ -175,7 +197,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap">
   <link rel="preload" href="/api/products" as="fetch" crossorigin>
-  <link rel="preload" href="/theme.css?v=2.26" as="style">
+  <link rel="preload" href="/theme.css?v=2.27" as="style">
   <link rel="preload" href="/assets/edubuds-logo.webp" as="image">
   <link rel="preload" href="/assets/illustrations/hero-family.webp" as="image" type="image/webp">
   <!-- Inline theme bootstrap: must run before CSS paints to avoid FOUC on dark-mode reload -->
@@ -186,7 +208,7 @@
       document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="/theme.css?v=2.26">
+  <link rel="stylesheet" href="/theme.css?v=2.27">
 </head>
 
 <body>
@@ -203,6 +225,7 @@
         <li><strong>Quranic Stories Series</strong> — Lessons for life from stories in the Qur'an</li>
         <li><strong>20 Hadith Collection</strong> — Essential hadith for children</li>
       </ul>
+      <p>Contributors include Safar Khan, Shaykh Abdul Basit Sanabili Madani, Hadiqa Yusuf Khan and Dr. Akbar Shams Madani. Our Islamic Studies textbooks are NEP aligned.</p>
       <h2>Contact</h2>
       <p>WhatsApp: <a href="https://wa.me/919222315006">+91 92223 15006</a> | Email: <a
           href="mailto:support@edubuds.in">support@edubuds.in</a></p>
@@ -328,6 +351,7 @@
         <div class="hero-trust reveal reveal-delay-4">
           <span class="trust-pill"><span class="dot"></span> PRE-PRIMER – GRADE 7</span>
           <span class="trust-pill"><span class="dot"></span> 4 SERIES</span>
+          <span class="trust-pill"><span class="dot"></span> NEP-ALIGNED TEXTBOOKS</span>
           <span class="trust-pill"><span class="dot"></span> HOME &amp; SCHOOL</span>
         </div>
       </div>
@@ -452,10 +476,10 @@
 
         <div class="story-copy">
           <div class="eyebrow light reveal"><span class="mark">✳</span> WHY EDUBUDS EXISTS</div>
-          <h2 id="story-heading" class="reveal reveal-delay-1">
+          <h2 id="story-heading" data-cms="story.heading" class="reveal reveal-delay-1">
             Every child deserves to<br><em>fall in love with Islam.</em>
           </h2>
-          <p class="story-lead reveal reveal-delay-2">
+          <p data-cms="story.lead" class="story-lead reveal reveal-delay-2">
             Our children&apos;s maths and science books are thoughtfully planned, beautifully designed and
             built to grow with them. We believe their Islamic education deserves the very same care.
             That belief is why EduBuds was born.
@@ -471,18 +495,18 @@
       <div class="story-pillars">
         <article class="story-pillar reveal">
           <span class="story-pillar-label">Our Vision</span>
-          <h3>A generation that knows, lives and loves its deen.</h3>
-          <p>Young Muslims who carry their faith with understanding, joy and quiet confidence &mdash; at home, at school and in the world.</p>
+          <h3 data-cms="story.visionTitle">A generation that knows, lives and loves its deen.</h3>
+          <p data-cms="story.visionText">Young Muslims who carry their faith with understanding, joy and quiet confidence &mdash; at home, at school and in the world.</p>
         </article>
         <article class="story-pillar reveal reveal-delay-1">
           <span class="story-pillar-label">Our Mission</span>
-          <h3>Give every child a way into Islam that suits how they learn.</h3>
-          <p>Stories, lessons and activities that parents and teachers can trust, and children genuinely enjoy.</p>
+          <h3 data-cms="story.missionTitle">Give every child a way into Islam that suits how they learn.</h3>
+          <p data-cms="story.missionText">Stories, lessons and activities that parents and teachers can trust, and children genuinely enjoy.</p>
         </article>
         <article class="story-pillar reveal reveal-delay-2">
           <span class="story-pillar-label">Our Promise</span>
-          <h3>Authentic, age-right and beautifully made.</h3>
-          <p>Content rooted in the Qur&apos;an and Sunnah, written in language children understand and illustrated so they remember.</p>
+          <h3 data-cms="story.promiseTitle">Authentic, age-right and beautifully made.</h3>
+          <p data-cms="story.promiseText">Content rooted in the Qur&apos;an and Sunnah, written in language children understand and illustrated so they remember.</p>
         </article>
       </div>
     </section>
@@ -495,6 +519,7 @@
           <h2 id="curriculum-heading" class="reveal reveal-delay-1">
             A complete journey,<br><em>thoughtfully woven.</em>
           </h2>
+          <div class="nep-line reveal reveal-delay-2"><span class="nep-seal" role="img" aria-label="NEP Aligned"><b>NEP</b><small>ALIGNED</small></span><span>Every Islamic Studies textbook carries our NEP Aligned mark.</span></div>
         </div>
         <p class="reveal reveal-delay-2">
           Our step-by-step textbooks weave six strands of Islamic learning into every module. Across all nine learning levels, each year builds gently on the last.
@@ -596,11 +621,11 @@
       <div class="section-head">
         <div>
           <div class="eyebrow reveal"><span class="mark">✳</span> HOW IT WORKS AT HOME</div>
-          <h2 id="home-heading" class="reveal reveal-delay-1">
+          <h2 id="home-heading" data-cms="general.homeHeading" class="reveal reveal-delay-1">
             Open a book.<br><em>Start a conversation.</em>
           </h2>
         </div>
-        <p class="reveal reveal-delay-2">
+        <p data-cms="general.homeLead" class="reveal reveal-delay-2">
           No teaching degree needed. EduBuds is designed so any parent can turn a few quiet minutes
           into a moment of connection &mdash; and a lesson that lasts far beyond the page.
         </p>
@@ -639,11 +664,11 @@
       <div class="section-head">
         <div>
           <div class="eyebrow reveal"><span class="mark">✳</span> OUR CATALOGUE</div>
-          <h2 id="showcase-heading" class="reveal reveal-delay-1">
+          <h2 id="showcase-heading" data-cms="general.catalogueHeading" class="reveal reveal-delay-1">
             Multiple series.<br><em>One purpose.</em>
           </h2>
         </div>
-        <p class="reveal reveal-delay-2">
+        <p data-cms="general.catalogueLead" class="reveal reveal-delay-2">
           Stories of the Prophets, stories from the Qur&apos;an, step-by-step Islamic Studies and hadith to live by. Choose one, or let them work together.
         </p>
       </div>
@@ -852,6 +877,38 @@
       </div>
     </section>
 
+    <!-- ── People Behind the Books ─────────────────────── -->
+    <section class="section team" id="team" aria-labelledby="team-heading">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow reveal"><span class="mark">✳</span> <span data-cms="team.eyebrow">THE PEOPLE BEHIND OUR BOOKS</span></div>
+          <h2 id="team-heading" data-cms="team.heading" class="reveal reveal-delay-1">Many hands,<br><em>one shared trust.</em></h2>
+        </div>
+        <p data-cms="team.lead" class="reveal reveal-delay-2">These are some of the people who have helped bring EduBuds books to life. Each has taken on one or more parts of the work: shaping ideas, writing, directing, checking content or proofreading.</p>
+      </div>
+      <ul class="team-names reveal" id="team-names">
+        <li>Safar Khan</li>
+        <li>Shaykh Abdul Basit Sanabili Madani</li>
+        <li>Hadiqa Yusuf Khan</li>
+        <li>Dr. Akbar Shams Madani</li>
+      </ul>
+      <div class="team-points">
+        <article class="team-point reveal">
+          <h3 data-cms="team.points.0.title">Sources you can look up</h3>
+          <p data-cms="team.points.0.body">Our books name the Surah and ayah, or the hadith collection, so you can read further together.</p>
+        </article>
+        <article class="team-point reveal">
+          <h3 data-cms="team.points.1.title">Prophets shown with respect</h3>
+          <p data-cms="team.points.1.body">Our practice is to represent prophets by light, from head to toe.</p>
+        </article>
+        <article class="team-point reveal">
+          <h3 data-cms="team.points.2.title">NEP-aligned textbooks</h3>
+          <p data-cms="team.points.2.body">Our Islamic Studies textbooks carry the NEP Aligned mark and put understanding before memorising.</p>
+        </article>
+      </div>
+      <p class="team-note reveal" data-cms="team.note">From Grade 1 upwards, our Islamic Studies textbooks are adapted from the works of Maulvi Abdul Aziz and others.</p>
+    </section>
+
     <!-- ── Parents Section ─────────────────────────────── -->
     <section class="section parents" id="parents" aria-labelledby="parents-heading">
       <div class="parent-copy">
@@ -898,7 +955,7 @@
             Frequently asked<br><em>questions.</em>
           </h2>
         </div>
-        <p class="reveal reveal-delay-2">
+        <p data-cms="general.faqLead" class="reveal reveal-delay-2">
           Wondering where to start, how to use the books in class, or how to order in India?
           Here are clear answers to the most common questions from parents and schools.
         </p>
@@ -918,7 +975,7 @@
           </div>
         </article>
 
-        <article class="faq-item reveal reveal-delay-1" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-2">
             <span itemprop="name">Which ages and grades are the books for?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
@@ -930,7 +987,7 @@
           </div>
         </article>
 
-        <article class="faq-item reveal reveal-delay-2" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-3">
             <span itemprop="name">Where should we start?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
@@ -942,7 +999,7 @@
           </div>
         </article>
 
-        <article class="faq-item reveal reveal-delay-3" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-4">
             <span itemprop="name">What do the Islamic Studies textbooks cover?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
@@ -954,7 +1011,7 @@
           </div>
         </article>
 
-        <article class="faq-item reveal reveal-delay-4" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-5">
             <span itemprop="name">Can parents use the books at home without teaching experience?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
@@ -966,7 +1023,7 @@
           </div>
         </article>
 
-        <article class="faq-item reveal reveal-delay-5" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-6">
             <span itemprop="name">What support do schools, madrasahs and maktabs receive?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
@@ -980,36 +1037,60 @@
 
         <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-7">
-            <span itemprop="name">How are prophets and people illustrated in the books?</span>
+            <span itemprop="name">Are EduBuds books aligned with NEP 2020?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
           </button>
           <div class="faq-panel" id="faq-ans-7" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p itemprop="text">Prophets are represented only by light, from head to toe. When we illustrate other people, we aim to leave out their facial features.</p>
+            <p itemprop="text">Our Islamic Studies textbooks, from Pre-Primer to the highest grade published, carry the NEP Aligned mark. The National Education Policy 2020 encourages understanding over rote learning, and learning through activity and discussion, and the textbooks are designed in that spirit. This is our own alignment and not a government certification.</p>
           </div>
         </article>
 
         <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-8">
-            <span itemprop="name">How do I order EduBuds books in India?</span>
+            <span itemprop="name">Who prepares and checks the content?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
           </button>
           <div class="faq-panel" id="faq-ans-8" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-            <p itemprop="text">Browse the catalogue on edubuds.in, choose your books and tap "Enquire on WhatsApp", or email support@edubuds.in. Our team will confirm availability, price and delivery.</p>
+            <p itemprop="text">EduBuds books are published by Maktabah As-Sunnah. People who have contributed to the work include Safar Khan, Shaykh Abdul Basit Sanabili Madani, Hadiqa Yusuf Khan and Dr. Akbar Shams Madani. Each has helped in one or more ways, such as shaping ideas, writing, directing, checking content or proofreading. From Grade 1 upwards, the Islamic Studies textbooks are adapted from the works of Maulvi Abdul Aziz and others.</p>
           </div>
         </article>
 
         <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-9">
-            <span itemprop="name">Where are books dispatched from and how long does delivery take?</span>
+            <span itemprop="name">How are prophets and people illustrated in the books?</span>
             <div class="faq-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
           </button>
           <div class="faq-panel" id="faq-ans-9" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text">Our practice is to represent prophets by light, from head to toe. For other people, we aim to leave out facial features.</p>
+          </div>
+        </article>
+
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-10">
+            <span itemprop="name">How do I order EduBuds books in India?</span>
+            <div class="faq-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+          </button>
+          <div class="faq-panel" id="faq-ans-10" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text">Browse the catalogue on edubuds.in, choose your books and tap "Enquire on WhatsApp", or email support@edubuds.in. Our team will confirm availability, price and delivery.</p>
+          </div>
+        </article>
+
+        <article class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+          <button class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-11">
+            <span itemprop="name">Where are books dispatched from and how long does delivery take?</span>
+            <div class="faq-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+          </button>
+          <div class="faq-panel" id="faq-ans-11" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
             <p itemprop="text">Orders are dispatched from Maharashtra, India, through tracked courier partners. Deliveries typically reach metro cities within 2–4 business days and other regions across India within 4–7 business days.</p>
           </div>
         </article>
@@ -1075,7 +1156,7 @@
         <span class="brand-logo-badge"><img class="brand-logo" src="/assets/edubuds-logo.webp" alt="EduBuds logo" decoding="async"></span>
         <div class="brand-text"><b>EduBuds</b><small>LEARN · GROW · SHINE</small></div>
       </a>
-      <p class="footer-tagline">Islamic learning for ages 4–14: stories, lessons and everyday practice.</p>
+      <p class="footer-tagline" data-cms="general.footerTagline">Islamic learning for ages 4–14: stories, lessons and everyday practice.</p>
       <div class="footer-social">
         <a href="https://wa.me/919222315006" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
           class="social-btn social-wa">
@@ -1110,6 +1191,7 @@
         <li><a href="#grade-finder">Grade Finder</a></li>
         <li><a href="/books">Books</a></li>
         <li><a href="#approach">Our Approach</a></li>
+        <li><a href="#team">Our People</a></li>
         <li><a href="#parents">For Parents</a></li>
         <li><a href="#faqs">FAQs</a></li>
       </ul>
@@ -1132,8 +1214,8 @@
 
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/MorphSVGPlugin.min.js" defer></script>
-  <script src="/faq.js?v=1.1" defer></script>
-  <script src="/script.js?v=2.15" defer></script>
+  <script src="/faq.js?v=1.2" defer></script>
+  <script src="/script.js?v=2.16" defer></script>
 
   <!-- ── Dynamic Curve Swipe Transition Overlay (GSAP MorphSVG) ── -->
   <svg id="theme-curve-overlay" class="theme-curve-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"

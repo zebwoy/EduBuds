@@ -80,10 +80,10 @@ async function loadRemoteSettings() {
         if (a.textContent.includes('@')) a.textContent = CONTACT_EMAIL;
       });
     }
-    // The CMS title names the homepage; other pages keep their own. The old generic default
-    // is ignored so it doesn't replace the descriptive one in the HTML.
-    if (data.site_title && location.pathname === '/' && data.site_title !== 'EduBuds — Learn. Grow. Shine.') {
+    // The CMS title names the homepage; other pages keep their own
+    if (data.site_title && location.pathname === '/') {
       document.title = data.site_title;
+      window.__edubudsRefreshAges?.();
     }
     if (typeof data.flipbook_show_cover === 'boolean') {
       window.__edubudsFlipbookShowCover = data.flipbook_show_cover;
@@ -843,6 +843,30 @@ function whatsappIcon() {
    Managed independently by /faq.js
    ─────────────────────────────────────────────────────────── */
 
+/* Keep the structured data search engines read in step with CMS edits */
+window.__edubudsUpdateSchema = (type, key, value) => {
+  const tag = document.querySelector('script[type="application/ld+json"]');
+  if (!tag) return;
+  try {
+    const data = JSON.parse(tag.textContent);
+    const node = (data['@graph'] || []).find((n) => n['@type'] === type);
+    if (!node) return;
+    node[key] = value;
+    tag.textContent = JSON.stringify(data);
+  } catch {
+    // leave the static schema in place
+  }
+};
+
+function renderMarquee(items) {
+  const track = document.querySelector('.topline-track');
+  if (!track) return;
+  // Doubled for a seamless loop
+  track.innerHTML = [...items, ...items]
+    .map((item) => `<span class="topline-item">${item} <span class="dot"></span></span>`)
+    .join('');
+}
+
 /* ── Dynamic Site Content Hydration ───────────────────────── */
 async function syncContentFromApi() {
   try {
@@ -852,15 +876,10 @@ async function syncContentFromApi() {
     if (!json || !json.content) return;
     const c = json.content;
 
-    // 1. Marquee
+    // 1. Marquee: static until the catalogue loads, then rebuilt with live names and counts
     if (c.marquee && Array.isArray(c.marquee.items) && c.marquee.items.length > 0) {
-      window.__edubudsMarqueeLead = c.marquee.items[0];
-      const track = document.querySelector('.topline-track');
-      if (track) {
-        // Double for seamless infinite css scroll
-        const duplicated = [...c.marquee.items, ...c.marquee.items];
-        track.innerHTML = duplicated.map(item => `<span class="topline-item">${item} <span class="dot"></span></span>`).join('');
-      }
+      window.__edubudsMarqueeItems = c.marquee.items;
+      renderMarquee(c.marquee.items);
     }
 
     // 2. Hero (skip stale pre-revamp DB defaults so the revamped hero copy stays intact)
@@ -869,6 +888,15 @@ async function syncContentFromApi() {
         /MORE THAN BOOKS/i.test(c.hero.eyebrow || '') ||
         /Islamic Studies\./i.test(c.hero.heading || '');
       if (!isLegacyHero) {
+        const ctas = [
+          ['.hero-actions .btn-primary', c.hero.ctaPrimaryText, c.hero.ctaPrimaryLink],
+          ['.hero-actions .text-link', c.hero.ctaSecondaryText, c.hero.ctaSecondaryLink],
+        ];
+        ctas.forEach(([sel, text, link]) => {
+          const a = document.querySelector(sel);
+          if (a && text) a.textContent = text;
+          if (a && /^(#|\/|https:\/\/)/.test(link || '')) a.setAttribute('href', link);
+        });
         const heroH1 = document.querySelector('.hero-copy h1');
         if (heroH1 && c.hero.heading) heroH1.innerHTML = c.hero.heading;
         const heroP = document.querySelector('.hero-copy p');
@@ -976,6 +1004,19 @@ async function syncContentFromApi() {
       }
     }
 
+    // 7. Everything marked data-cms="section.field" in the HTML (headings may hold <br>/<em>)
+    document.querySelectorAll('[data-cms]').forEach((el) => {
+      const value = el.dataset.cms.split('.').reduce((o, k) => (o == null ? o : o[k]), c);
+      if (typeof value !== 'string' || !value.trim()) return;
+      if (/heading$/i.test(el.dataset.cms)) el.innerHTML = value;
+      else el.textContent = value;
+    });
+    const teamList = document.getElementById('team-names');
+    if (teamList && Array.isArray(c.team?.names) && c.team.names.length > 0) {
+      teamList.innerHTML = c.team.names.map((n) => `<li>${escapeHTML(n)}</li>`).join('');
+      window.__edubudsUpdateSchema?.('Organization', 'member', c.team.names.map((name) => ({ '@type': 'Person', name })));
+    }
+
     // Stored counts can lag behind the catalogue, so live numbers go on last
     if (window.__edubudsSeriesData) {
       applyCatalogueCounts(window.__edubudsSeriesData);
@@ -1072,11 +1113,9 @@ function applyDynamicGradesToDOM(info) {
   const statItems = document.querySelectorAll('.stats-bar .stat-item');
   if (statItems[0]) {
     const numEl = statItems[0].querySelector('.stat-num');
-    const labEl = statItems[0].querySelector('.stat-label');
     if (numEl) {
       setStatCounterValue(numEl, gradeCount);
     }
-    if (labEl) labEl.textContent = statsLabel;
   }
 
   // 2. Hero Trust Pills
@@ -1189,7 +1228,7 @@ function applyDynamicGradesToDOM(info) {
 
   // 7. Books Section Tagline (when Islamic Studies is selected or loaded)
   if (islamicSeries) {
-    islamicSeries.tagline = `A complete curriculum — ${rangeLabel}`;
+    islamicSeries.tagline = String(islamicSeries.tagline || '').replace(/(?:Grades?\s*\d+\s*(?:–|-|to)\s*\d+|Pre-Primer\s*(?:–|-|to)\s*Grade\s*\d+)/i, rangeLabel);
     const descEl = document.getElementById('series-label-desc');
     const textEl = document.getElementById('series-label-text');
     if (descEl && textEl && /islamic/i.test(textEl.textContent)) {
@@ -1224,7 +1263,22 @@ function applyDynamicGradesToDOM(info) {
     footerTagline.innerHTML = footerTagline.innerHTML
       .replace(/(?:Grades?\s*\d+\s*(?:–|-|to)\s*\d+|Pre-Primer\s*(?:–|-|to)\s*Grade\s*\d+)/gi, rangeLabel);
   }
+
+  // 11. Ages: Grade 8 is about 13–14, so later grades raise the upper age
+  applyAgeRange(maxGrade + 6);
 }
+
+function applyAgeRange(topAge) {
+  if (!(topAge > 14)) return;
+  const swap = (s) => s.replace(/\b4(–| to )14\b/g, `4$1${topAge}`);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (/\b4(–| to )14\b/.test(node.nodeValue)) node.nodeValue = swap(node.nodeValue);
+  }
+  document.title = swap(document.title);
+}
+window.__edubudsRefreshAges = () => applyAgeRange((window.__edubudsGradeInfo?.maxGrade || 0) + 6);
 
 // Initial hydration on page boot
 applyDynamicGradesToDOM(window.__edubudsGradeInfo);
@@ -1260,21 +1314,17 @@ function applyCatalogueCounts(seriesData) {
   const statItems = $$('.stats-bar .stat-item');
   if (statItems[0]) {
     const numEl = statItems[0].querySelector('.stat-num');
-    const labEl = statItems[0].querySelector('.stat-label');
     if (numEl) {
       setStatCounterValue(numEl, gradeInfo.gradeCount);
     }
-    if (labEl) labEl.textContent = gradeInfo.statsLabel;
   }
   if (statItems[1]) {
     const numEl = statItems[1].querySelector('.stat-num');
-    const labEl = statItems[1].querySelector('.stat-label');
     if (numEl) {
       setStatCounterValue(numEl, totalSeries);
     }
-    if (labEl) labEl.textContent = 'Book series';
   }
-  if (statItems[2] && /titles/i.test(statItems[2].textContent)) {
+  if (statItems[2] && /title|book/i.test(statItems[2].textContent)) {
     setStatCounterValue(statItems[2].querySelector('.stat-num'), totalBooks);
   }
 
@@ -1296,21 +1346,17 @@ function applyCatalogueCounts(seriesData) {
   });
 
   /* 3 — Topline marquee: inject dynamic grades and series names --- */
-  const track = document.querySelector('.topline-track');
-  if (track) {
-    const seriesNames = seriesData.map(s => s.label).join(' \u00b7 ');
-    const items = [
-      window.__edubudsMarqueeLead || '\u2726 \u00a0 Stories, lessons and everyday practice for young Muslims',
-      `${gradeInfo.rangeLabel} \u00a0\u2022\u00a0 ${totalSeries} Series \u00a0\u2022\u00a0 Ages 4\u201314`,
-      seriesNames,
-      'Knowledge \u00b7 Practice \u00b7 Character',
-    ];
-    // Double for seamless loop
-    const doubled = [...items, ...items];
-    track.innerHTML = doubled
-      .map(t => '<span class="topline-item">' + t + ' <span class="dot"></span></span>')
-      .join('');
-  }
+  const seriesNames = seriesData.map(s => s.label).join(' \u00b7 ');
+  const marqueeItems = window.__edubudsMarqueeItems || [
+    '\u2726 \u00a0 Stories, lessons and everyday practice for young Muslims',
+    `${gradeInfo.rangeLabel} \u00a0\u2022\u00a0 ${totalSeries} Series \u00a0\u2022\u00a0 Ages 4\u201314`,
+    seriesNames,
+    'Knowledge \u00b7 Practice \u00b7 Character',
+  ];
+  // The message that lists the series follows the catalogue; the rest is shown as written
+  renderMarquee(marqueeItems.map((item) =>
+    /Islamic Studies.*Prophet Stories/i.test(item) ? seriesNames : item.replace(/\b\d+ Series\b/i, `${totalSeries} Series`)
+  ));
 
   /* 4 — Comprehensive dynamic DOM grade hydration ----------------- */
   applyDynamicGradesToDOM(gradeInfo);
@@ -1688,6 +1734,7 @@ function renderSeriesShowcase(seriesData) {
           <span class="showcase-count">${escapeHTML(countLabel)}</span>
         </div>
         <h3 class="showcase-card-title">${escapeHTML(s.label)}</h3>
+        ${s.id === 'islamic-studies' ? '<span class="showcase-nep">NEP ALIGNED</span>' : ''}
         ${s.tagline ? `<div class="showcase-card-tagline">${escapeHTML(s.tagline)}</div>` : ''}
         ${s.description ? `<p class="showcase-card-desc">${escapeHTML(s.description)}</p>` : ''}
         <span class="showcase-card-link">Explore series →</span>
@@ -1928,9 +1975,25 @@ function renderBooksMegaPopover(seriesData) {
 
   let currentGrade = 'pp1';
 
+  // Grades added in the CMS without copy above still work, using the book's own description
+  const describeFromCatalogue = (key) => {
+    const book = (window.__edubudsGradeInfo?.orderedBooks || []).find((b) =>
+      new RegExp(`grade[-_\\s]*${key}\\b`, 'i').test(`${b.subtitle || ''} ${b.title || ''} ${b.id || ''}`)
+    );
+    const n = parseInt(key, 10);
+    if (!book || !n) return null;
+    return {
+      label: `Grade ${n}`,
+      stage: 'Shining Leaders',
+      age: `Ages ${n + 5}–${n + 6}`,
+      books: [`Islamic Studies — Grade ${n}`],
+      learn: [book.description || 'Continue the Islamic Studies journey at a deeper level'],
+    };
+  };
+
   const select = (g) => {
     const key = String(g || '').toLowerCase();
-    const d = GRADES[key];
+    const d = GRADES[key] || describeFromCatalogue(key);
     if (!d) return;
     currentGrade = key;
 

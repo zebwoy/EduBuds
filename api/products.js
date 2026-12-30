@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { getSql, ensureBooksSchema } from '../lib/db.js';
+import { currentSeries } from '../lib/retired-copy.js';
 
 /**
  * Vercel Serverless Function: GET /api/products
@@ -46,7 +47,7 @@ export default async function handler(req, res) {
       `;
 
       // Group books by series
-      const seriesMap = seriesRows.map(s => ({
+      const seriesMap = seriesRows.map(currentSeries).map(s => ({
         ...s,
         books: booksRows
           .filter(b => b.series_id === s.id)
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
               }
             });
             const r = hasPP ? `Pre-Primer – Grade ${maxG || bks.length}` : `Grades 1 to ${maxG || bks.length}`;
-            s.tagline = `A complete curriculum — ${r}`;
+            s.tagline = String(s.tagline || '').replace(/(?:Grades?\s*\d+\s*(?:–|-|to)\s*\d+|Pre-Primer\s*(?:–|-|to)\s*Grade\s*\d+)/i, r);
           }
         }
       });

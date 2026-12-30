@@ -173,6 +173,12 @@
         faqList.innerHTML = '';
         faqList.appendChild(fragment);
         observeRevealItems(faqList);
+        window.__edubudsRefreshAges?.();
+        window.__edubudsUpdateSchema?.('FAQPage', 'mainEntity', validFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })));
 
         // Adjust maxHeight for any preserved open item after DOM insertion
         faqList.querySelectorAll('.faq-item.active').forEach(openItem);

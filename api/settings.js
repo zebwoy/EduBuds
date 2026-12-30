@@ -1,5 +1,5 @@
 import { getAllSettings } from '../lib/db.js';
-import { currentSiteDescription } from '../lib/retired-copy.js';
+import { currentSetting, CURRENT_SETTINGS } from '../lib/retired-copy.js';
 
 /**
  * Public API: GET /api/settings
@@ -24,8 +24,7 @@ export default async function handler(req, res) {
   const defaults = {
     whatsapp_number: '919222315006',
     contact_email: 'support@edubuds.in',
-    site_title: 'EduBuds — Learn. Grow. Shine.',
-    site_description: 'EduBuds — Islamic learning for ages 4–14, through stories, lessons and everyday practice. Learn. Grow. Shine.',
+    ...CURRENT_SETTINGS,
     og_image: '/assets/logos/logo 3D.png',
     flipbook_show_cover: true,
   };
@@ -35,8 +34,8 @@ export default async function handler(req, res) {
     const settings = {
       whatsapp_number: dbSettings.whatsapp_number || defaults.whatsapp_number,
       contact_email: dbSettings.contact_email || defaults.contact_email,
-      site_title: dbSettings.site_title || defaults.site_title,
-      site_description: currentSiteDescription(dbSettings.site_description, defaults.site_description),
+      site_title: currentSetting('site_title', dbSettings.site_title),
+      site_description: currentSetting('site_description', dbSettings.site_description),
       og_image: dbSettings.og_image || defaults.og_image,
       marquee_messages: dbSettings.marquee_messages ? JSON.parse(dbSettings.marquee_messages) : null,
       flipbook_show_cover: dbSettings.flipbook_show_cover !== 'false',

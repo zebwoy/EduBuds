@@ -1841,6 +1841,76 @@ em { font-style: normal; color: var(--green); }
   line-height: 1.6;
 }
 
+/* ── People behind the books + NEP mark ───────────────── */
+.team-names {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.team-names li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--green);
+  border-radius: var(--r-lg);
+  padding: 20px 18px;
+  font: 800 16px/1.35 var(--display);
+  color: var(--ink);
+}
+.team-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.team-point h3 { font: 800 16px/1.3 var(--display); margin: 0 0 6px; }
+.team-point p,
+.team-note { font-size: 14px; line-height: 1.7; color: var(--ink-soft); margin: 0; }
+.team-note { margin-top: 24px; }
+.nep-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.nep-seal {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #a32a2a;
+  color: #fff;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  box-shadow: inset 0 0 0 2px #a32a2a, inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+.showcase-nep {
+  justify-self: start;
+  align-self: flex-start;
+  display: inline-block;
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #a32a2a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.nep-seal b { font: 800 15px/1 var(--display); }
+.nep-seal small { font-size: 7px; font-weight: 700; letter-spacing: 0.06em; margin-top: 2px; }
+@media (max-width: 900px) {
+  .team-names { grid-template-columns: repeat(2, 1fr); }
+  .team-points { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 420px) {
+  .team-names { grid-template-columns: 1fr; }
+}
+
 /* ── Newsletter Section ───────────────────────────────── */
 .newsletter {
   background: var(--navy);

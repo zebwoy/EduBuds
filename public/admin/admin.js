@@ -601,7 +601,7 @@ async function loadSettings() {
     state.settings = {
       whatsapp_number: '919222315006',
       contact_email: 'support@edubuds.in',
-      site_title: 'EduBuds — Learn. Grow. Shine.',
+      site_title: "EduBuds | Islamic Learning Books for Kids: Stories, Lessons & Activities, Ages 4–14",
       site_description: 'EduBuds — Islamic learning for ages 4–14, through stories, lessons and everyday practice. Learn. Grow. Shine.',
       og_image: '/assets/logos/logo 3D.png',
     };
@@ -3542,6 +3542,26 @@ function populateContentForm(c) {
     if (hd) hd.value = c.parents.heading || '';
     if (ld) ld.value = c.parents.lead || '';
   }
+
+  // Fields bound by path, e.g. data-content-path="team.points.0.title"
+  document.querySelectorAll('[data-content-path]').forEach((el) => {
+    const value = el.dataset.contentPath.split('.').reduce((o, k) => (o == null ? o : o[k]), c);
+    el.value = Array.isArray(value) ? value.join('\n') : (value || '');
+  });
+}
+
+/* Copy path-bound fields of one section into the payload about to be saved */
+function applyBoundFields(section, payload) {
+  const next = structuredClone({ ...(state.content?.[section] || {}), ...payload });
+  document.querySelectorAll(`[data-content-path^="${section}."]`).forEach((el) => {
+    const keys = el.dataset.contentPath.split('.').slice(1);
+    const last = keys.pop();
+    const parent = keys.reduce((o, k) => (o[k] ??= {}), next);
+    parent[last] = 'list' in el.dataset
+      ? el.value.split('\n').map((v) => v.trim()).filter(Boolean)
+      : el.value.trim();
+  });
+  return next;
 }
 
 async function saveContent() {
@@ -3580,12 +3600,12 @@ async function saveContent() {
       payloadData = {
         stat1Num: document.getElementById('content-stat-1-num')?.value || '9',
         stat1Label: document.getElementById('content-stat-1-label')?.value || 'Grade levels',
-        stat2Num: document.getElementById('content-stat-2-num')?.value || '3',
+        stat2Num: document.getElementById('content-stat-2-num')?.value || '4',
         stat2Label: document.getElementById('content-stat-2-label')?.value || 'Book series',
-        stat3Num: document.getElementById('content-stat-3-num')?.value || '6',
-        stat3Label: document.getElementById('content-stat-3-label')?.value || 'Learning strands',
+        stat3Num: document.getElementById('content-stat-3-num')?.value || '30',
+        stat3Label: document.getElementById('content-stat-3-label')?.value || 'Titles to explore',
         stat4Num: document.getElementById('content-stat-4-num')?.value || '1',
-        stat4Label: document.getElementById('content-stat-4-label')?.value || 'Connected programme',
+        stat4Label: document.getElementById('content-stat-4-label')?.value || 'Shared purpose',
       };
     } else if (sec === 'curriculum') {
       payloadData = {
@@ -3609,6 +3629,8 @@ async function saveContent() {
         lead: document.getElementById('content-parents-lead')?.value || '',
       };
     }
+
+    payloadData = applyBoundFields(sec, payloadData);
 
     await apiRequest('/api/cms/content', {
       method: 'PUT',
