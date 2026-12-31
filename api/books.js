@@ -67,7 +67,7 @@ function injectBookOgMeta(html, book) {
   const fullName = book.subtitle ? `${book.title} (${book.subtitle})` : book.title;
   const ogTitle = `${fullName} — EduBuds Books Catalogue`;
   const ogDesc = (book.description || DEFAULT_OG_DESC).trim();
-  const ogImg = DEFAULT_OG_IMAGE;
+  const ogImg = toAbsoluteImageUrl(book.image);
   const ogUrl = `${SITE_ORIGIN}/books?preview=${encodeURIComponent(book.id)}`;
 
   return html
@@ -88,6 +88,7 @@ function injectBookOgMeta(html, book) {
       /<meta\s+property="og:image"\s+content="[^"]*"\s*>/i,
       `<meta property="og:image" content="${escapeAttr(ogImg)}">`
     )
+    .replace(/\s*<meta\s+property="og:image:(?:width|height)"\s+content="[^"]*"\s*>/gi, '')
     .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*>/i,
       `<meta name="twitter:title" content="${escapeAttr(ogTitle)}">`
