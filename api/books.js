@@ -27,7 +27,7 @@ function toAbsoluteImageUrl(imgPath) {
 
 async function getBooksHtml() {
   if (!cachedHtml) {
-    const htmlPath = path.join(process.cwd(), 'public', 'books.html');
+    const htmlPath = path.join(process.cwd(), 'templates', 'books.html');
     cachedHtml = await fs.readFile(htmlPath, 'utf8');
   }
   return cachedHtml;
@@ -88,7 +88,7 @@ function injectBookOgMeta(html, book) {
       /<meta\s+property="og:image"\s+content="[^"]*"\s*>/i,
       `<meta property="og:image" content="${escapeAttr(ogImg)}">`
     )
-    .replace(/\s*<meta\s+property="og:image:(?:width|height)"\s+content="[^"]*"\s*>/gi, '')
+    .replace(/\s*<meta\s+property="og:image:(?:type|width|height)"\s+content="[^"]*"\s*>/gi, '')
     .replace(
       /<meta\s+name="twitter:title"\s+content="[^"]*"\s*>/i,
       `<meta name="twitter:title" content="${escapeAttr(ogTitle)}">`
